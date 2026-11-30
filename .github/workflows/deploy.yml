@@ -27,6 +27,8 @@ jobs:
         run: |
           node --test tests/interview.test.cjs tests/opic.test.cjs
           python -m unittest discover -s tests -p 'test_*.py'
+      - name: data-projects 숫자 대조 (포트폴리오에 적은 결과가 그 저장소의 facts.json 과 같은지)
+        run: python scripts/check_facts.py
       - name: Refresh run log of the public-data projects (keeps the committed copy if the API is unreachable)
         run: python scripts/ops_record.py
         env:
