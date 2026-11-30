@@ -151,7 +151,8 @@ section{scroll-margin-top:80px}
 .tabs::-webkit-scrollbar{display:none}
 .tabs.more{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
 :focus-visible{outline:2px solid var(--text);outline-offset:3px}
-.top a:focus-visible,.top button:focus-visible,.btn:focus-visible,.tabs button:focus-visible,.roleswitch button:focus-visible{outline-offset:2px;border-radius:999px}
+.top a:focus-visible,.top button:focus-visible,.btn:focus-visible,.tabs button:focus-visible{outline-offset:2px;border-radius:999px}
+.roleswitch button:focus-visible{outline-offset:2px;border-radius:4px}
 .js .rise{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}.js .rise.in{opacity:1;transform:none}
 @media (prefers-reduced-motion: reduce){.js .rise{opacity:1;transform:none;transition:none}}
 .tabs button{flex:none;border:0;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--muted);padding:8px 14px;border-radius:12px;cursor:pointer;white-space:nowrap}
@@ -215,9 +216,11 @@ footer .own a:hover{border-color:var(--text)}
 .post b{font-size:18px;line-height:1.45;letter-spacing:-.03em}
 .post p{margin:0;color:var(--muted);font-size:14px;flex:1}
 .post small{color:var(--faint);font-weight:600}
-.carr{display:flex;gap:8px}
+.carr{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 0}
+.carr-n{min-width:56px;text-align:center;font-size:13px;font-weight:700;color:var(--faint);font-variant-numeric:tabular-nums}
 .carr button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:18px;cursor:pointer}
 .carr button:hover{border-color:var(--text)}
+.carr button:disabled{opacity:.35;cursor:default;border-color:var(--line)}
 
 /* 이력 */
 .bento{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
@@ -226,6 +229,11 @@ footer .own a:hover{border-color:var(--text)}
 .box h3,.box h4{margin:0 0 14px;font-size:17px;font-weight:700;letter-spacing:-.02em;color:var(--text);display:flex;align-items:center;gap:8px}
 .box h3 i,.box h4 i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .box .it{padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}
+details.more summary,.skfold>summary{cursor:pointer;list-style:none;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--muted)}
+details.more summary::-webkit-details-marker,.skfold>summary::-webkit-details-marker{display:none}
+details.more summary::after,.skfold>summary::after{content:' ▾';color:var(--faint)}details.more[open] summary{display:none}
+.skfold>summary{display:none}
+@media (max-width:600px){.skfold>summary{display:block}.skfold[open]>summary::after{content:' ▴'}}
 .box .it:first-of-type{border-top:0}
 .box .it small{display:block;color:var(--faint);font-size:13px}
 .box .it a:hover{text-decoration:underline}
@@ -258,9 +266,12 @@ footer a:hover{color:var(--text)}
 .rv{display:none}
 body.role-all .rv-all,body.role-data .rv-data,body.role-ai .rv-ai{display:block}
 body.role-all .skills.rv-all,body.role-data .skills.rv-data,body.role-ai .skills.rv-ai{display:grid}
-.roleswitch{display:inline-flex;gap:4px;padding:5px;border-radius:999px;background:var(--card);border:1px solid var(--line);margin:-8px 0 22px;max-width:100%;overflow-x:auto;scrollbar-width:none}.roleswitch::-webkit-scrollbar{display:none}
-.roleswitch button{flex:none;white-space:nowrap;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--muted);padding:8px 16px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
-.roleswitch button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}
+/* 직무 보기: 분야 탭(카드)보다 한 단계 가벼운 텍스트 토글 — 두 줄 선택이 같은 무게로 읽히지 않게 */
+.roleswitch{display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px;margin:-6px 0 16px;max-width:100%}
+.roleswitch::before{content:attr(data-label);font-size:12.5px;font-weight:700;color:var(--faint);margin-right:-4px}
+.roleswitch button{flex:none;white-space:nowrap;border:0;border-bottom:2px solid transparent;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--muted);padding:6px 0 4px;cursor:pointer;transition:color .2s,border-color .2s}
+.roleswitch button:hover{color:var(--text)}
+.roleswitch button[aria-pressed="true"]{color:var(--text);border-bottom-color:var(--text)}
 .rolehead{max-width:680px;margin:0 0 30px}
 .rolehead b{display:block;font-size:20px;color:var(--text);letter-spacing:-.02em;line-height:1.45}
 .rolehead small{display:block;font-size:14px;color:var(--faint);margin-top:6px}
@@ -430,8 +441,8 @@ body.role-data .th,body.role-data .th-tabs button{order:var(--o-data,9)}body.rol
 .others i{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;color:var(--faint)}
 @media (max-width:900px){.th{grid-template-columns:1fr;padding:22px 20px 22px 24px;gap:20px}.others ul{grid-template-columns:1fr}}
 @media (max-width:600px){.hero{padding:96px 0 32px}.th-m dt{font-size:19px}.th-m{grid-template-columns:1fr}
-  /* 직무 보기: 휴대폰에서는 가로 스크롤 대신 세 칸 고정 — 잘린 버튼이 생기지 않게 */
-  .roleswitch{display:grid;grid-template-columns:.8fr 1.1fr 1.1fr;width:100%;border-radius:16px;overflow:visible}.roleswitch button{white-space:normal;padding:8px 6px;border-radius:12px;font-size:13px;line-height:1.3;text-align:center}}
+  /* 직무 보기: 휴대폰에서는 줄바꿈되는 텍스트 토글 — 잘린 버튼이 생기지 않게 */
+  .roleswitch{gap:2px 16px}.roleswitch::before{display:none}.roleswitch button{font-size:13.5px}}
 </style>
 </head>
 <body class="role-all">
@@ -440,7 +451,7 @@ body.role-data .th,body.role-data .th-tabs button{order:var(--o-data,9)}body.rol
 <div class="w" id="top">
   <header class="hero">
     <div class="hero-in">
-      <div class="who">{{ p.avatar(profile, 'avatar big') }}<span><b>{{ profile.name }}</b>{{ profile.title }}{% if profile.background %} · {{ profile.background }}{% endif %} · {{ T.avail }}</span></div>
+      <div class="who">{{ p.avatar(profile, 'avatar big') }}<span><b>{{ profile.name }}</b>{{ profile.title }}{% if profile.background %} · {{ profile.background }}{% endif %}</span></div>
       <h1>{{ T.h1|safe }}</h1>
       {% set RV = {} if en else (role_variants or {}) %}
       <p class="rv rv-all lede">{{ T.intro }}</p>
@@ -456,9 +467,10 @@ body.role-data .th,body.role-data .th-tabs button{order:var(--o-data,9)}body.rol
 
   {% if posts %}
   <section id="writing">
-    <div class="sec-t"><h2>{{ T.writing }}</h2><div class="carr"><button type="button" data-dir="-1" aria-label="이전 글">←</button><button type="button" data-dir="1" aria-label="다음 글">→</button></div></div>
+    <div class="sec-t"><h2>{{ T.writing }}</h2></div>
     {% set pins = ['2026-11-rag-citation-verify', '2026-11-vqa-ensemble-fixes-breaks', '2026-11-wavenumber-correlation'] %}{% set ordered = [] %}{% for sl in pins %}{% for w in posts if w.slug == sl %}{% set _ = ordered.append(w) %}{% endfor %}{% endfor %}{% for w in posts if w.slug not in pins %}{% set _ = ordered.append(w) %}{% endfor %}
     <div class="carousel" id="carousel">{% for w in ordered %}{% set c = dots[loop.index0 % 7] %}<a class="post" href="posts/{{ w.slug }}.html" style="--c:{{ c }}"><span class="ptop"><span class="tag" style="color:color-mix(in srgb,{{ c }} 62%,var(--mixc));background:color-mix(in srgb,{{ c }} 12%,transparent)">{{ (w.tags or ['글'])[0] }}</span>{% if w.slug in pins %}<i class="pinb">{{ '★ Featured' if en else '★ 대표 글' }}</i>{% endif %}</span><b>{{ w.title }}</b><p>{{ w.summary|truncate(110)|hl }}</p><small>{{ w.date }}{% if w.minutes and not en %} · {{ w.minutes }}분{% endif %} · {{ T.read }}</small></a>{% endfor %}</div>
+    <div class="carr" role="group" aria-label="{{ 'Browse posts' if en else '글 넘기기' }}"><button type="button" data-dir="-1" aria-label="{{ 'Previous posts' if en else '이전 글' }}">←</button><span class="carr-n" id="carr-n" aria-live="polite">1 / {{ ordered|length }}</span><button type="button" data-dir="1" aria-label="{{ 'Next posts' if en else '다음 글' }}">→</button></div>
     {% if trend_posts and not en %}<p style="margin:14px 0 0;font-size:14.5px"><a href="posts/ai-trend.html" style="font-weight:700">AI 트렌드 노트 · {{ trend_posts|length }}편 →</a> <span style="color:var(--muted)">에이전트 개념부터 순서대로 정리한 학습 노트입니다{% if (trend_posts|last).date %} (최근 {{ (trend_posts|last).date }}){% endif %}</span></p>{% endif %}
     <p style="margin:8px 0 0;font-size:14.5px"><a href="learning-demo.html" style="font-weight:700">{{ 'Algorithm study app (public demo) →' if en else '알고리즘 학습 앱 공개 체험 →' }}</a></p>
   </section>
@@ -468,10 +480,10 @@ body.role-data .th,body.role-data .th-tabs button{order:var(--o-data,9)}body.rol
     <div class="sec-t"><h2>{{ T.about }}</h2><p>{{ T.about_sub }}</p></div>
     <div class="bento">
       <div class="box"><h3><i style="background:{{ dots[0] }}"></i>{{ T.edu }}</h3>{% for e in education %}<div class="it">{{ e.school }}<small>{{ e.major }} {{ e.degree }} · {{ e.period_str }}</small></div>{% endfor %}</div>
-      <div class="box"><h3><i style="background:{{ dots[3] }}"></i>{{ T.pubs }}</h3>{% for x in papers %}<div class="it">{% if x.url %}<a href="{{ x.url }}" target="_blank" rel="noopener">{{ x.title }}</a>{% else %}{{ x.title }}{% endif %}<small>{{ x.venue }} · {{ x.year }}</small></div>{% endfor %}<div class="it"><small>{{ T.talks }} {{ talks|length }}</small></div></div>
+      <div class="box"><h3><i style="background:{{ dots[3] }}"></i>{{ T.pubs }}</h3>{% macro paper(x) %}<div class="it">{% if x.url %}<a href="{{ x.url }}" target="_blank" rel="noopener">{{ x.title }}</a>{% else %}{{ x.title }}{% endif %}<small>{{ x.venue }} · {{ x.year }}</small></div>{% endmacro %}{% if papers %}{{ paper(papers[0]) }}{% endif %}{% if papers|length > 1 %}<details class="more"><summary>{{ ('%d more papers'|format(papers|length - 1)) if en else ('논문 %d편 더 보기'|format(papers|length - 1)) }}</summary>{% for x in papers[1:] %}{{ paper(x) }}{% endfor %}</details>{% endif %}<div class="it"><small>{{ T.talks }} {{ talks|length }}</small></div></div>
       <div class="box"><h3><i style="background:{{ dots[2] }}"></i>{{ T.awards }}</h3>{% for x in awards + certifications %}<div class="it">{{ x.name }}<small>{{ x.org }} · {{ x.date }}</small></div>{% endfor %}</div>
       {% if workstyle %}<div class="box wide"><h3><i style="background:{{ dots[4] }}"></i>{{ 'How I work' if en else '일하는 방식' }}</h3><ol class="flow3" style="--wc:{{ dots[4] }}">{% for w in workstyle %}{% set parts = w.split(': ', 1) %}<li>{% if parts|length == 2 %}<b>{{ parts[0] }}</b><span>{{ parts[1] }}</span>{% else %}<span>{{ w }}</span>{% endif %}</li>{% endfor %}</ol></div>{% endif %}
-      <div class="box wide"><h3><i style="background:{{ dots[1] }}"></i>{{ T.skills }}</h3><p class="evhint">{{ T.ev_hint }}</p><div class="skills rv rv-all">{% for s in skills %}<div style="--c:{{ dots[loop.index0 % 7] }}"><b><i style="background:{{ dots[loop.index0 % 7] }}"></i>{{ s.category }}<small>{{ s['items']|length }}</small></b>{% for i in s['items'] %}<button type="button" class="ev">{{ i }}</button>{% endfor %}</div>{% endfor %}</div>{% for k, rv in RV.items() %}<div class="skills rv rv-{{ k }}">{% for s in rv.skills %}<div style="--c:{{ dots[loop.index0 % 7] }}"><b><i style="background:{{ dots[loop.index0 % 7] }}"></i>{{ s.category }}<small>{{ s['items']|length }}</small></b>{% for i in s['items'] %}<button type="button" class="ev">{{ i }}</button>{% endfor %}</div>{% endfor %}</div>{% endfor %}</div>
+      <div class="box wide"><h3><i style="background:{{ dots[1] }}"></i>{{ T.skills }}</h3>{% set nsk = namespace(n=0) %}{% for s in skills %}{% set nsk.n = nsk.n + s['items']|length %}{% endfor %}<details class="skfold" id="skfold" open><summary>{{ ('Show all %d skills'|format(nsk.n)) if en else ('기술 %d개 펼쳐 보기'|format(nsk.n)) }}</summary><p class="evhint">{{ T.ev_hint }}</p><div class="skills rv rv-all">{% for s in skills %}<div style="--c:{{ dots[loop.index0 % 7] }}"><b><i style="background:{{ dots[loop.index0 % 7] }}"></i>{{ s.category }}<small>{{ s['items']|length }}</small></b>{% for i in s['items'] %}<button type="button" class="ev">{{ i }}</button>{% endfor %}</div>{% endfor %}</div>{% for k, rv in RV.items() %}<div class="skills rv rv-{{ k }}">{% for s in rv.skills %}<div style="--c:{{ dots[loop.index0 % 7] }}"><b><i style="background:{{ dots[loop.index0 % 7] }}"></i>{{ s.category }}<small>{{ s['items']|length }}</small></b>{% for i in s['items'] %}<button type="button" class="ev">{{ i }}</button>{% endfor %}</div>{% endfor %}</div>{% endfor %}</details></div>
     </div>
   </section>
 
@@ -534,7 +546,11 @@ document.getElementById('evx').addEventListener('click',hideEv);
 document.addEventListener('keydown',function(e){if(e.key==='Escape')hideEv()});
 document.addEventListener('click',function(e){if(!evp.hidden&&!evp.contains(e.target))hideEv()});
 /* 글 넘기기 */
-var car=document.getElementById('carousel');document.querySelectorAll('.carr button').forEach(function(b){b.addEventListener('click',function(){car.scrollBy({left:car.clientWidth*0.9*(+b.dataset.dir),behavior:reduce.matches?'auto':'smooth'})})});
+var car=document.getElementById('carousel'),cbs=document.querySelectorAll('.carr button'),cn=document.getElementById('carr-n');
+cbs.forEach(function(b){b.addEventListener('click',function(){car.scrollBy({left:car.clientWidth*0.9*(+b.dataset.dir),behavior:reduce.matches?'auto':'smooth'})})});
+function carState(){if(!car)return;var cards=car.children,n=cards.length,w=cards[0]?cards[0].getBoundingClientRect().width+16:1,per=Math.max(1,Math.round(car.clientWidth/w)),i=Math.min(n-per,Math.round(car.scrollLeft/w));var a=i+1,z=Math.min(n,i+per);if(cn)cn.textContent=(a===z?a:a+'–'+z)+' / '+n;if(cbs[0])cbs[0].disabled=car.scrollLeft<4;if(cbs[1])cbs[1].disabled=car.scrollLeft+car.clientWidth>=car.scrollWidth-4;}
+if(car){car.addEventListener('scroll',function(){requestAnimationFrame(carState)},{passive:true});addEventListener('resize',carState);carState();}
+var skf=document.getElementById('skfold');if(skf&&matchMedia('(max-width:600px)').matches&&!location.hash)skf.open=false;
 var links=document.querySelectorAll('.top a.n');if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)})})},{rootMargin:'-45% 0px -50% 0px'});document.querySelectorAll('section[id]').forEach(function(s){io.observe(s)});}
 })();
 </script>
