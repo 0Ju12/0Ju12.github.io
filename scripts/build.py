@@ -540,7 +540,7 @@ def main():
         (DOCS / "posts" / "ai-trend.html").write_text(env.get_template("trend.html.j2").render(**data), encoding="utf-8")
     site_tpl = env.get_template("site.html.j2")
     theme = (data.get("site") or {}).get("theme", "minimal")
-    layout = (data.get("site") or {}).get("layout")  # sidebar | bento | showcase (templates/layouts/)
+    layout = (data.get("site") or {}).get("layout")  # stack (templates/layouts/)
     if layout:
         html = env.get_template(f"layouts/{layout}.html.j2").render(alt_lang={"url": "en.html", "label": "EN", "code": "en"}, **data)
     else:
