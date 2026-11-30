@@ -300,6 +300,12 @@ def career_map():
     if globe.exists():
         (DOCS / "assets" / "globe").mkdir(parents=True, exist_ok=True)
         (DOCS / "assets" / "globe" / "land.json").write_bytes(globe.read_bytes())
+    # 평면 세계 지도 윤곽(약 48KB)은 기본 보기(3D 지구본)에서 안 보이므로 HTML에 넣지 않고 별도 SVG로 —
+    # 국·영문 페이지가 같은 파일을 캐시해서 씀. 템플릿은 <use href="…#land">로 참조하고 색은 CSS(.land)가 줌.
+    (DOCS / "assets" / "globe").mkdir(parents=True, exist_ok=True)
+    (DOCS / "assets" / "globe" / "world-flat.svg").write_text(
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w["w"]} {w["h"]}"><path id="land" d="{w["land"]}"/></svg>\n',
+        encoding="utf-8")
     return {"base": base, "places": places, "groups": groups, "globe": globe.exists()}
 
 

@@ -134,7 +134,7 @@ document.getElementById('cmap-dlg-x').addEventListener('click',function(){d.clos
       {% if M.globe %}<div class="cmap-view" role="group" aria-label="{{ 'Map view' if en else '지도 보기' }}"><button type="button" data-view="globe" aria-pressed="true">{{ '3D globe' if en else '3D 지구본' }}</button><button type="button" data-view="flat" aria-pressed="false">{{ 'Flat map' if en else '평면 지도' }}</button></div>
       <div class="cmap-globe" id="cmap-globe" role="img" aria-label="{{ 'Rotating 3D globe of my career — pins mark each place' if en else '돌려 볼 수 있는 커리어 3D 지구본 — 핀이 각 장소를 표시' }}"><span class="cmap-ghint">{{ 'Drag to rotate · tap a point' if en else '끌어서 돌리기 · 점을 눌러 보기' }}</span></div>{% endif %}
       <div class="cmap-stage">
-        <svg viewBox="0 0 {{ B.world.w }} {{ B.world.h }}" role="img" aria-label="{{ 'World map of my career' if en else '커리어 세계 지도' }}"><path class="land" d="{{ B.world.land }}"/></svg>
+        <svg viewBox="0 0 {{ B.world.w }} {{ B.world.h }}" role="img" aria-label="{{ 'World map of my career' if en else '커리어 세계 지도' }}"><use class="land" href="assets/globe/world-flat.svg#land"/></svg>
         {% set PB = {} %}{% for pl in M.places %}{% set _ = PB.update({pl.id: pl}) %}{% endfor %}
         {% for gr in M.groups %}{% set pl = PB[gr.members[0]] %}{% set t = pl.en if en else pl.ko %}
         {% set gx = (gr.x / B.world.w * 100)|round(2) %}{% set gy = (gr.y / B.world.h * 100)|round(2) %}
