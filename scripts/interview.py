@@ -101,8 +101,22 @@ def questions(data, trend_posts):
         qs.append({"id": "n:" + q.get("id", ""), "c": GROUP_CAT.get(g, "기타"), "g": g, "q": q.get("title", ""),
                    "a": vs[-1]["text"] if vs else "", "guide": q.get("guide", ""), "kind": "mine"})
     # User-editable personal drafts remain in the existing private/sealed workflow.
+    # A draft whose "for" (note id such as q16) or question text matches a note question that has no answer yet
+    # fills that question in place, so the same question is not listed twice and saved answers keep their id.
+    empty = {}
+    for x in qs:
+        if not x["a"]:
+            empty[x["id"]] = x
+            empty.setdefault(x["q"], x)
     for b in _private("interview_drafts.json", ROOT / "content" / "private" / "interview_drafts.json"):
         if not b.get("q") or not b.get("a"):
+            continue
+        hole = empty.pop("n:" + b["for"], None) if b.get("for") else None
+        hole = hole or empty.pop(b["q"], None)
+        if hole:
+            empty.pop(hole["id"], None); empty.pop(hole["q"], None)
+            hole.update({"a": b["a"], "kind": "draft", "verify": b.get("verify", ""), "tail": b.get("tail") or [],
+                         "sources": b.get("sources") or [], "target_seconds": 60})
             continue
         qid = b.get("id") or "draft:" + __import__("hashlib").sha256(b["q"].encode()).hexdigest()[:12]
         qs.append({"id": qid, "c": b.get("c") if b.get("c") in CATS else "기타",
