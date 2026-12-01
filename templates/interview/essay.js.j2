@@ -4,7 +4,7 @@ function essayId(e,i){return e.id||'e'+i}
 function essaySnapshot(r){if(!r||typeof r.t!=='string')return;r.history=r.history||[];if(!r.history.length||r.history[r.history.length-1].t!==r.t)r.history.push({t:r.t,ts:r.ts||Date.now()});r.history=r.history.slice(-5)}
 
 function essay(g){
-  var ES=P.essays||[],XP=P.experiences||[],XN={},changed=false;ES.forEach(function(e,i){var id=essayId(e,i),old=S.essay['e'+i],cur=S.essay[id];if(id!=='e'+i&&old&&(!old.migratedTo||old.migratedTo===id)&&(!cur||(old.ts||0)>(cur.ts||0))){old.migratedTo=id;S.essay[id]=JSON.parse(JSON.stringify(old));changed=true}else if(!cur&&e.draft){S.essay[id]={t:e.draft,st:'draft',x:(e.x||[]).slice(0,1),ts:1,seed:true};changed=true}});if(changed)save();XP.forEach(function(x){XN[x.id]=x});
+  var ES=P.essays||[],XP=P.experiences||[],XN={},changed=false;ES.forEach(function(e,i){var id=essayId(e,i),old=S.essay['e'+i],cur=S.essay[id];if(id!=='e'+i&&old&&(!old.migratedTo||old.migratedTo===id)&&(!cur||(old.ts||0)>(cur.ts||0))){old.migratedTo=id;S.essay[id]=JSON.parse(JSON.stringify(old));changed=true}else if(!cur&&e.draft){S.essay[id]={t:e.draft,st:'draft',x:(e.x||[]).slice(0,1),ts:1,seed:true};changed=true}else if(cur&&cur.seed&&cur.ts===1&&e.draft&&cur.t!==e.draft){cur.t=e.draft;changed=true}});/* 손대지 않은 자동 초안(ts 1)만 새 초안으로 바꿈 — 직접 고치거나 가져온 글은 그대로 */if(changed)save();XP.forEach(function(x){XN[x.id]=x});
   var groups=[];ES.forEach(function(e){if(groups.indexOf(e.g)<0)groups.push(e.g)});if(groups.indexOf(g)<0)g='';
   var used={};ES.forEach(function(e,i){var r=S.essay[essayId(e,i)];(r&&r.x||[]).forEach(function(x){used[x]=(used[x]||0)+1})});
   var st=function(i){var r=S.essay[essayId(ES[i],i)];return r&&r.st||''};

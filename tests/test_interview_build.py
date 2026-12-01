@@ -44,6 +44,22 @@ class PersonalDraftTest(unittest.TestCase):
             self.assertEqual(result[0]['target_seconds'], 60)
             self.assertEqual(result[0]['sources'], row['sources'])
 
+    def test_draft_fills_empty_note_question_in_place(self):
+        notes = [{"id": "q16", "group": "포트폴리오 기술 질문 (Claude 추가)", "title": "빈 질문", "versions": []},
+                 {"id": "q01", "group": "인성 질문(강사님)", "title": "답한 질문", "versions": [{"text": "내 답"}]}]
+        drafts = [{"for": "q16", "q": "빈 질문", "a": "초안 답변", "verify": "확인"},
+                  {"for": "q01", "q": "답한 질문", "a": "덮어쓰면 안 됨"}]
+        with patch.object(interview, '_private_questions', return_value=notes), \
+             patch.object(interview, '_private', side_effect=lambda name, path: drafts if name == 'interview_drafts.json' else []), \
+             patch.object(interview, '_prep', return_value={}):
+            result = {q['id']: q for q in interview.questions({"activities": []}, [])}
+        self.assertEqual(result['n:q16']['a'], '초안 답변')
+        self.assertEqual(result['n:q16']['kind'], 'draft')
+        self.assertEqual(result['n:q16']['verify'], '확인')
+        self.assertEqual(result['n:q01']['a'], '내 답')
+        self.assertEqual(result['n:q01']['kind'], 'mine')
+        self.assertEqual(sum(1 for q in result.values() if q['q'] == '빈 질문'), 1)
+
 if __name__ == '__main__':
     unittest.main()
 
@@ -53,7 +69,7 @@ class CareerContentTest(unittest.TestCase):
         prep={'experiences':[], 'essays':[{'q':'우리 회사에 지원한 동기','g':'지원 동기'}, {'q':'갈등이 있었던 경험','g':'협업'}]}
         rows=prepare_essays(prep)
         self.assertIn('[회사명]', rows[0]['draft'])
-        self.assertIn('[실제로',rows[1]['draft'])
+        self.assertIn('[확인 필요',rows[1]['draft'])
         prep['essays'].reverse()
         self.assertEqual(rows[0]['id'],prepare_essays(prep)[1]['id'])
     def test_every_deck_has_five_to_ten_minutes_and_sourced_figures(self):
