@@ -72,6 +72,13 @@ class CareerContentTest(unittest.TestCase):
         self.assertIn('[확인 필요',rows[1]['draft'])
         prep['essays'].reverse()
         self.assertEqual(rows[0]['id'],prepare_essays(prep)[1]['id'])
+    def test_sealed_essay_drafts_override_public_drafts(self):
+        import career_content
+        prep={'experiences':[], 'essays':[{'q':'본인의 장점과 단점을 작성해 주십시오.','g':'가치관'}, {'q':'우리 회사에 지원한 동기','g':'지원 동기'}]}
+        with patch.object(career_content, '_private_essays', return_value=[{'match':'장점과 단점','draft':'잠근 초안'}]):
+            rows=career_content.prepare_essays(prep)
+        self.assertEqual(rows[0]['draft'],'잠근 초안')
+        self.assertIn('[회사명]', rows[1]['draft'])
     def test_every_deck_has_five_to_ten_minutes_and_sourced_figures(self):
         import yaml
         from career_content import rebuild_decks
