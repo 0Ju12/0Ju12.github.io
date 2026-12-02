@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11/24 OceanBase OceanLake⁠·​OceanSeek — 운영 DB⁠·​웨어하우스⁠·​레이크를 한 엔진에, 에이전트마다 복사본 샌드박스 · 이영주</title>
+<meta name="description" content="OceanBase가 운영 DB·웨어하우스·데이터 레이크를 합친 &#39;lakebase&#39; 플랫폼 OceanLake를 발표하고, 에이전트용 DB OceanSeek를 Apache 2.0으로 공개했습니다. 에이전트마다 쓰기 시 복사(copy-on-write) 샌드박스를 몇 초 만에 만드는 구조가 데이터 팀의 일을 어떻게 바꾸는지 정리했습니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="이영주 포트폴리오">
+<meta property="og:title" content="11/24 OceanBase OceanLake·OceanSeek — 운영 DB·웨어하우스·레이크를 한 엔진에, 에이전트마다 복사본 샌드박스 · 이영주">
+<meta property="og:description" content="OceanBase가 운영 DB·웨어하우스·데이터 레이크를 합친 &#39;lakebase&#39; 플랫폼 OceanLake를 발표하고, 에이전트용 DB OceanSeek를 Apache 2.0으로 공개했습니다. 에이전트마다 쓰기 시 복사(copy-on-write) 샌드박스를 몇 초 만에 만드는 구조가 데이터 팀의 일을 어떻게 바꾸는지 정리했습니다.">
+<meta property="og:url" content="https://0ju12.github.io/posts/2026-12-ai-trend-29-oceanbase-oceanseek.html">
+<link rel="canonical" href="https://0ju12.github.io/posts/2026-12-ai-trend-29-oceanbase-oceanseek.html">
+<meta property="og:image" content="https://0ju12.github.io/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#18181b">
+<script>/* 방문 수 집계 (가입 없는 공개 카운터, 쿠키 없음, 숫자만 올림). 본인 기기 제외: 주소 뒤에 ?nostat=1 을 한 번 붙여 열기 */
+(function(){try{var L=localStorage,S=sessionStorage;if(location.search.indexOf('nostat=1')>-1)L.setItem('nostat','1');if(location.search.indexOf('nostat=0')>-1)L.removeItem('nostat');
+if(L.getItem('nostat')||navigator.webdriver||!/github\.io$/.test(location.hostname)||/bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent))return;
+var B='https://abacus.jasoncameron.dev/hit/pf-3c8cffe9/',h=function(k){try{fetch(B+encodeURIComponent(k.slice(0,60)),{keepalive:true}).catch(function(){})}catch(e){}};
+var p=location.pathname.replace(/^\/+|\/+$/g,'').replace(/\.html$/,'').replace(/\//g,'.')||'home';if(p==='index')p='home';
+var d=new Date().toISOString().slice(0,10).replace(/-/g,'');
+if(!S.getItem('st:'+p)){S.setItem('st:'+p,'1');h('p.'+p);h('d.'+d);if(!S.getItem('st:v')){S.setItem('st:v','1');h('v.'+d);h('v.all')}}
+window.stat=function(e){if(!S.getItem('se:'+e)){S.setItem('se:'+e,'1');h('e.'+e)}};
+document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a[href]');if(!a)return;var u=a.getAttribute('href');
+if(/resume|cv[./]/.test(u))stat('resume');else if(/github\.com/.test(u))stat('github');else if(/doi\.org|koreascience/.test(u))stat('paper');else if(/^mailto:/.test(u))stat('mail');else if(/linkedin/.test(u))stat('linkedin');else if(/data-projects|\/demo/.test(u))stat('demo')},true);
+}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--surface:#f7f7f8;--text:#0d0d0f;--muted:#5d5f66;--line:#e7e7ea;--accent:#0a7c66;--accent-2:#14b8a6;--chip:#eef2f1;--code:#0f1117;--code-text:#e6e6e6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0d0d0f;--surface:#17171a;--text:#f4f4f5;--muted:#a1a1aa;--line:#26262b;--accent:#2dd4bf;--accent-2:#5eead4;--chip:#1f2422;--code:#000;--code-text:#e6e6e6}}
+:root[data-theme="dark"]{--bg:#0d0d0f;--surface:#17171a;--text:#f4f4f5;--muted:#a1a1aa;--line:#26262b;--accent:#2dd4bf;--accent-2:#5eead4;--chip:#1f2422;--code:#000;--code-text:#e6e6e6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.85 "Noto Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:740px;margin:0 auto;padding:0 20px}
+nav{display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:10px 2px}
+nav .home{font-weight:900;color:var(--text);margin-right:auto}
+#theme{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:4px 12px;font:inherit;font-size:12px;cursor:pointer}
+header.post{padding:56px 0 28px;border-bottom:2px solid var(--text);margin-bottom:36px}
+header.post .meta{color:var(--accent);font-weight:700;font-size:14px;letter-spacing:.04em}
+header.post h1{font-size:clamp(28px,5vw,42px);line-height:1.25;letter-spacing:-.03em;margin:10px 0 14px;font-weight:900}
+header.post p{color:var(--muted);margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--chip);color:var(--muted)}
+article h2{font-size:24px;letter-spacing:-.02em;margin:48px 0 14px;font-weight:900}
+article h3{font-size:19px;margin:32px 0 10px}
+article p,article li{margin:0 0 16px}
+article ul,article ol{padding-left:22px}
+article li{margin-bottom:6px}
+article blockquote{margin:24px 0;padding:14px 20px;border-left:4px solid var(--accent);background:var(--surface);border-radius:0 12px 12px 0;font-weight:700}
+article blockquote p{margin:0}
+article code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em;background:var(--chip);padding:2px 6px;border-radius:6px}
+article pre{background:var(--code);color:var(--code-text);padding:18px 20px;border-radius:14px;overflow-x:auto;line-height:1.6;margin:0 0 20px}
+article pre code{background:none;padding:0;font-size:13.5px;color:inherit}
+article table{width:100%;border-collapse:collapse;margin:0 0 20px;font-size:15px;display:block;overflow-x:auto}
+article th,article td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+article th{background:var(--surface)}
+.endcard{margin:56px 0 0;padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--surface);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.endcard b{display:block}
+.endcard span{color:var(--muted);font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid var(--line);color:var(--text);background:var(--bg)}
+.others{margin:40px 0 0}
+.others a{display:block;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--text);font-weight:700}
+.others a span{display:block;color:var(--muted);font-weight:400;font-size:14px}
+footer{padding:64px 0 40px;color:var(--muted);font-size:13px}
+.readbar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--text);z-index:60;transition:width .1s linear}
+.series{margin:36px 0 0;padding:20px 22px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.series b{font-size:15px}.series ol{margin:10px 0 0;padding-left:20px;font-size:14.5px;line-height:1.6}.series li{padding:3px 0}.series li small{color:var(--muted);margin-left:8px;font-size:12.5px}.series li.me a{font-weight:800;text-decoration:none}
+</style>
+<style data-wrapfix>:where(html:lang(ko)) :where(body){word-break:keep-all;overflow-wrap:anywhere}:where(body){text-wrap-style:pretty}:where(h1,h2,h3,h4,h5,h6,figcaption,summary,dt,th,caption){text-wrap-style:balance}:where(pre,code,kbd,samp,textarea,input){word-break:normal;text-wrap-style:auto}:where(td,th){overflow-wrap:break-word}</style></head>
+<body>
+<div class="readbar" id="readbar"></div>
+<div class="wrap">
+  <nav><a class="home" href="../index.html">Young-Ju Lee</a><a href="../index.html#writing">Writing</a><a href="../index.html#work">Work</a><button id="theme" type="button">테마</button></nav>
+  <header class="post">
+    <div class="meta"><a href="ai-trend.html" style="color:inherit">AI 트렌드 노트</a> #29 · 2026-12-03 · 8분 읽기</div>
+    <h1>11/24 OceanBase OceanLake⁠·​OceanSeek — 운영 DB⁠·​웨어하우스⁠·​레이크를 한 엔진에, 에이전트마다 복사본 샌드박스</h1>
+    <p>OceanBase가 운영 DB⁠·​웨어하우스⁠·​데이터 레이크를 합친 &#39;lakebase&#39; 플랫폼 OceanLake를 발표하고, 에이전트용 DB OceanSeek를 Apache 2.0으로 공개했습니다. 에이전트마다 쓰기 시 복사(copy-on-write) 샌드박스를 몇 초 만에 만드는 구조가 데이터 팀의 일을 어떻게 바꾸는지 정리했습니다.</p>
+    <div class="chips"><span class="chip">이슈 분석</span><span class="chip">데이터 엔지니어링</span><span class="chip">레이크하우스</span></div>
+  </header>
+  <article><blockquote>
+<p><strong>한 줄 요약</strong> — #28이 12/1 re:Invent 소식을 먼저 다루면서 11/23~29 주가 비어 있어, 이번 회와 다음 회로 그 주를 채웁니다. #23에서는 Microsoft가 운영 DB(HorizonDB)와 분석 저장소를 Fabric이라는 <strong>한 플랫폼 안에 나란히</strong> 두는 것을 봤습니다. 11월 24일 OceanBase가 발표한 방향은 한 걸음 더 나갑니다. 운영 DB⁠·​웨어하우스⁠·​데이터 레이크를 <strong>한 엔진</strong>으로 합친 'lakebase' 플랫폼 <strong>OceanLake</strong>를 내놓고, 같은 구조의 에이전트용 DB <strong>OceanSeek</strong>를 Apache 2.0으로 공개했습니다. 데이터 팀 입장에서 눈여겨볼 부분은 에이전트마다 <strong>복사본 샌드박스를 몇 초 만에 만들어 실험하게 하는 구조</strong>입니다.</p>
+</blockquote>
+<h2>핵심 개념</h2>
+<ul>
+<li><strong>lakebase</strong>: 실시간 거래 처리(운영 DB), 대량 집계(웨어하우스), 싼 개방형 저장(데이터 레이크)을 한 시스템에서 같은 데이터⁠·​같은 메타데이터⁠·​같은 SQL로 하겠다는 설계입니다. 지금까지는 보통 세 시스템을 따로 두고 파이프라인으로 데이터를 옮겼습니다.</li>
+<li><strong>쓰기 시 복사(copy-on-write) 포크</strong>: 표나 DB를 '복제'할 때 데이터를 실제로 복사하지 않고 원본을 함께 가리키다가, 바뀐 부분만 새로 저장하는 방식입니다. 그래서 복제가 몇 초면 끝나고, 실험이 실패하면 바뀐 부분만 버리면 됩니다.</li>
+<li><strong>하이브리드 검색</strong>: 벡터(의미) 검색, 전문(낱말) 검색, 일반 조건 검색을 한 질의에서 섞고, 결과 순위를 RRF 같은 규칙으로 합치는 방식입니다.</li>
+<li><strong>비유</strong>: 도서관 한 건물 안에 대출 창구(운영), 통계실(웨어하우스), 서고(레이크)를 모두 두고 같은 목록 카드를 쓰는 것과 비슷합니다. 에이전트에게는 서고 전체를 복사해 주는 대신, 원본을 그대로 보면서 메모는 자기 투명 필름 위에만 적게 하는 셈입니다. 필름을 버리면 원본은 그대로입니다.</li>
+</ul>
+<h2>지금 무슨 일이 일어나고 있나</h2>
+<ul>
+<li><strong>발표.</strong> OceanBase는 11월 24일 베이징 AI Data Conference에서 OceanLake를 발표하고 OceanSeek 오픈소스 공개를 알렸습니다(회사 보도자료).</li>
+<li><strong>OceanLake.</strong> 보도자료는 데이터베이스의 실시간 거래 처리, 웨어하우스의 분석 연산, 데이터 레이크의 개방형 저장을 합치고, 정형⁠·​반정형⁠·​비정형 데이터를 한 곳에서 관리⁠·​처리⁠·​검색한다고 설명합니다. 적용 사례로는 Ping An Life의 데이터 조회 납기가 2~5일에서 약 15분으로 줄었다는 것 등을 들었습니다. 모두 회사가 밝힌 수치이고 측정 조건은 공개되지 않았습니다.</li>
+<li><strong>OceanSeek(오픈소스).</strong> GitHub 저장소 README가 밝힌 기능은 이렇습니다.</li>
+<li>계산⁠·​로그⁠·​저장을 세 층으로 나눔. 계산 노드는 상태를 갖지 않고, 데이터는 S3 호환 객체 저장소에 둡니다(설치 전에 데이터용⁠·​로그용 버킷이 따로 필요).</li>
+<li>관계형 표 한 개 안에 일반 열⁠·​JSON⁠·​벡터⁠·​텍스트 열을 함께 두고, 한 SQL에서 벡터⁠·​전문⁠·​조건 검색을 섞습니다.</li>
+<li>문서 파싱⁠·​청크 나누기⁠·​임베딩⁠·​색인⁠·​검색⁠·​순위 합치기⁠·​모델 추론을 DB 안에서 처리하는 'RAG 파이프라인 인 DB'.</li>
+<li>실시간 쓰기와 대량 적재, 증분 새로 고침되는 구체화 뷰.</li>
+<li>Iceberg⁠·​Hive⁠·​Paimon 표와 Parquet⁠·​ORC⁠·​CSV 파일을 읽고, 메타데이터를 Hive 메타스토어와 동기화.</li>
+<li>테넌트⁠·​DB⁠·​네임스페이스⁠·​표⁠·​행/열 다섯 단계 격리, 그리고 <strong>표⁠·​DB를 쓰기 시 복사로 포크해 샌드박스를 몇 초 만에 만들고, 실패한 실험은 운영 데이터에 영향 없이 버리는</strong> 기능.</li>
+<li>MySQL 호환 모드와 KV 모드.</li>
+<li><strong>라이선스.</strong> 저장소의 LICENSE 파일이 Apache License 2.0이고, 11월 30일에도 커밋이 이어지고 있습니다.</li>
+<li><strong>회사 실적 수치.</strong> 해외 매출이 전년 대비 100% 늘었다는 등의 수치는 보도자료의 회사 발표입니다. 이 글의 주제와는 거리가 있어 다루지 않습니다.</li>
+<li><strong>확인 범위.</strong> PR Newswire 보도자료 원문과 OceanSeek GitHub 저장소(README⁠·​LICENSE⁠·​최근 커밋)를 직접 열어 확인했습니다. '중국판 Databricks'라는 해석은 TechNode 등 2차 보도의 시각입니다.</li>
+</ul>
+<h2>동작 구조</h2>
+<pre><code>          OceanLake / OceanSeek (한 엔진, 같은 메타데이터·같은 SQL)
+ ┌──────────────────────────────────────────────────────────────────┐
+ │ 계산 노드(상태 없음) ── 실시간 쓰기 · 분석 집계 · 하이브리드 검색 │
+ │ 로그 서비스          ── 거래 기록 보존                            │
+ │ 객체 저장소(S3 호환) ── 표 데이터 · Iceberg/Parquet 등 개방형 파일 │
+ └──────────────────────────────────────────────────────────────────┘
+        ▲ 운영 앱이 바로 씀        ▲ 분석·대시보드        ▲ 에이전트
+                                                          │
+                       원본 표 ──(쓰기 시 복사 포크, 몇 초)──▶ 에이전트 전용 샌드박스
+                                                          │  바뀐 부분만 따로 저장
+                                                          └─ 실패하면 버림 / 검증되면 반영
+</code></pre>
+<p>데이터 팀 쪽에서 보면 '에이전트에게 운영 데이터를 직접 만지게 할지'를 정하는 일이 '샌드박스를 어떤 규칙으로 만들고 언제 합칠지'를 정하는 일로 바뀝니다. 흐름은 대략 이렇습니다.</p>
+<pre><code class="language-python">def run_agent_task(agent, task, prod):
+    box = prod.fork(name=f&quot;sbx_{agent.id}_{task.id}&quot;)     # 쓰기 시 복사: 데이터 복사 없이 몇 초
+    try:
+        agent.run(task, db=box, allowed=task.scope)       # 에이전트는 샌드박스에서만 쓰기
+        diff = box.diff(prod)                             # 바뀐 행·표만 추출
+        checks = run_quality_tests(box, task.tests)       # 행 수·키 중복·참조 무결성 등
+        if checks.ok and human_approved(diff):            # 사람 승인 뒤에만
+            prod.apply(diff)                              # 운영에 반영
+        log(agent=agent.id, task=task.id, diff=diff.summary(), checks=checks)
+    finally:
+        box.drop()                                        # 실패든 성공이든 샌드박스는 지움
+</code></pre>
+<h2>왜 중요한가 / 한계</h2>
+<ul>
+<li><strong>'옮기는 파이프라인'이 줄어들 수 있습니다.</strong> 운영 DB에서 웨어하우스로, 웨어하우스에서 레이크로 데이터를 옮기는 작업은 데이터 엔지니어 일의 큰 부분입니다. 한 엔진이 세 역할을 하면 옮기는 단계가 줄고, 대신 한 시스템 안에서 실시간 쓰기와 무거운 분석이 서로 방해하지 않게 자원을 나누는 일이 중요해집니다.</li>
+<li><strong>에이전트에게 쓰기 권한을 주는 방식이 생깁니다.</strong> 지금까지 에이전트를 데이터에 붙일 때 가장 안전한 방법은 읽기 전용이었습니다. 쓰기 시 복사 샌드박스는 '쓰게 하되 운영과 분리하고, 검증된 변경만 합친다'는 중간 길입니다. #25의 ZeroOps가 고침안을 사람 승인 뒤에만 반영하는 것과 같은 판단을 저장소 수준에서 하는 셈입니다.</li>
+<li><strong>RAG를 DB 안에서 하는 선택.</strong> 청크 나누기부터 순위 합치기까지 DB 안에서 하면 시스템 사이로 데이터를 옮기지 않아도 됩니다. 대신 청크 규칙이나 임베딩 모델을 바꿀 때 DB 쪽 설정과 버전을 함께 관리해야 하고, 검색 품질을 앱 밖에서 따로 평가하기 어려워질 수 있습니다.</li>
+<li><strong>한계 1 — 효과 수치는 회사 발표입니다.</strong> '2~5일 → 15분' 같은 사례는 측정 조건이 없습니다.</li>
+<li><strong>한계 2 — 오픈소스와 상용판의 차이.</strong> OceanSeek는 공개됐지만, OceanLake 플랫폼의 어떤 기능이 오픈소스에 들어 있는지는 보도자료만으로 구분되지 않습니다.</li>
+<li><strong>한계 3 — 설치 조건.</strong> OceanSeek는 객체 저장소를 전제로 하므로, 노트북 한 대에서 파일 하나로 돌리는 DuckDB(#28)와는 시작 비용이 다릅니다.</li>
+</ul>
+<h2>내 프로젝트와 연결</h2>
+<ul>
+<li><strong>공개 데이터 분석 웨어하우스</strong>는 원천 수집 → dbt 모델 → 분석 표로 데이터를 옮기는 전형적인 구조이고, 재실행해도 같은 결과가 나오게 하고 SCD 2형으로 변경 이력을 남깁니다. lakebase가 '옮기는 단계'를 줄인다면, 이력과 재현성은 엔진이 아니라 여전히 모델 설계로 지켜야 한다고 봅니다. 쓰기 시 복사 포크는 이 재현성 검사에 쓸 만합니다. 원본을 건드리지 않고 모델 변경을 샌드박스에서 돌려 결과를 비교할 수 있기 때문입니다. 다만 직접 써 보지는 않았습니다.</li>
+<li><strong>데이터 에이전트</strong>는 지금 읽기 전용 SQL만 허용합니다. 위 의사코드처럼 샌드박스에서만 쓰게 하고 품질 테스트⁠·​사람 승인 뒤에 합치는 구조라면, 에이전트에게 '고칠 수 있는 권한'을 단계적으로 줄 수 있습니다.</li>
+<li><strong>국보 RAG 가이드</strong>는 ChromaDB에 문서를 넣고 LangGraph로 검색⁠·​생성을 잇고, 답의 근거 번호를 코드로 검증했습니다. 검색과 검증이 앱 쪽에 있었기 때문에 근거 번호를 따로 확인할 수 있었습니다. RAG를 DB 안으로 옮기더라도 이런 검증 단계는 앱 쪽에 남겨야 한다고 생각합니다.</li>
+</ul>
+<h2>면접 질문</h2>
+<p><strong>Q. AI 에이전트에게 운영 데이터에 쓰기 권한을 줘야 한다면, 데이터 엔지니어로서 어떻게 설계하겠습니까?</strong></p>
+<blockquote>
+<p>운영 데이터에 바로 쓰게 하지 않고, 에이전트마다 분리된 샌드박스에서만 쓰게 하겠습니다. 쓰기 시 복사 포크처럼 데이터를 복사하지 않는 방식이면 샌드박스를 몇 초 만에 만들 수 있습니다. 작업이 끝나면 바뀐 부분만 뽑아 행 수⁠·​키 중복⁠·​참조 무결성 같은 품질 테스트를 돌리고, 사람이 승인한 변경만 운영에 반영하고, 샌드박스는 지웁니다. 제 데이터 에이전트는 지금 읽기 전용 SQL만 허용하는데, 쓰기를 열게 되면 이 순서로 단계적으로 열겠습니다.</p>
+</blockquote>
+<h2>출처</h2>
+<ul>
+<li>OceanBase (PR Newswire 배포본), <a href="https://www.prnewswire.com/apac/news-releases/oceanbase-international-revenue-doubles-as-global-expansion-accelerates-launches-integrated-lakebase-ai-data-platform-302949155.html">OceanBase International Revenue Doubles as Global Expansion Accelerates; Launches Integrated Lakebase AI Data Platform</a> — 2026-11-24 발표, OceanLake 설명, OceanSeek 공개, 적용 사례(회사 발표)</li>
+<li>GitHub, <a href="https://github.com/oceanbase/oceanseek">oceanbase/oceanseek</a> — README 기능 목록(쓰기 시 복사 포크 샌드박스, 하이브리드 검색, RAG 인 DB, 계산⁠·​로그⁠·​저장 분리), Apache 2.0 LICENSE</li>
+<li>TechNode, <a href="https://technode.com/2026/11/25/oceanbases-databricks-moment-building-an-enterprise-ai-platform-on-its-core-database-roots/">OceanBase's Databricks moment</a> — 2026-11-25, 2차 보도⁠·​해석</li>
+</ul></article>
+  <div class="endcard">
+    <div><b>AI 트렌드 노트 · 30편</b><span>에이전트 개념부터 차례로 이어서 쓰는 시리즈입니다. 다음 회차: #30 11/25~27 국가연구데이터 정책 기본방향 — 국가 R&amp;D 데이터 등록 의무화와 공개 원칙</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="2026-12-ai-trend-28-athena-duckdb.html">← #28</a><a class="btn" href="ai-trend.html">전체 목록</a><a class="btn" href="2026-12-ai-trend-30-national-research-data-policy.html">#30 →</a></div>
+  </div>
+<div class="others"><b style="font-size:14px;color:var(--muted)">다른 글</b><a href="2026-12-ai-trend-30-national-research-data-policy.html">11/25~27 국가연구데이터 정책 기본방향 — 국가 R&amp;D 데이터 등록 의무화와 공개 원칙, 연구 현장의 데이터 일이 어떻게 바뀌나<span>과기정통부가 2027년 6월 이후 새로 시작하는 국가 R&amp;D 과제부터 데이터관리계획 제출과 연구결과 검증 데이터 등록을 의무로 하고, 등록 데이터는 공개를 원칙으로 하는 기본방향을 의결했습니다. 연구기관의 데이터 엔지니어에게 생길 일을 정리했습니다.</span></a><a href="2026-12-ai-trend-28-athena-duckdb.html">12/1 Amazon Athena, DuckDB 엔진으로 — 에이전트가 쿼리를 수십 번 던지는 시대의 분석 엔진과 SQL 방언<span>AWS가 re:Invent에서 Athena를 DuckDB 엔진으로 돌리는 미리보기를 내고, EMR⁠·​Redshift에도 DuckDB를 넣어 DuckDB SQL을 공통 방언으로 삼겠다고 밝혔습니다. 엔진과 방언이 바뀔 때 데이터 팀이 확인해야 할 것을 정리했습니다.</span></a><a href="2026-11-ai-trend-27-starburst-context-studio.html">11/18 Starburst Context Studio — 에이전트에게 &#39;매출&#39;의 뜻을 알려 주는 정의 저장소<span>Starburst가 카탈로그⁠·​BI 도구⁠·​지표 저장소에 흩어진 업무 정의를 모아, 충돌하면 사람이 고르게 하고, 확정된 정의를 MCP로 에이전트에게 주는 Context Studio를 발표했습니다. 데이터 팀에게 지표 정의 관리가 어떤 일이 되는지 정리했습니다.</span></a><a href="2026-11-ai-trend-26-us-frontier-ai-safety-proposals.html">11/18~19 미국 프런티어 AI 규제 — 캘리포니아 &#39;AI Safety in 2026 and Beyond&#39;와 하원 SAFE AI Act 개요<span>캘리포니아 주정부가 대형 프런티어 AI 개발사에 독립 검증 기관의 상시 감독과 비상 정지 권한을 두자는 보고서를 냈고, 다음 날 미국 하원 의원 세 명이 연방 차원의 SAFE AI Act 개요를 공개했습니다. 둘 다 아직 법안 문구가 아닌 제안 단계입니다.</span></a><a href="2026-11-ai-trend-25-databricks-genie-zeroops.html">11/19 Databricks Genie ZeroOps 공개 베타 — 실패한 파이프라인을 찾고 고침안까지 내는 에이전트<span>Databricks가 작업⁠·​파이프라인⁠·​테이블을 지켜보다가 실패와 품질 문제를 찾아 원인을 추적하고, 고친 코드를 PR로 제안하는 에이전트 Genie ZeroOps를 공개 베타로 열었습니다. 사람 승인 없이는 바꾸지 않는다는 조건과 베타의 범위를 정리했습니다.</span></a><a href="2026-11-ai-trend-24-gemini-4-neon.html">11/18 Google Gemini 4 Neon — &#39;깊은 분석&#39; 자리의 새 모델과, 사이버 변형을 따로 여는 방식<span>Google이 11월 18일 Gemini 4 Neon을 공개했습니다. 빠른 모델과 장시간 작업용 모델 사이에 놓인 위치, 생각 수준⁠·​가격⁠·​캐시 할인, 그리고 사이버 변형은 검증된 방어자에게만 따로 여는 조건을 #22의 OpenAI 사례와 비교했습니다.</span></a><a href="2026-11-ai-trend-23-ignite-fabric-horizondb.html">11/17~20 Microsoft Ignite 2026 — Fabric HorizonDB⁠·​Database Hub⁠·​Fabric apps, 운영 DB와 분석 저장소를 한 플랫폼에 두기<span>Microsoft가 Ignite 2026에서 Fabric 안에 서버리스 PostgreSQL(HorizonDB, 공개 미리보기)을 넣고, Database Hub와 Fabric apps를 정식 출시했습니다. 운영 DB와 분석 저장소 사이를 미러링과 역 ETL로 잇는 구조, 그리고 자료마다 엇갈리는 출시 단계를 정리했습니다.</span></a><a href="2026-11-ai-trend-22-gpt-6-2-critical-cyber.html">11/17 OpenAI GPT-6.2 Astra⁠·​Sol — 사이버보안 &#39;Critical&#39; 등급 모델을 내보내며 붙인 조건<span>OpenAI가 11월 17일 공개한 GPT-6.2 Astra⁠·​Sol은 시스템 카드에서 두 모델 모두 사이버보안 &#39;Critical&#39; 등급으로 평가됐습니다. 등급이 무엇을 뜻하는지, 공개하면서 어떤 접근 제한을 걸었는지, 자료끼리 엇갈리는 부분을 정리했습니다.</span></a><a href="2026-11-ai-trend-21-bigquery-agent-observability.html">11/14 BigQuery⁠·​Looker 에이전트 관측⁠·​평가 — 에이전트의 대화와 비용을 내 BigQuery 테이블에 남기기<span>Google Data Cloud가 11월 14일 BigQuery⁠·​Looker 데이터 에이전트의 관측⁠·​평가 기능을 넓혔습니다. 무엇이 GA이고 무엇이 아직 미리 보기인지, 어떤 기록이 어디에 남는지, 데이터 엔지니어가 이 기록으로 무엇을 확인할 수 있는지 정리했습니다.</span></a><a href="2026-11-ai-trend-20-dbt-v2-remote-mcp.html">11월 dbt 업데이트 — dbt v2 지원 확대와 원격 MCP 서버의 권한 검사<span>dbt의 11월 정리 글과 릴리스 노트를 바탕으로, dbt v2가 지원하는 웨어하우스⁠·​묶음 테스트, 원격 dbt MCP 서버의 권한 검사 변경을 정리했습니다. 에이전트가 dbt 프로젝트를 읽고 실행하게 될 때 무엇을 확인해야 하는지 봅니다.</span></a><a href="2026-11-ai-trend-19-data-platform-ontology.html">11/9 Databricks Genie Ontology GA · 11/3 Snowflake Business Ontology — 에이전트에게 &#39;업무 정의&#39;를 주는 계층<span>데이터 플랫폼 두 곳이 11월 초 에이전트용 &#39;온톨로지(업무 정의) 계층&#39;을 잇달아 내놓았습니다. 무엇을 발표했는지, 공식 자료끼리 상태 표기가 어떻게 엇갈리는지, 데이터 엔지니어에게 어떤 일이 생기는지 정리했습니다.</span></a><a href="2026-11-ai-trend-18-ai-regulation-safety.html">AI 규제⁠·​안전 — EU AI Act와 한국 AI 기본법은 개발자에게 무엇을 요구하나<span>2026년 실제로 시행되거나 일정이 바뀐 EU AI Act와 한국 AI 기본법을 개발자 관점에서 정리했습니다. 위험도에 따라 의무가 달라지는 구조, 생성물 표시, 그리고 일정이 출처마다 엇갈리는 부분을 봅니다.</span></a><a href="2026-11-ai-trend-17-multimodal-generation.html">멀티모달 생성 — 이미지⁠·​음성⁠·​영상을 만드는 모델은 무엇이 다른가<span>글자 대신 이미지⁠·​음성⁠·​영상을 만들어 내는 생성 모델의 구조와 2026년의 흐름(소리까지 함께 만드는 영상 모델, 여러 입력을 섞는 모델)을 정리했습니다. 평가와 출처 표시가 텍스트보다 어려운 이유도 봅니다.</span></a><a href="2026-11-ai-trend-16-cost-latency-optimization.html">비용⁠·​지연 최적화 — 캐싱⁠·​라우팅⁠·​배치로 같은 답을 더 싸고 빠르게<span>LLM 서비스의 비용과 지연을 줄이는 세 가지 장치, 프롬프트 캐싱⁠·​모델 라우팅⁠·​배치 처리를 정리했습니다. 공식 문서의 캐시 수명과 가격 배수, 그리고 캐시가 맞지 않는 구조를 봅니다.</span></a><a href="2026-11-ai-trend-15-finetune-prompt-rag.html">파인튜닝 vs 프롬프트 vs RAG — 모델을 바꿀지, 입력을 바꿀지<span>같은 문제를 프롬프트로 풀지, 검색(RAG)으로 풀지, 파인튜닝으로 풀지를 정하는 기준을 정리했습니다. 세 방법은 각각 지시⁠·​지식⁠·​행동을 바꾸고, 고르는 순서보다 평가 기준을 먼저 세우는 것이 중요합니다.</span></a><a href="2026-11-ai-trend-14-small-on-device-models.html">소형⁠·​온디바이스 모델 — 작은 모델로 충분한 일은 얼마나 되나<span>수십억 개 이하 파라미터의 작은 모델을 기기 안에서 돌리는 흐름을 정리했습니다. 양자화가 무엇을 줄이는지, 큰 모델과 작은 모델을 섞어 쓰는 구조, 그리고 &#39;작아도 된다&#39;는 주장의 조건을 봅니다.</span></a><a href="2026-11-ai-trend-13-reasoning-test-time-compute.html">추론 모델과 test-time compute — 더 오래 생각하게 하면 무엇이 달라지나<span>답하기 전에 생각하는 데 계산을 더 쓰는 추론 모델의 원리와, &#39;생각 예산&#39;을 조절할 때 생기는 비용⁠·​지연⁠·​과잉 사고 문제를 정리했습니다.</span></a><a href="2026-11-ai-trend-12-computer-use.html">컴퓨터 사용 에이전트 — 화면을 보고 클릭하는 모델<span>API가 없는 프로그램을 사람처럼 화면으로 다루는 에이전트를 정리했습니다. 화면 캡처 → 좌표 → 행동의 루프, 벤치마크 점수가 사람 기준선을 넘었다는 보고와 그 점수를 그대로 믿기 어려운 이유를 봅니다.</span></a><a href="2026-11-ai-trend-11-coding-agents.html">코딩 에이전트 — 코드를 쓰는 것보다 확인하는 것이 일이다<span>자동 완성에서 &#39;저장소를 읽고, 고치고, 테스트를 돌리는&#39; 에이전트로 넘어온 흐름을 정리했습니다. 벤치마크 점수가 출처마다 엇갈리는 이유와, 사람의 일이 작성에서 검증으로 옮겨 가는 지점을 봅니다.</span></a><a href="2026-11-ai-trend-10-agent-evaluation.html">에이전트 평가 — 점수가 높다는 것과 믿을 수 있다는 것<span>에이전트는 답 하나가 아니라 과정 전체를 평가해야 합니다. 채점기의 세 종류, 한 번 성공과 매번 성공의 차이, 그리고 공개 벤치마크 점수가 오염으로 흔들리는 사례를 정리했습니다.</span></a><a href="2026-11-ai-trend-09-guardrails-prompt-injection.html">가드레일과 프롬프트 인젝션 방어 — 모델이 읽는 모든 글이 공격 경로다<span>프롬프트 인젝션이 왜 필터 하나로 막히지 않는지, 직접⁠·​간접 인젝션의 차이와 &#39;탐지&#39;에서 &#39;권한 설계&#39;로 옮겨 가는 방어 흐름을 정리했습니다.</span></a><a href="2026-11-ai-trend-08-multi-agent.html">멀티 에이전트 오케스트레이션 — 나누면 빨라지지만 맥락이 끊긴다<span>일을 여러 에이전트에게 나눠 맡기는 구조(지휘자-작업자, 핸드오프)의 장단점을 정리했습니다. 병렬 조사에서는 효과가 보고됐지만 토큰이 크게 늘고, 맥락이 쪼개져 생기는 실패가 따로 연구될 만큼 흔합니다.</span></a><a href="2026-11-ai-trend-07-agentic-rag.html">RAG에서 Agentic RAG로 — 검색을 한 번 할지, 에이전트가 여러 번 할지<span>한 번 검색해 답하는 RAG와, 검색 여부⁠·​횟수⁠·​결과 품질을 스스로 판단하는 Agentic RAG의 차이를 정리했습니다. Self-RAG⁠·​CRAG⁠·​Adaptive-RAG가 각각 어느 판단을 추가했는지와, 반복이 늘 때 생기는 비용과 평가 문제를 봅니다.</span></a><a href="2026-11-ai-trend-06-agent-memory.html">에이전트 메모리 — 대화가 끝나도 남는 것과 남기면 안 되는 것<span>컨텍스트 창 안의 단기 기억과 대화 밖에 저장하는 장기 기억을 나누고, 무엇을 쓰고 언제 꺼내는지의 설계를 정리했습니다. 한 번 오염되면 세션이 끝나도 남는 메모리 포이즈닝도 함께 봅니다.</span></a><a href="2026-11-ai-trend-05-react-plan-execute.html">ReAct와 Plan-and-Execute — 에이전트는 어떻게 계획하나<span>한 걸음마다 다시 생각하는 ReAct와, 먼저 계획을 세우고 실행하는 Plan-and-Execute의 차이를 비용⁠·​속도⁠·​실패 방식으로 비교했습니다. ReWOO⁠·​LLMCompiler 같은 변형과 코딩 에이전트의 plan mode까지 이어서 봅니다.</span></a><a href="2026-11-ai-trend-04-a2a.html">에이전트 간 통신 — A2A는 MCP와 무엇이 다른가<span>MCP가 &#39;에이전트와 도구&#39;를 잇는다면 A2A는 &#39;에이전트와 에이전트&#39;를 잇습니다. Agent Card로 상대를 찾고, 상태가 있는 task로 일을 맡기는 구조와, 버전마다 바뀐 부분⁠·​엇갈리는 보도를 정리했습니다.</span></a><a href="2026-11-ai-trend-03-mcp.html">MCP — 도구를 매번 새로 붙이지 않는 방법<span>지난 회차의 tool use를 앱마다 다시 만들지 않도록 &#39;도구 서버&#39;를 표준 규격으로 분리한 MCP의 구조(호스트⁠·​클라이언트⁠·​서버, tools⁠·​resources⁠·​prompts)와 최근 사양 변화, 보안상 약한 고리를 정리했습니다.</span></a><a href="2026-11-ai-trend-02-tool-use.html">Tool use — 모델은 함수를 실행하지 않는다<span>Function calling의 실제 동작(모델은 호출 &#39;요청&#39;만 만들고 실행은 내 코드가 한다), strict 스키마와 Structured Outputs의 관계, 도구를 쓸 때와 출력 형식만 고정할 때를 구분했습니다.</span></a><a href="2026-11-ai-trend-01-agent.html">AI 에이전트란 무엇인가 — LLM이 도구를 쥐고 반복할 때<span>에이전트를 &#39;도구를 쓰며 스스로 다음 단계를 정하는 LLM 루프&#39;로 정의하고, 워크플로와 무엇이 다른지, 기업 도입 숫자가 왜 엇갈리는지 정리했습니다.</span></a></div>  <footer>© Young-Ju Lee · iyju990312@naver.com</footer>
+</div>
+<script>
+(function(){var r=document.documentElement,K='theme';
+try{var s=localStorage.getItem(K);if(s)r.setAttribute('data-theme',s)}catch(e){}
+var b=document.getElementById('theme');if(b)b.addEventListener('click',function(){
+var c=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+var n=c==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}});})();
+</script>
+<script>(function(){var b=document.getElementById('readbar'),a=document.querySelector('article');if(!b||!a)return;function f(){var r=a.getBoundingClientRect(),h=r.height-innerHeight*0.6,p=Math.min(1,Math.max(0,-r.top/(h>0?h:1)));b.style.width=(p*100)+'%'}addEventListener('scroll',function(){requestAnimationFrame(f)},{passive:true});f()})();</script>
+<script id="wrapfix-js">(function(){var R=[[/ \u00b7 /g,'\u00a0\u00b7 '],[/ \u2014 /g,'\u00a0\u2014 '],[/ \u2192 /g,'\u00a0\u2192 '],[/ \u2013 /g,'\u00a0\u2013\u00a0'],[/([^\s\u00a0\u2060])\u00b7(?=[^\s\u00a0\u200b])/g,'$1\u2060\u00b7\u200b']];
+var SKIP=/^(SCRIPT|STYLE|PRE|CODE|TEXTAREA|INPUT|SVG|MATH|KBD|SAMP|OPTION)$/;
+function fix(root){if(!root)return;if(root.nodeType===3){one(root);return}if(root.nodeType!==1||SKIP.test(root.nodeName)||root.isContentEditable)return;
+var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){for(var p=n.parentNode;p&&p!==root.parentNode;p=p.parentNode){if(p.nodeType===1&&(SKIP.test(p.nodeName)||p.isContentEditable))return 2}return 1}}),n;while((n=w.nextNode()))one(n)}
+function one(n){var v=n.nodeValue,o=v;if(!v||v.length<3)return;for(var i=0;i<R.length;i++)v=v.replace(R[i][0],R[i][1]);if(v!==o)n.nodeValue=v}
+var q=[],t=0;function flush(){t=0;var a=q;q=[];for(var i=0;i<a.length;i++)fix(a[i])}
+function start(){fix(document.body);new MutationObserver(function(ms){for(var i=0;i<ms.length;i++)for(var j=0;j<ms[i].addedNodes.length;j++)q.push(ms[i].addedNodes[j]);if(!t)t=requestAnimationFrame(flush)}).observe(document.body,{childList:true,subtree:true})}
+if(document.body)start();else document.addEventListener('DOMContentLoaded',start)})();</script></body>
+</html>
