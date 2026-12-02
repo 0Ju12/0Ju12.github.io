@@ -5,7 +5,7 @@ summary: "AWS가 re:Invent에서 Athena를 DuckDB 엔진으로 돌리는 미리�
 tags: [이슈 분석, 데이터 엔지니어링, 쿼리 엔진]
 series: ai-trend
 episode: 28
-next_topic: "#29 이슈 분석 — 다음 주 AI 뉴스"
+next_topic: "#29 11/24 OceanBase OceanLake·OceanSeek — 운영 DB·웨어하우스·레이크를 한 엔진에, 에이전트마다 복사본 샌드박스"
 ---
 
 > **한 줄 요약** — #27에서는 에이전트가 '매출'을 무슨 뜻으로 계산할지, 곧 정의를 어디에 두는지를 봤습니다. 이번에는 그 정의로 만든 SQL을 **어떤 엔진이, 어떤 방언으로, 얼마의 비용에** 돌리느냐입니다. AWS는 12월 1일 re:Invent에서 **Amazon Athena를 DuckDB 엔진으로 돌리는 미리보기**를 내고, 앞으로 EMR과 Redshift에도 DuckDB를 넣어 DuckDB SQL을 AWS 분석 서비스의 공통 방언으로 삼겠다고 밝혔습니다. 이유로 든 것은 "에이전트는 답 하나를 내기 전에 탐색 쿼리를 많이 던진다"는 점입니다.
