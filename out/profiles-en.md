@@ -238,5 +238,5 @@ Python, SQL, dbt (DuckDB), SCD2 modelling, Data tests, Airflow, Docker Compose, 
 ## 6. 수상·자격 (LinkedIn "Honors & awards" / "Licenses & certifications")
 - Project Encouragement Award, POSCO Youth AI & Big Data Academy (30th) — POSCO HRD Center · POSTECH (2025.08)
 - Outstanding Student Paper Award (poster), KSEG Spring Conference 2024 — Korean Society of Earth and Exploration Geophysicists (2024.10)
-- SQLD (SQL Developer) — Korea Data Agency (2026.11)
+- SQLD (SQL Developer) — Korea Data Agency (2026.12)
 - ADsP (Advanced Data Analytics Semi-Professional) — Korea Data Agency (2022.09)
