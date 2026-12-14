@@ -5,7 +5,7 @@ summary: "AWS가 Aurora PostgreSQL의 변경 내용을 몇 분 안에 S3 Tables�
 tags: [이슈 분석, 데이터 엔지니어링, CDC]
 series: ai-trend
 episode: 31
-next_topic: "#32 이슈 분석 — 다음 주 AI 뉴스"
+next_topic: "#32 12/7 'Interoperable Context' 공동 서한 — 에이전트가 쓰는 지식·스킬·지시문을 어느 에이전트에서든"
 ---
 
 > **한 줄 요약** — #29에서 OceanBase는 운영 DB·웨어하우스·레이크를 **한 엔진으로 합치는** 길을 택했습니다. 12월 2일 AWS가 프리뷰로 내놓은 **Aurora PostgreSQL → Amazon S3 Tables 연동**은 반대쪽 길입니다. 엔진은 그대로 나누어 두고, 운영 DB의 변경을 **몇 분 안에 개방형 Iceberg 표로 복제하는 일**을 DB가 직접 맡습니다. #28에서 본 Athena 같은 분석 엔진과 에이전트는 그 Iceberg 표를 읽습니다. 데이터 팀이 직접 만들던 CDC 파이프라인 한 단계가 관리형 기능으로 바뀌는 셈이라, 무엇이 자동이 되고 무엇이 여전히 사람 몫인지를 문서 기준으로 정리했습니다.
