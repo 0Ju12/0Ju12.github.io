@@ -443,6 +443,45 @@ body.role-data .th,body.role-data .th-tabs button{order:var(--o-data,9)}body.rol
 @media (max-width:600px){.hero{padding:96px 0 32px}.th-m dt{font-size:19px}.th-m{grid-template-columns:1fr}
   /* 직무 보기: 휴대폰에서는 줄바꿈되는 텍스트 토글 — 잘린 버튼이 생기지 않게 */
   .roleswitch{gap:2px 16px}.roleswitch::before{display:none}.roleswitch button{font-size:13.5px}}
+
+/* ── 분야별 구현 구조·설계 결정·트러블슈팅 (2026-12-18) ── */
+.th-deep{grid-column:1/-1;border-top:1px dashed color-mix(in srgb,var(--c) 35%,var(--line));padding-top:22px;display:grid;gap:22px;min-width:0}
+.dp-sec h4{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:13px;font-weight:800;letter-spacing:.02em;color:color-mix(in srgb,var(--c) 70%,var(--mixc))}
+.dp-sec h4::before{content:"";width:14px;height:2px;border-radius:2px;background:var(--c)}
+.flow{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:stretch;margin:0 0 10px}
+.flow-l{font-size:12.5px;font-weight:700;color:var(--muted);padding-top:12px}
+.flow ol{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:22px}
+.flow li{position:relative;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--c) 7%,var(--card));border:1px solid color-mix(in srgb,var(--c) 22%,var(--line));min-width:0}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-17px;top:50%;transform:translateY(-50%);font-size:13px;color:color-mix(in srgb,var(--c) 70%,var(--mixc));font-weight:800}
+.flow li b{display:block;font-size:13.5px;letter-spacing:-.01em;color:var(--text)}
+.flow li span{display:block;font-size:12px;line-height:1.5;color:var(--muted);margin-top:2px}
+.dp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.dp-grid.one{grid-template-columns:1fr}
+.dec{margin:0;display:grid;gap:10px}
+.dec div{padding:0 0 10px;border-bottom:1px solid var(--line)}
+.dec div:last-child{border-bottom:0;padding-bottom:0}
+.dec dt{font-size:14.5px;font-weight:700;letter-spacing:-.015em;line-height:1.45}
+.dec dt::before{content:"Q";display:inline-grid;place-items:center;width:18px;height:18px;margin-right:7px;border-radius:5px;font-size:11px;font-weight:800;color:#fff;background:var(--c);vertical-align:1px}
+.dec dd{margin:5px 0 0 25px;font-size:13.5px;line-height:1.65;color:var(--muted)}
+.tr{border:1px solid var(--line);border-radius:14px;padding:0 14px;margin:0 0 8px;background:var(--card)}
+.tr[open]{border-color:color-mix(in srgb,var(--c) 40%,var(--line))}
+.tr summary{cursor:pointer;list-style:none;padding:12px 0;font-size:14.5px;font-weight:700;letter-spacing:-.015em;display:flex;justify-content:space-between;gap:10px}
+.tr summary::-webkit-details-marker{display:none}
+.tr summary::after{content:"+";color:var(--faint);font-weight:600}
+.tr[open] summary::after{content:"−"}
+.tr ol{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px;border-left:2px solid color-mix(in srgb,var(--c) 35%,var(--line));padding-left:12px}
+.tr li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;font-size:13.5px;line-height:1.6}
+.tr li b{font-size:12px;font-weight:800;color:color-mix(in srgb,var(--c) 72%,var(--mixc));padding-top:2px}
+.tr li span{color:var(--muted)}
+.tr li span b.num,.dec dd b.num{font-size:inherit;color:var(--text)}
+.dp-q{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;border-radius:14px;background:var(--bg)}
+.dp-q span{display:inline-flex;align-items:baseline;gap:6px;font-size:12.5px;color:var(--muted);padding-right:10px;border-right:1px solid var(--line)}
+.dp-q span b{font-size:15px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+.dp-q a{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--text);padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.dp-q a:hover{border-color:var(--text)}
+.dp-q a i{font-style:normal;color:var(--faint)}
+@media (max-width:900px){.dp-q span{border-right:0;padding-right:4px}.dp-grid{grid-template-columns:1fr}.flow{grid-template-columns:1fr;gap:6px}.flow-l{padding-top:0}
+  .flow ol{grid-auto-flow:row;grid-auto-columns:auto;gap:16px}.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-15px;transform:translateX(-50%)}}
 </style>
 </head>
 <body class="role-all">

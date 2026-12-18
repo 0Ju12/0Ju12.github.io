@@ -28,6 +28,17 @@
           <li><a href="{{ href(r) }}"{{ ext(r) }}><span class="th-rt"><b>{{ tx(r, 'name') }}</b>{% if sp and sp.period_str %}<small>{{ sp.period_str }}</small>{% endif %}</span><span class="th-rx">{{ tx(r, 'text')|hl }}</span><i aria-hidden="true">{{ '→' if r.project else '↗' }}</i></a></li>{% endfor %}
         </ul>
       </div>
+      {% set dp = th.deep or {} %}{% if dp %}
+      <div class="th-deep">
+        {% if dp.arch %}<div class="dp-sec"><h4>{{ 'How it is built' if en else '구현 구조' }}</h4>
+          {% for ln in dp.arch %}<div class="flow"><span class="flow-l">{{ tx(ln, 'lane') }}</span><ol>{% for st in ln.steps %}<li><b>{{ tx(st, 't') }}</b><span>{{ tx(st, 'd') }}</span></li>{% endfor %}</ol></div>{% endfor %}
+        </div>{% endif %}
+        <div class="dp-grid{% if not dp.trouble %} one{% endif %}">
+          {% if dp.decisions %}<div class="dp-sec"><h4>{{ 'Design decisions — why' if en else '설계 결정 — 왜 이렇게 했나' }}</h4><dl class="dec">{% for x in dp.decisions %}<div><dt>{{ tx(x, 'q') }}</dt><dd>{{ tx(x, 'a')|hl }}</dd></div>{% endfor %}</dl></div>{% endif %}
+          {% if dp.trouble %}<div class="dp-sec"><h4>{{ 'Troubleshooting' if en else '트러블슈팅' }}</h4>{% for t in dp.trouble %}<details class="tr"{% if loop.first %} open{% endif %}><summary>{{ tx(t, 'title') }}</summary><ol>{% for st in t.steps %}<li><b>{{ tx(st, 'k') }}</b><span>{{ tx(st, 'v')|hl }}</span></li>{% endfor %}</ol></details>{% endfor %}</div>{% endif %}
+        </div>
+        {% if dp.quality or dp.docs %}<div class="dp-q">{% for q in dp.quality or [] %}<span><b>{{ tx(q, 'v') }}</b>{{ tx(q, 'k') }}</span>{% endfor %}{% for l in dp.docs or [] %}<a href="{{ href(l) }}"{{ ext(l) }}>{{ tx(l, 'label') }} <i aria-hidden="true">{{ '↗' if (l.url or '').startswith('http') else '→' }}</i></a>{% endfor %}</div>{% endif %}
+      </div>{% endif %}
     </article>
   {% endfor %}
   </div>
