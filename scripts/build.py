@@ -147,7 +147,10 @@ def normalize(data):
     data["project_lookup"] = {sp["id"]: sp for g in acts for sp in g.get("projects") or []}
     sc = DATA.parent / "showcase.yaml"   # 메인 페이지 '프로젝트' 섹션: 겹치던 프로젝트를 주제 4개로 묶어 보여 줌
     data["showcase"] = yaml.safe_load(sc.read_text(encoding="utf-8")) if sc.exists() else {}
+    deep_f = DATA.parent / "showcase_deep.yaml"   # 분야별 구현 구조·설계 결정·트러블슈팅·품질 근거
+    deep = yaml.safe_load(deep_f.read_text(encoding="utf-8")) if deep_f.exists() else {}
     for th in (data["showcase"] or {}).get("themes") or []:
+        th["deep"] = (deep or {}).get(th["id"]) or {}
         for r in th.get("rows") or []:
             if r.get("project") and r["project"] not in data["project_lookup"]:
                 raise SystemExit(f"showcase.yaml: 없는 프로젝트 id {r['project']}")
