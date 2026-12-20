@@ -15,6 +15,7 @@ __pycache__/
 # 이력서 평문은 올리지 않음 — CI 에서 생성 후 scripts/lock_resumes.py 로 암호화
 /docs/resume*.html
 /docs/resume*.pdf
+/docs/portfolio.pdf
 /docs/cv/
 
 # Synthetic browser fixtures and screenshots

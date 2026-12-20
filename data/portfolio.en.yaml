@@ -4,9 +4,9 @@
 profile:
   name: Young-Ju Lee
   name_en: Young-Ju Lee
-  title: Data Engineer · Data Analyst
+  title: AI & Data Engineer
   background: "Geophysics research M.S. · first-author SCIE paper"
-  headline: "Data engineer and analyst who ingests and cleanses public data and turns it into reproducible, verifiable metrics and analysis"
+  headline: "AI and data engineer who collects and cleans data, analyses it and builds services with LLMs and ML, and verifies the results with tests and source data"
   summary: >-
     M.S. in Environment and Energy (Jeonbuk National University, 2026) with a B.S. in Mineral Resources and Energy Engineering.
     As an undergraduate researcher I wrote a first-author paper interpreting seismic images of large overseas CO2 storage sites in light of plate-tectonic history,
@@ -21,7 +21,7 @@ profile:
   location: Republic of Korea
   photo: ""
   availability:
-    role: "Data Engineer · Data Analyst"
+    role: "AI & Data Engineer (data engineering · analytics · LLM applications)"
     location: "Open to any location"
     start: "H1 2027"
   links:
@@ -84,12 +84,12 @@ workstyle:
   - "I verify in code: every change must pass automated tests and layout checks before deploy, and numbers in posts and resumes are checked against the original results."
 
 skills:
+  - category: AI & ML
+    items: [PyTorch, Hugging Face, "LoRA/QLoRA", "RAG (LangGraph · ChromaDB)"]
   - category: Data engineering
     items: [Python, SQL, "dbt (DuckDB)", SCD2 modelling, Data tests, Airflow, Docker Compose]
   - category: Data analysis
     items: ["SQL (window functions)", Pandas, Time-series forecasting, Anomaly detection]
-  - category: AI & ML
-    items: [PyTorch, Hugging Face, "LoRA/QLoRA", "RAG (LangGraph · ChromaDB)"]
   - category: Spatial & geophysical data
     items: [ArcGIS, Gravity & magnetics, Seismic interpretation]
 

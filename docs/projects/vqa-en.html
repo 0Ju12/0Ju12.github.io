@@ -131,6 +131,32 @@ footer{padding:40px 0 48px;color:var(--faint);font-size:13px;text-align:center}
 .dg-pair .p{background:color-mix(in srgb,var(--pos) 16%,transparent)}
 .dg-pair .n{background:color-mix(in srgb,var(--neg) 16%,transparent)}
 .diagram figcaption{margin-top:14px;font-size:12.5px;color:var(--faint)}
+.ar{margin:0;padding:22px 22px 18px;border-radius:22px;border:1px solid var(--line);background:var(--card)}
+.ar-t{margin:0 0 16px;font-size:14px;font-weight:800;letter-spacing:-.01em;color:var(--text)}
+.ar-flow{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:22px;align-items:stretch}
+.ar-col{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ar-col:not(:last-child)::after{content:"";position:absolute;right:-17px;top:50%;border:6px solid transparent;border-left:8px solid var(--faint)}
+.ar-h{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding-bottom:6px;border-bottom:2px solid var(--line)}
+.ar-b{flex:0 0 auto;padding:10px 11px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;gap:4px}
+.ar-b b{font-size:13.5px;line-height:1.35}
+.ar-b span{font-size:11.5px;line-height:1.5;color:var(--muted)}
+.ar-b.mine{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--bg))}
+.ar-tech{display:flex;flex-wrap:wrap;gap:4px;padding-top:4px}
+.ar-tech em{font-style:normal;font-size:10.5px;font-weight:700;line-height:1.3;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--text)}
+.ar-leg{margin:12px 0 0;font-size:11.5px;color:var(--faint)}
+.ar-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--bg));vertical-align:-1px;margin-right:4px}
+.rt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rt>div{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--rc,var(--accent));border-radius:16px;padding:14px 18px}
+.rt h3{margin:0 0 6px;font-size:14px;font-weight:800;display:flex;gap:8px;align-items:center}
+.rt h3 i{font-style:normal;font-size:11px;font-weight:800;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--rc,var(--accent));color:#fff}
+.rt ul{margin:0;padding:0 0 0 16px}
+.rt li{font-size:14px;line-height:1.6;margin:4px 0}
+@media (max-width:760px){
+  .ar-flow{grid-template-columns:1fr;gap:20px}
+  .ar-col:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-17px;border:6px solid transparent;border-top:8px solid var(--faint)}
+  .rt{grid-template-columns:1fr}
+}
+
 @media (max-width:760px){
   header{padding-top:32px}
   .boxed{padding:2px 16px;border-radius:18px}
@@ -156,7 +182,12 @@ footer{padding:40px 0 48px;color:var(--faint);font-size:13px;text-align:center}
 <p class="lead">Combine Qwen QLoRA, Gemma, OCR and multiple views; select candidates by fixes minus breaks.</p>    <div class="meta">SSAFY 16 · Team project, training and data refinement</div>
 <p class="keyline"><i>KEY</i><span>Public Score 0.96961</span></p><div class="acts"><a href="https://0ju12.github.io/posts/2026-11-vqa-ensemble-fixes-breaks.html" target="_blank" rel="noopener">Code / evidence ↗</a></div>  </header>
 
-  <nav class="toc" aria-label="On this page"><a href="#glance">At a glance</a><a class="st" href="#story"><b>1</b>Problem · My role</a><a class="st" href="#did"><b>2</b>What I did</a><a class="st" href="#result"><b>3</b>Results</a><a href="#tradeoffs">Decisions I made &amp; trade-offs</a><a class="st" href="#next"><b>4</b>Looking back · open questions</a></nav>
+  <nav class="toc" aria-label="On this page"><a href="#glance">At a glance</a><a class="st" href="#story"><b>1</b>Problem · My role</a><a class="st" href="#did"><b>2</b>What I did</a><a class="st" href="#result"><b>3</b>Results</a><a href="#tradeoffs">Decisions I made &amp; trade-offs</a><a class="st" href="#retro"><b>4</b>Retrospective</a></nav>
+  <div class="media" id="arch"><figure class="ar" aria-label="Ensemble adoption — decided by fixes and breaks, not by score">
+  <figcaption class="ar-t">Ensemble adoption — decided by fixes and breaks, not by score</figcaption>
+  <div class="ar-flow" style="--n:5">    <div class="ar-col"><div class="ar-h">Input</div>      <div class="ar-b"><b>Image + question</b><span>Four-option VQA</span></div>    </div>    <div class="ar-col"><div class="ar-h">Candidates</div>      <div class="ar-b"><b>Qwen</b><span>4B baseline → 27B QLoRA fine-tuning</span><div class="ar-tech"><em>PyTorch</em><em>Hugging Face</em><em>QLoRA</em></div></div>      <div class="ar-b"><b>Gemma · OCR · multi-view</b><span>Covers in-image text and multiple views</span><div class="ar-tech"><em>Gemma</em><em>OCR</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">Probability ensemble</div>      <div class="ar-b"><b>Store &amp; combine</b><span>Per-question option probabilities saved and combined</span></div>    </div>    <div class="ar-col"><div class="ar-h">Adoption gate</div>      <div class="ar-b"><b>fixes − breaks</b><span>Best submission protected as baseline · swap only after per-type regression checks</span></div>    </div>    <div class="ar-col"><div class="ar-h">Submit</div>      <div class="ar-b"><b>Checks &amp; reproducibility</b><span>6,714 rows, IDs, row sums · SHA-256 manifest reproduces without a GPU</span><div class="ar-tech"><em>SHA-256</em></div></div>    </div>  </div>
+<p class="ar-leg">The pills under each box are the technologies used in that step</p></figure>
+</div>
 
   <section class="glance" id="glance"><h2>At a glance</h2>
     <div class="gl"><div><i>1</i><span>Public Score 0.96961; this is not a private-test or general-purpose VQA score.</span></div></div>
@@ -165,7 +196,14 @@ footer{padding:40px 0 48px;color:var(--faint);font-size:13px;text-align:center}
 <div class="card"><h3>Problem</h3><p>Combine Qwen QLoRA, Gemma, OCR and multiple views; select candidates by fixes minus breaks.</p></div><div class="card"><h3>My role</h3><p>Team project, training and data refinement</p></div>  </div>
 
 <section id="measurement"><h2>Measurement conditions</h2><div class="boxed"><b>0.96961</b><p>Competition Public Score</p><p>Public leaderboard only; not a private-test or general-purpose VQA score. Qwen 4B baseline: 0.94608.</p><a href="https://0ju12.github.io/posts/2026-11-vqa-ensemble-fixes-breaks.html" target="_blank" rel="noopener">Evidence ↗</a></div></section><section id="did"><h2>What I did</h2><div class="boxed"><ol class="list"><li>Evaluate each candidate by per-sample fixes versus regressions (fixes − breaks).</li><li>Protect the best submission and inspect category regressions.</li><li>Validate submission IDs, row counts and hashes for reproducibility.</li></ol></div></section><section id="result"><h2>Results</h2><div class="boxed"><ul class="list res"><li>Public Score 0.96961; this is not a private-test or general-purpose VQA score.</li></ul></div></section>
-<section id="tradeoffs"><h2>Decisions I made &amp; trade-offs</h2><p class="sub">What I chose, and what I gave up for it</p><div class="trade"><div>VQA challenge: candidates were adopted by fixes−breaks and per-type regressions instead of accuracy — slower than chasing the score, but only &#39;reliably better&#39; submissions remain.</div></div></section><section id="next"><h2>Looking back · open questions</h2><p class="sub">What I would change, and what is still open</p><div class="trade next"><div>Next: evaluate on an independent holdout that was not used to select candidates; do not treat the public leaderboard as generalization performance.</div></div></section>
+<section id="tradeoffs"><h2>Decisions I made &amp; trade-offs</h2><p class="sub">What I chose, and what I gave up for it</p><div class="trade"><div>VQA challenge: candidates were adopted by fixes−breaks and per-type regressions instead of accuracy — slower than chasing the score, but only &#39;reliably better&#39; submissions remain.</div></div></section><section id="retro"><h2>Retrospective</h2><p class="sub">Results, what fell short, the hard parts, and what I will do better on a similar project</p><div class="rt">
+  <div style="--rc:#16a34a"><h3><i>1</i>Results</h3><ul><li>Public Score 0.96961 (I trained and refined models)</li><li>Pre-submit checks and a SHA-256 manifest reproduce submissions without a GPU</li></ul></div>
+  <div style="--rc:#d97706"><h3><i>2</i>What fell short</h3><ul><li>The public score was used to select candidates, so it cannot be read as generalization; no independent holdout was kept</li></ul></div>
+  <div style="--rc:#db2777"><h3><i>3</i>Conflicts, obstacles &amp; how they were resolved</h3><ul><li>Small score gains that broke previously correct answers → kept the best submission as a protected baseline and adopted only by fixes − breaks and per-type regressions</li></ul></div>
+  <div style="--rc:#4453e6"><h3><i>4</i>On a similar project next time</h3><ul><li>Split candidate-selection and final-evaluation sets from the start so choices do not overfit the leaderboard</li></ul></div>
+</div>
+</section>
+
 
 
 

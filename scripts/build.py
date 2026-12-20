@@ -126,9 +126,16 @@ def normalize(data):
     data["awards"] = data.get("awards") or []
     cn = DATA.parent / "case_notes.yaml"   # 프로젝트 상세 페이지용 트레이드오프·회고·데모·구조도
     notes = yaml.safe_load(cn.read_text(encoding="utf-8")) if cn.exists() else {}
+    arch_f, retro_f = DATA.parent / "architecture.yaml", DATA.parent / "retro.yaml"   # 아키텍처 다이어그램 · 회고 4칸 (상세 페이지·PDF 포트폴리오 공용)
+    archs = yaml.safe_load(arch_f.read_text(encoding="utf-8")) if arch_f.exists() else {}
+    retros = yaml.safe_load(retro_f.read_text(encoding="utf-8")) if retro_f.exists() else {}
     for g in data.get("activities") or []:
         for sp in g.get("projects") or []:
             sp["case"] = notes.get(sp.get("id")) or {}
+            sp["arch"] = (archs or {}).get(sp.get("id"))
+            sp["retro"] = (retros or {}).get(sp.get("id"))
+    aw_f = DATA.parent / "ai_workflow.yaml"   # 'AI와 일하는 방식' 섹션 (메인·PDF)
+    data["ai_workflow"] = yaml.safe_load(aw_f.read_text(encoding="utf-8")) if aw_f.exists() else {}
     data["career_map"] = career_map()
     rv = DATA.parent / "resume_variants.yaml"   # 직무별 보기(사이트)·직무별 이력서 공용
     data["role_variants"] = yaml.safe_load(rv.read_text(encoding="utf-8")) if rv.exists() else {}
@@ -570,6 +577,7 @@ def main():
     for template, name in [("learning-demo.html.j2", "learning-demo.html"), ("evaluation.html.j2", "evaluation.html")]:
         (DOCS / name).write_text(env.get_template(template).render(**data), encoding="utf-8")
     (DOCS / "brief.html").write_text(env.get_template("brief.html.j2").render(en=False, **data), encoding="utf-8")   # 채용 담당자용 30초 소개
+    (DOCS / "portfolio.html").write_text(env.get_template("portfolio.html.j2").render(**data), encoding="utf-8")   # PDF 포트폴리오 원본 (pdf.js → portfolio.pdf, A4 가로)
     (DOCS / "resume.html").write_text(env.get_template("resume.html.j2").render(**data), encoding="utf-8")
     (DOCS / "resume-1page.html").write_text(env.get_template("resume-1page.html.j2").render(**data), encoding="utf-8")
     # 직무별 1쪽 이력서: data/resume_variants.yaml → docs/resume-<key>.html (사실은 portfolio.yaml 것만 재배치)
@@ -600,6 +608,15 @@ def main():
         after = wrapfix.polish_html(before, js=True)
         if after != before:
             f.write_text(after, encoding="utf-8")
+
+    # 본인 확인이 필요한 회고·AI 활용 항목 — 공개 화면에는 안 나오고 여기에만 모음 (배포를 막지 않음)
+    retros = yaml.safe_load((ROOT / "data" / "retro.yaml").read_text(encoding="utf-8")) or {}
+    confirm = [f"{k} — {x}" for k, r in retros.items() for x in (r or {}).get("pending") or []]
+    confirm += [f"AI와 일하는 방식 — {x}" for x in (data.get("ai_workflow") or {}).get("pending") or []]
+    (OUT / "confirm.md").write_text("# 본인 확인 필요 (data/retro.yaml · data/ai_workflow.yaml 의 pending)\n\n"
+                                   + "".join(f"- [ ] {x}\n" for x in confirm), encoding="utf-8")
+    if confirm:
+        print(f"ℹ 본인 확인 필요 {len(confirm)}건 → out/confirm.md (공개 화면에는 표시되지 않음)")
 
     warnings = collect_warnings(data) + en_parity()
     report = "# 보완 체크리스트\n\n" + (

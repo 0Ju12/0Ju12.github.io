@@ -6,7 +6,7 @@ LinkedIn 경력 설명은 2,000자 제한이 있어서, 묶음 활동은 하위 
 ## 1. 한 줄 소개 (LinkedIn 헤드라인, 220자 이내)
 
 ```
-데이터 엔지니어 · 데이터 분석가 | 석사(SCIE 제1저자) · 시공간 딥러닝 · LLM 파인튜닝·RAG · 데이터 파이프라인
+AI · 데이터 엔지니어 | 석사(SCIE 제1저자) · 시공간 딥러닝 · LLM 파인튜닝·RAG · 데이터 파이프라인
 ```
 
 ## 2. 자기소개 / About
@@ -16,7 +16,7 @@ LinkedIn 경력 설명은 2,000자 제한이 있어서, 묶음 활동은 하위 
 
 지금은 삼성 청년 SW·AI 아카데미(SSAFY) 16기에서 LLM Agent·RAG·모델 앙상블을 만들고 있습니다. 대표 작업은 냉장고 재고로 식단·운동을 짜 주되 재고·분량 판정은 코드가 맡는 생활 코치 Agent '한끼'(github.com/0Ju12/ai-agents)이고, 답변의 인용을 코드로 다시 검사하는 RAG '국보 입문 가이드'(github.com/0Ju12/heritage-rag-guide)도 직접 구현했습니다.
 
-희망 직무: 데이터 엔지니어 · 데이터 분석가 · 입사 가능: 2027년 상반기 · 근무 지역: 무관
+희망 직무: AI · 데이터 엔지니어 (데이터 엔지니어링 · 분석 · LLM 애플리케이션) · 입사 가능: 2027년 상반기 · 근무 지역: 무관
 
 포트폴리오: https://0ju12.github.io  (English: https://0ju12.github.io/en.html)
 GitHub: https://github.com/0Ju12
@@ -232,7 +232,7 @@ GPlates로 해외 대규모 CO2 저장소의 지질 형성사를 판구조 관�
 ## 5. 스킬 (LinkedIn Skills — 최대 50개, 상위 5개가 프로필에 노출)
 
 ```
-Python, SQL, dbt(DuckDB), 차원 모델링·SCD 2형, 데이터 품질 테스트, Airflow DAG 작성, Docker Compose, GitHub Actions, SQL 분석(윈도우 함수·CTE), Pandas, 시계열 예측·시간 순서 검증, 이상 탐지, 통계 분석, 대시보드 시각화, PyTorch, TensorFlow, Hugging Face Transformers, LLM 파인튜닝(LoRA·QLoRA), RAG(LangGraph·ChromaDB), API 서버(Django·FastAPI), ArcGIS, 래스터 데이터 구축, 중력·자력 자료 처리, 파수 상관 분석, 탄성파 자료 해석, GPlates
+PyTorch, TensorFlow, Hugging Face Transformers, LLM 파인튜닝(LoRA·QLoRA), RAG(LangGraph·ChromaDB), API 서버(Django·FastAPI), Python, SQL, dbt(DuckDB), 차원 모델링·SCD 2형, 데이터 품질 테스트, Airflow DAG 작성, Docker Compose, GitHub Actions, SQL 분석(윈도우 함수·CTE), Pandas, 시계열 예측·시간 순서 검증, 이상 탐지, 통계 분석, 대시보드 시각화, ArcGIS, 래스터 데이터 구축, 중력·자력 자료 처리, 파수 상관 분석, 탄성파 자료 해석, GPlates
 ```
 
 ## 6. 수상·자격 (LinkedIn "Honors & awards" / "Licenses & certifications")

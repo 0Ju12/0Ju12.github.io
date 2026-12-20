@@ -1,0 +1,170 @@
+# 프로젝트 회고 — 결과 정리 · 아쉬운 점 · 갈등/어려움과 해결 · 다시 한다면 (2026-12-20 포트폴리오 피드백 반영)
+# 프로젝트 상세 페이지와 PDF 포트폴리오가 같은 데이터를 씀. 사실의 출처: portfolio.yaml · case_notes.yaml · showcase_deep.yaml
+# team: true  → 셋째 칸 제목이 '갈등·어려움과 해결', false(개인) → '판단이 갈린 지점·어려움'
+# pending: 본인 확인이 필요한 항목 — 공개 화면에는 나오지 않고 빌드 때 out/warnings.md 에만 남음.
+#          답을 받으면 해당 칸(conflict·regret 등)에 옮기고 pending 에서 지울 것. 경험·수치를 지어내지 않음.
+
+hankki:
+  team: false
+  ko:
+    result:
+      - "대표 시나리오 6개(재료 충분·재계획·상한·키 누락·도구 생략·시간 제약)에서 기대값과 실제값, 도구 호출 수, 재계획 횟수가 일치"
+      - "자동 테스트 110개 통과 · 웹과 Android가 같은 API를 씀"
+    regret:
+      - "실제 발급 키로 모델·식약처·YouTube 전 구간을 돌려 보지 못해 응답 시간과 실패율은 아직 측정값이 없음"
+      - "Android 실기기에서 Health Connect 권한 철회와 알림은 확인하지 못함"
+    conflict:
+      - "모델에게 계획 전체를 맡길지, 규칙이 핵심을 정할지 → 유연성을 포기하고 모델이 틀려도 재고·분량 숫자는 틀리지 않는 쪽을 택함"
+      - "'다시 보내기'로 섭취 기록이 두 번 쌓이던 문제 → 원인(재전송이 새 요청으로 처리됨)을 찾고 첫 요청 ID를 재사용해 해결"
+    improve:
+      - "실제 키로 도는 작은 평가 세트를 처음부터 두고, 변경마다 응답 시간(목표 5초 이내)과 실패율을 기록하겠습니다"
+      - "재시도 중복 같은 문제는 사후 수정이 아니라 첫 API 설계 단계에서 요청 ID(멱등성)로 막겠습니다"
+  en:
+    result:
+      - "Six representative scenarios (enough stock, replan, cap, missing key, no tool, time limit) matched expected values, tool-call counts and replan counts"
+      - "110 automated tests pass · web and Android share one API"
+    regret:
+      - "The full path with real keys (model, food-safety API, YouTube) has not been run, so there are no measured latency or failure rates yet"
+      - "Health Connect permission revocation and notifications were not checked on a real Android device"
+    conflict:
+      - "Let the model plan everything, or let rules fix the core? I gave up flexibility so stock and portion numbers stay right even when the model is wrong"
+      - "Resend could log intake twice → found the cause (a resend was treated as a new request) and reused the first request ID"
+    improve:
+      - "Keep a small real-key evaluation set from day one and record latency (target under 5 s) and failure rate on every change"
+      - "Design idempotency (request IDs) into the first API version instead of fixing duplicates afterwards"
+
+data-projects:
+  team: false
+  ko:
+    result:
+      - "전력 수요 하루 전 예측: 지난주 같은 시각 기준선 MAPE 6.17% → 3.23%"
+      - "설비 진단: 무작위 분할 0.99가 시계열 교차검증에서 0.81로 떨어지는 데이터 누수를 확인하고, 시험 구간을 바꿔도 0.99를 유지한 LDA를 채택"
+      - "dbt 웨어하우스(모델 44개 · 테스트 129개)와 대시보드를 GitHub Actions로 매일 다시 계산"
+    regret:
+      - "전력 수요 자료가 1년치뿐이라 같은 계절을 두 번 학습하지 못했고, 관측 기온을 '완벽한 예보'로 넣어 실제 운영 성능은 이보다 나쁠 것"
+      - "Airflow는 DAG 1회 실행까지만 확인했고 상시 운영은 해 보지 못함"
+      - "채용 공고 분석은 1주일치(107건)라 추세는 판단을 보류함"
+    conflict:
+      - "점수가 높게 나오는 무작위 분할을 쓸지, 운영 조건과 같은 시계열 분할을 쓸지 → 점수가 낮아져도 시계열 분할을 기준 지표로 택함"
+      - "자동 배포 두 개가 서로 덮어써 사이트 일부가 404 → 원인을 찾아 한쪽은 자기 섹션만 교체하도록 고침"
+    improve:
+      - "다음 데이터 프로젝트도 평가 분할과 기준선부터 정하고 모델을 고르겠습니다"
+      - "여러 해 자료와 실제 기온 예보로 다시 평가하고, 전력거래소 공식 하루 전 예측과 같은 기간으로 나란히 비교하겠습니다"
+  en:
+    result:
+      - "Day-ahead power demand: MAPE 6.17% (same hour last week) → 3.23%"
+      - "Equipment diagnosis: random-split 0.99 fell to 0.81 under time-series CV, exposing leakage; LDA, which held 0.99 across test windows, was adopted"
+      - "The dbt warehouse (44 models, 129 tests) and dashboards are recomputed daily by GitHub Actions"
+    regret:
+      - "Only one year of demand data, so no season is seen twice; observed temperature stands in for a perfect forecast, so real operation would be worse"
+      - "Airflow was verified with one DAG run only, not run continuously"
+      - "The job-posting analysis covers one week (107 postings), so trends are left open"
+    conflict:
+      - "Report the flattering random split or the time-ordered split that matches operation? I made the time-ordered split the reference metric even though it scores lower"
+      - "Two deploy workflows overwrote each other and part of the site returned 404 → traced the cause and made one replace only its own section"
+    improve:
+      - "Start the next data project by fixing the evaluation split and baseline before choosing a model"
+      - "Re-evaluate with several years of data and real temperature forecasts, and compare with the grid operator's official day-ahead forecast over the same period"
+
+heritage:
+  team: false
+  ko:
+    result:
+      - "답변의 [근거 N]을 코드로 다시 검사해 실제 인용한 근거만 표시 · 없는 번호는 제거"
+      - "청크 ID 고정으로 재실행해도 중복 없는 색인 · 가짜 LLM 오프라인 테스트 55개 통과"
+    regret:
+      - "공개한 오프라인 보고서는 가짜 LLM 검증용이라, 실제 모델의 답변 품질과 비용은 아직 측정 기록이 없음"
+    conflict:
+      - "모델이 자유롭게 인용하게 할지, 근거 번호를 검색 단계에서 고정할지 → 표현의 자유를 줄이고 인용 검증을 단순한 집합 비교로 만듦"
+    improve:
+      - "고정 질문 9개로 실제 모델을 돌려 인용 정밀도·거절 정확도·비용을 기록하고, 그 결과로 검색 설정(similarity·MMR)을 고르겠습니다"
+  en:
+    result:
+      - "[source N] in answers is re-checked in code so only actually cited sources are shown; non-existent numbers are removed"
+      - "Fixed chunk IDs keep the index duplicate-free on re-runs · 55 offline tests with a fake LLM pass"
+    regret:
+      - "The published offline report validates a fake-LLM setup; real-model answer quality and cost are not yet measured"
+    conflict:
+      - "Free-form citations or source numbers fixed at retrieval? I traded phrasing freedom for citation checking as a simple set comparison"
+    improve:
+      - "Run the real model on the 9-question set, record citation precision, refusal accuracy and cost, and pick the retrieval setting (similarity vs MMR) from that"
+
+vqa:
+  team: true
+  ko:
+    result:
+      - "Public Score 0.96961 (모델 학습·정제 담당)"
+      - "제출 전 자동 검사와 SHA-256 매니페스트로 GPU 없이 제출 파일을 재현"
+    regret:
+      - "Public Score를 후보 선택에 썼기 때문에 일반화 성능으로 해석할 수 없음 — 선택에 쓰지 않은 독립 검증셋을 따로 두지 못함"
+    conflict:
+      - "점수가 조금 오른 후보가 원래 맞히던 문제를 새로 틀리는 불안정한 교체 → 최고 제출을 보호 기준선으로 두고 fixes−breaks와 유형별 회귀로만 채택"
+    improve:
+      - "후보 선택용과 최종 평가용 검증셋을 처음부터 나눠, 리더보드 점수에 맞춰지는 것을 막겠습니다"
+  en:
+    result:
+      - "Public Score 0.96961 (I trained and refined models)"
+      - "Pre-submit checks and a SHA-256 manifest reproduce submissions without a GPU"
+    regret:
+      - "The public score was used to select candidates, so it cannot be read as generalization; no independent holdout was kept"
+    conflict:
+      - "Small score gains that broke previously correct answers → kept the best submission as a protected baseline and adopted only by fixes − breaks and per-type regressions"
+    improve:
+      - "Split candidate-selection and final-evaluation sets from the start so choices do not overfit the leaderboard"
+  pending:
+    - "VQA 팀 안에서 의견이 갈렸거나 역할을 조율한 사례 (갈등 칸에 추가)"
+
+posco-pospeak:
+  team: true
+  ko:
+    result:
+      - "학습 전략 비교로 BERTScore F1 0.32 → 0.74 (통합 학습)"
+      - "팀 프로젝트 장려상"
+    regret:
+      - "순차 학습이 꼭 필요할 때의 대안(replay·EWC)은 실험하지 못함"
+    conflict:
+      - "직관적인 '쉬운 단어 → 어려운 문맥' 순차 학습이 오히려 점수를 떨어뜨림(0.47 → 0.32) → 단계마다 점수를 기록해 catastrophic forgetting을 확인하고, 같은 조건에서 3가지 전략을 비교해 통합 학습으로 전환"
+    improve:
+      - "학습 단계마다 점수를 따로 기록하는 것을 기본으로 두고, 순차 학습이 필요하면 replay·정규화(EWC)를 함께 비교하겠습니다"
+  en:
+    result:
+      - "Strategy comparison lifted BERTScore F1 0.32 → 0.74 (joint training)"
+      - "Team project Encouragement Award"
+    regret:
+      - "Alternatives for when sequential training is required (replay, EWC) were not tested"
+    conflict:
+      - "The intuitive easy-to-hard sequential schedule lowered the score (0.47 → 0.32) → per-stage logging revealed catastrophic forgetting; three strategies under the same conditions led to joint training"
+    improve:
+      - "Log scores after every training stage by default, and compare replay and regularization (EWC) whenever sequential training is needed"
+  pending:
+    - "POSPEAK 팀 안에서 의견이 갈렸거나 역할을 조율한 사례 (갈등 칸에 추가)"
+    - "아카데미 일정(2025.06–08) 안에서 기간 때문에 아쉬웠던 점 (아쉬운 점 칸에 추가)"
+
+masters:
+  team: true
+  ko:
+    result:
+      - "SCIE SPE Journal 제1저자 논문과 학위논문으로 완성"
+      - "기반암 지표(SLFI)가 해석법이 다른 독립 모델 3개와 상관계수 0.94 이상 일치"
+    regret:
+      - "DLFI가 보여 준 가샤 서쪽의 추가 암염 융기 가능성은 다른 자료로 확인하지 못한 가설로 남음"
+      - "공동연구 자료라 원자료를 공개하지 못하고 합성 데이터로만 재현함"
+    conflict:
+      - "단위도 깊이 감도도 다른 중력·자력을 함께 써야 함 → 정규화한 뒤 파수 영역 상관으로 비교 가능한 형태로 맞춤"
+      - "같은 자료로 만든 기준은 검증이 될 수 없음 → 구하기 어렵더라도 해석법이 다른 독립 모델 3개로 검증"
+    improve:
+      - "같은 절차를 다른 지역 자료에 적용하고, 탄성파 등 다른 자료로 가설을 확인하는 단계까지 계획에 넣겠습니다"
+  en:
+    result:
+      - "Completed as a first-author SCIE paper (SPE Journal) and the M.S. thesis"
+      - "The basement indicator (SLFI) agrees with three independent models from other methods at r ≥ 0.94"
+    regret:
+      - "The extra salt uplift west of Ghasha suggested by DLFI remains a hypothesis not yet confirmed with other data"
+      - "The joint-project data cannot be published, so the workflow is reproduced only on synthetic data"
+    conflict:
+      - "Gravity and magnetics differ in units and depth sensitivity → normalised them and compared through wavenumber-domain correlation"
+      - "A reference built from the same data cannot validate it → validated against three independent models, even though they were harder to obtain"
+    improve:
+      - "Apply the same procedure to another region and plan the step of confirming hypotheses with other data such as seismic"
+  pending:
+    - "캘거리대·칼리파대 공동연구에서 의견을 조율한 사례 (갈등 칸에 추가)"
