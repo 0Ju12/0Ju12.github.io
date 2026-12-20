@@ -68,3 +68,11 @@ Python: `pip install jinja2 pyyaml markdown cryptography pypdf`
 - 기존 브라우저의 수정본은 자동으로 덮어쓰지 않습니다. 새 원본의 revision이 다르면 안내하고, 사용자가 백업 후 [새 5~10분 원본 적용]을 선택할 수 있습니다.
 - `tests/illustrated-browser.cjs`는 공개 자료만 사용한 work/illustrated fixture에서 전체 슬라이드·사진을 모바일/데스크톱으로 확인하고 실제 PPTX 13개를 내려받습니다. 비공개 원문·키를 사용하지 않습니다.
 - Google Drive 플러그인의 설치 상태는 확인했으나 이 작업에서 파일 읽기 도구가 제공되지 않아 Drive 원문은 사용하지 않았습니다.
+
+## 진단 실행 계획 (#/plan, 2026-12-20)
+취업역량진단 결과를 2주 단위 행동으로 옮긴 화면입니다. 메뉴는 `지원 › 실행 계획`, 홈 위쪽 카드에서도 열립니다.
+- 할 일·CS 개념 5개·목표치: `data/prep.yaml`의 `plan` (공개 저장소라 점수 없이 행동만 적음). 주간 칸에 `hours`(취업 준비 시간) 추가.
+- 진단 점수: `content/private/diagnosis.json`(평문, 커밋 금지) → `python3 scripts/private_seal.py diagnosis.json` → 잠긴 묶음만 커밋. 배포 빌드가 `PRIVATE_KEY`로 풀어 `D.prep.baseline`에 넣고, 없으면 점수 칸만 숨깁니다.
+- 숫자는 기존 기록에서 셉니다: 지원 보드 카드가 '서류'에 들어간 날 = 제출일(`hist.doc`), '인적성·코테' 이상 = 서류 통과, 탈락은 `dropFrom`으로 어느 단계였는지 남김. 면접 경험 = 보드 '면접' + 모의 면접.
+- 새로 쓰는 기록(할 일 체크·피드백·CS 한 문단·고정 블록·2주 점검)은 `S.plan`에 키마다 `{ts}`로 저장해 기존 백업·기기 옮기기·Drive 동기화를 그대로 탑니다. 지운 피드백은 `{del:true}`로 남습니다.
+- 검증: `node --test tests/interview.test.cjs`, `python tests/render_interview_fixture.py && node tests/interview-browser.cjs`(안에서 `tests/plan-browser.cjs` 실행).

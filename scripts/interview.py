@@ -42,6 +42,21 @@ def _private(name, path):
     return json.loads(_UNSEALED[name]).get("questions", []) if name in _UNSEALED else []
 
 
+def _diagnosis():
+    """취업역량진단 점수(content/private/diagnosis.json, 커밋 금지 → 잠긴 묶음만 커밋). 없으면 None — 실행 계획은 점수 없이도 동작"""
+    global _UNSEALED
+    f = ROOT / "content" / "private" / "diagnosis.json"
+    if f.exists():
+        return json.loads(f.read_text(encoding="utf-8"))
+    pem = os.environ.get("PRIVATE_KEY")
+    if not pem:
+        return None
+    if _UNSEALED is None:
+        import private_build
+        _UNSEALED = dict(private_build.unseal_all(pem))
+    return json.loads(_UNSEALED["diagnosis.json"]) if "diagnosis.json" in _UNSEALED else None
+
+
 def _private_questions():
     return _private("interview.json", PRIVATE_JSON)
 
@@ -232,6 +247,8 @@ def build(env, data):
     app["prep"]["essays"] = prepare_essays(prep, data)
     app["prep"]["opic_types"] = (prep.get("opic") or {}).get("types") or []
     app["prep"]["opic_tip"] = (prep.get("opic") or {}).get("tip", "")
+    app["prep"]["plan"] = prep.get("plan") or {}
+    app["prep"]["baseline"] = _diagnosis()
     built_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     release = {"version": uuid4().hex, "built_at": built_at}
     app["metadata"] = dict(release, sources=[
