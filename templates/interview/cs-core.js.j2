@@ -1,0 +1,81 @@
+/* CS 기초 루틴 — 화면 없는 순수 로직. 준비 공간에 Jinja include 로 들어가고, node 테스트(tests/cs-routine.test.cjs)가 그대로 불러 씀.
+   기록 한 개(S.cs[개념 id]): {ts, diag:'weak'|'mid'|'ok', text, started, first, last, due, b(0~5), rating:'again'|'mid'|'ok', n, spoke, quiz, hist:[날짜]} */
+var CS_CORE=(function(){
+  var INTERVAL=[0,1,3,7,14,30];
+  var DIAG_RANK={weak:0,mid:1,'':2,ok:3};
+  function pad(n){return String(n).padStart(2,'0')}
+  function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  function addDays(ds,n){var d=new Date(ds+'T00:00:00');d.setDate(d.getDate()+n);return fmt(d)}
+  function rec(recs,id){return (recs&&recs[id])||{}}
+  function rank(d){return Object.prototype.hasOwnProperty.call(DIAG_RANK,d||'')?DIAG_RANK[d||'']:2}
+
+  /* 아직 끝내지 않은 개념: '모름'으로 진단한 것 → '애매' → 진단 안 함 → '앎' 순서, 같으면 커리큘럼 순서 */
+  function queue(concepts,recs){
+    return concepts.map(function(c,i){return {c:c,i:i,r:rec(recs,c.id)}}).filter(function(x){return !x.r.first})
+      .sort(function(a,b){return (rank(a.r.diag)-rank(b.r.diag))||(a.i-b.i)}).map(function(x){return x.c});
+  }
+
+  /* 오늘의 개념: 쓰다 만 것을 먼저 이어서 하고, 오늘 이미 끝냈으면 그것을 보여 주고, 아니면 다음 차례 */
+  function pick(concepts,recs,day){
+    var doing=concepts.filter(function(c){var r=rec(recs,c.id);return r.started&&!r.first});
+    doing.sort(function(a,b){return (rec(recs,b.id).ts||0)-(rec(recs,a.id).ts||0)});
+    if(doing.length)return {concept:doing[0],state:'doing'};
+    var done=concepts.filter(function(c){return rec(recs,c.id).first===day});
+    done.sort(function(a,b){return (rec(recs,b.id).ts||0)-(rec(recs,a.id).ts||0)});
+    if(done.length)return {concept:done[0],state:'done'};
+    var q=queue(concepts,recs);
+    return q.length?{concept:q[0],state:'new'}:{concept:null,state:'all'};
+  }
+
+  /* 자기평가 → 다음 복습일. 설명 가능: 1·3·7·14·30일로 늘림 / 애매: 내일 / 모름: 단계를 처음으로 돌리고 내일 */
+  function schedule(r,rating,day){
+    r=r||{};var b=Number.isInteger(r.b)?r.b:0,due;
+    if(rating==='ok'){b=Math.min(5,b+1);due=addDays(day,INTERVAL[b])}
+    else if(rating==='mid'){b=Math.max(1,b);due=addDays(day,1)}
+    else{rating='again';b=0;due=addDays(day,1)}
+    var hist=(Array.isArray(r.hist)?r.hist.slice():[]).filter(function(x){return x!==day});hist.push(day);while(hist.length>60)hist.shift();
+    return Object.assign({},r,{b:b,due:due,rating:rating,last:day,first:r.first||day,n:(r.n||0)+1,hist:hist});
+  }
+
+  function due(concepts,recs,day){return concepts.filter(function(c){var r=rec(recs,c.id);return r.first&&r.due&&r.due<=day})}
+
+  /* 연속 일수: 오늘(아직 안 했으면 어제)부터 거꾸로, 개념을 끝내거나 복습한 날이 이어진 만큼 */
+  function streak(recs,day){
+    var days={};Object.keys(recs||{}).forEach(function(k){(recs[k].hist||[]).forEach(function(d){days[d]=1})});
+    var cur=days[day]?day:addDays(day,-1),n=0;
+    while(days[cur]){n++;cur=addDays(cur,-1)}
+    return n;
+  }
+
+  function weekDone(recs,weekStart){return Object.keys(recs||{}).filter(function(k){var f=recs[k].first;return f&&f>=weekStart}).length}
+
+  function status(r,day){
+    r=r||{};
+    if(!r.first)return r.started?'doing':'new';
+    if(r.due&&r.due<=day)return 'due';
+    return (r.b||0)>=3?'strong':'learning';
+  }
+
+  function areaStats(areas,concepts,recs){
+    return areas.map(function(a){var cs=concepts.filter(function(c){return c.area===a.id});
+      return {id:a.id,name:a.name,color:a.color,total:cs.length,done:cs.filter(function(c){return rec(recs,c.id).first}).length,
+        strong:cs.filter(function(c){return (rec(recs,c.id).b||0)>=3}).length,weak:cs.filter(function(c){return rec(recs,c.id).diag==='weak'}).length}});
+  }
+
+  var RATING_LABEL={again:'모름',mid:'애매',ok:'설명 가능'};
+  function toMarkdown(areas,concepts,recs,day){
+    var lines=['# 내 CS 기초 노트','',day+' 기준 · 끝낸 개념 '+concepts.filter(function(c){return rec(recs,c.id).first}).length+' / '+concepts.length,''];
+    areas.forEach(function(a){
+      var cs=concepts.filter(function(c){return c.area===a.id&&(rec(recs,c.id).text||rec(recs,c.id).first)});if(!cs.length)return;
+      lines.push('## '+a.name,'');
+      cs.forEach(function(c){var r=rec(recs,c.id);
+        lines.push('### '+c.title,'','- 자기평가: '+(RATING_LABEL[r.rating]||'아직')+(r.due?' · 다음 복습 '+r.due:''),'','**내 정리**','',(r.text||'(아직 쓰지 않음)').trim(),'','**기준 정리**','',c.one,'');
+        (c.points||[]).forEach(function(p){lines.push('- '+p)});lines.push('');
+      });
+    });
+    return lines.join('\n');
+  }
+
+  return {INTERVAL:INTERVAL,addDays:addDays,queue:queue,pick:pick,schedule:schedule,due:due,streak:streak,weekDone:weekDone,status:status,areaStats:areaStats,toMarkdown:toMarkdown,RATING_LABEL:RATING_LABEL};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=CS_CORE;

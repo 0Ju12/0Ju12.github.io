@@ -371,6 +371,68 @@ h2{font-weight:750;letter-spacing:-.025em;font-size:16px;margin:34px 0 12px;disp
 .review-search{width:min(680px,calc(100% - 32px));max-height:80vh;border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--card);color:var(--text)}.review-search::backdrop{background:#10182888}.review-result{display:block;text-align:left;width:100%;padding:14px;background:transparent;color:inherit;border:0;border-bottom:1px solid var(--line);cursor:pointer;overflow-wrap:anywhere}
 @media(max-width:640px){.review-start{grid-template-columns:1fr;padding:20px}.brand small{display:none}.top .in{flex-wrap:wrap}.top .tabs{min-width:60%}}
 
+
+/* CS 기초 루틴 */
+.cs-ui h1{margin-top:6px}
+.cs-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.cs-tabs a{text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:99px;padding:5px 14px;font-size:13.5px;font-weight:700}
+.cs-tabs a.on{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.cs-tabs .n{font-size:11px;margin-left:4px;padding:0 6px;border-radius:99px;background:var(--bad);color:#fff}
+.cs-kpis{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 10px}
+@media (max-width:760px){.cs-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cs-areas{display:grid;gap:6px 18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin:0 0 16px}
+.cs-ab{display:grid;grid-template-columns:120px 1fr 70px;gap:10px;align-items:center;font-size:13px}
+.cs-ab small{color:var(--faint);text-align:right;white-space:nowrap}
+.cs-tip{margin:0 0 14px}
+.cs-card{display:flex;flex-direction:column;gap:4px;padding:20px 22px}
+.cs-ch{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cs-area{font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.cs-st{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--soft);color:var(--muted)}
+.cs-st.st-doing{background:var(--mid-soft);color:var(--mid)}.cs-st.st-due{background:var(--bad-soft);color:var(--bad)}.cs-st.st-strong{background:var(--ok-soft);color:var(--ok)}.cs-st.st-learn{background:var(--ink-soft);color:var(--ink)}
+.cs-today{font-size:12px;font-weight:800;color:var(--acc)}
+.cs-title{font-size:24px;letter-spacing:-.03em;margin:6px 0 6px}
+.cs-step{border-top:1px solid var(--line);padding:16px 0 6px}
+.cs-sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 10px}
+.cs-sh b{font-size:15.5px}
+.cs-sh small{color:var(--faint);font-size:12.5px;flex-basis:100%;margin-left:34px}
+.cs-n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--ink);color:var(--on-ink);font-weight:800;font-size:13px}
+.cs-text{height:auto;min-height:130px;padding:10px 12px;line-height:1.7;resize:vertical}
+.cs-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);margin-top:4px}
+.cs-ref{background:var(--soft);border-radius:12px;padding:12px 14px}
+.cs-one{margin:0 0 6px;font-weight:700;line-height:1.65}
+.cs-points{margin:0;padding-left:20px;font-size:14.5px;line-height:1.7}
+.cs-link{margin-top:10px;font-size:13.5px;border-left:3px solid var(--ok);background:var(--ok-soft);padding:7px 11px;border-radius:0 8px 8px 0}
+.cs-clock{font:800 22px/1 ui-monospace,Menlo,monospace;min-width:42px;text-align:center}
+.cs-spoke{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600}
+.cs-tails{margin:0;padding-left:20px;display:grid;gap:10px;font-size:14.5px}
+.cs-tails details{margin-top:4px}.cs-tails summary{cursor:pointer;color:var(--ink);font-size:13px;font-weight:700}
+.cs-tails details p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.cs-quiz{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px;display:grid;gap:6px}
+.cs-quiz legend{font-weight:700;padding:0 4px}
+.cs-quiz label{display:flex;gap:8px;align-items:center;font-size:14.5px}
+.cs-quiz .btn{justify-self:start}
+.cs-qr{margin:0;font-size:14px}.cs-qr .ok{color:var(--ok)}.cs-qr .bad{color:var(--bad)}
+.cs-rate{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.cs-foot{display:flex;flex-wrap:wrap;gap:6px 16px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:13.5px;font-weight:600}
+.cs-done{border-left:4px solid var(--ok)}
+.cs-done h2{margin:4px 0 6px}
+.cs-diag{margin:0 0 12px}
+.cs-dr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
+.cs-dr:first-of-type{border-top:0}
+.cs-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.cs-seg button{border:0;background:var(--card);padding:5px 12px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+.cs-seg button+button{border-left:1px solid var(--line)}
+.cs-seg button.on[data-v="weak"]{background:var(--bad);color:#fff}.cs-seg button.on[data-v="mid"]{background:var(--mid);color:#fff}.cs-seg button.on[data-v="ok"]{background:var(--ok);color:#fff}
+.cs-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.cs-sec h2{margin:22px 0 10px}
+.cs-li{text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:6px}
+.cs-li b{font-size:15.5px}.cs-li p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6}
+.cs-li:hover{border-color:var(--ink)}
+.cs-home h2{margin:4px 0 4px;font-size:19px}
+.cs-home-main{margin-top:12px;border-left:4px solid var(--ink)}
+.cs-hk{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:6px 0 12px}
+.cs-hk b{color:var(--text);font-size:15px}
+@media (max-width:600px){.cs-ab{grid-template-columns:118px 1fr 48px}.cs-sh small{margin-left:0}.cs-dr{flex-direction:column;align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -436,7 +498,7 @@ roleSel.onchange=function(){S.role=roleSel.value;save();route()};
 
 /* ---------- 라우팅 ---------- */
 var keyHandler=null,timer=null;
-function route(){if(typeof PREP_FLOW!=='undefined')PREP_FLOW.before();if(typeof SQL_EXAM!=='undefined')SQL_EXAM.stop();loadImportedQuestions();if(typeof PREP_LABS!=='undefined')PREP_LABS.stop();
+function route(){if(typeof PREP_FLOW!=='undefined')PREP_FLOW.before();if(typeof CS_ROUTINE!=='undefined')CS_ROUTINE.stop();if(typeof SQL_EXAM!=='undefined')SQL_EXAM.stop();loadImportedQuestions();if(typeof PREP_LABS!=='undefined')PREP_LABS.stop();
   if(timer){clearInterval(timer);timer=null}discardRecording();if(typeof srStop==='function')srStop();
   var h=location.hash.replace(/^#\/?/,''),p=h.split('/'),v=p[0]||'home';
   drawNav(v,p);if(STUDY)STUDY.reset();
@@ -445,6 +507,7 @@ function route(){if(typeof PREP_FLOW!=='undefined')PREP_FLOW.before();if(typeof 
   if(v!=='opic-exam'){document.body.classList.remove('opic-room');if(OX&&OX.capture)OX.capture.stop();stopOpicSpeech()}
   if(STUDY&&SVIEWS[v])return STUDY.view(v,p);
   if(v==='opic-exam')return opicExam();
+  if(v==='cs')return CS_ROUTINE.view(p);
   if(v==='drafts')return draftsView();
   if(v==='sources')return sourcesView();
   if(v==='source-record')return DESK_BRIDGE.openRecord(p);
@@ -478,7 +541,7 @@ function route(){if(typeof PREP_FLOW!=='undefined')PREP_FLOW.before();if(typeof 
 /* ---------- 메뉴: 오늘 · 공부 · 면접 · 지원 · 기록 ---------- */
 var SVIEWS={study:1,notes:1,cards:1,quiz:1,review:1,exam:1,glossary:1};
 var SUBNAV={
-  study:[['#','배우기'],['study','한눈에'],['notes','강의 노트'],['glossary','용어 사전'],['#','연습'],['quiz','문제'],['review','복습'],['weakness','취약점 복습'],['exam','모의고사'],['#','코딩'],['algo','알고리즘'],['boj','백준'],['sql','SQL 실습'],['sql-exam','SQL 모의시험'],['#','시험'],['ncs','인적성']],
+  study:[['#','배우기'],['study','한눈에'],['notes','강의 노트'],['glossary','용어 사전'],['#','연습'],['quiz','문제'],['review','복습'],['weakness','취약점 복습'],['exam','모의고사'],['#','CS 기초'],['cs','CS 루틴'],['#','코딩'],['algo','알고리즘'],['boj','백준'],['sql','SQL 실습'],['sql-exam','SQL 모의시험'],['#','시험'],['ncs','인적성']],
   interview:[['defense','프로젝트 방어'],['questions','질문 은행'],['drafts','내 답변 정리'],['mock','모의 면접'],['decks','발표'],['opic-exam','OPIc'],['speak','말하기 분석']],
   apply:[['career','지원 준비'],['essay','자소서'],['jobs','공채 정보'],['board','지원 현황'],['cv','맞춤 이력서'],['packet','포트폴리오 구성'],['evidence','증빙 점검'],['submissions','제출본 보관']],
   log:[['cloud','통합 동기화'],['log','기록·백업'],['sources','자료 현황']]};
@@ -519,6 +582,8 @@ function startOpic(){if(location.hash==='#/opic-exam')opicExam();else location.h
 {% include 'interview/opic-engine.js.j2' %}
 {% include 'interview/opic-storage.js.j2' %}
 {% include 'interview/opic-exam.js.j2' %}
+{% include 'interview/cs-core.js.j2' %}
+{% include 'interview/cs-routine.js.j2' %}
 /* ---------- 오늘 ---------- */
 function home(){
   var d=due(),tried=QS.filter(function(q){return S.q[q.id]}).length,ok=QS.filter(function(q){var r=S.q[q.id];return r&&r.b>=3}).length;
@@ -526,7 +591,7 @@ function home(){
   var now=new Date();
   var h='<div class="hd"><div><span class="eyebrow">준비 공간</span><h1 style="margin-top:6px">오늘의 준비</h1>'+(D.pitch&&D.pitch.h1?'<p class="small" style="margin:0 0 4px;font-weight:700">내 한 줄 · '+esc(D.pitch.h1.join(' '))+'</p>':'')+'<p class="sub" style="margin:0">'+(STUDY?'강의 노트 '+STUDY.notes.length+'편 · ':'')+'면접 질문 '+QS.length+'개 · 발표 자료 '+DECKS.length+'개 · 공채 정보 '+(D.recruit&&D.recruit.sectors?D.recruit.sectors.reduce(function(a,x){return a+x.companies.length},0):0)+'곳. 맞힌 문제와 답한 질문은 1·3·7·14·30일 간격으로 다시 나옵니다.</p></div><span class="date">'+(now.getMonth()+1)+'월 '+now.getDate()+'일 '+WD[now.getDay()]+'요일</span></div>';
   h+=goalsHTML()+'<div style="margin-top:12px">'+weekHTML()+'</div>'+todayBoard()+'<h2>오늘 연습</h2>';
-  h+='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))"><div class="card hero">'+(d.length?'<h2>다시 연습할 질문 '+d.length+'개</h2><p>복습 차례가 된 질문입니다. 시간을 재고 소리 내어 답해 보세요.</p><div class="row"><button class="btn" id="hdue">복습 모의 면접</button><a class="btn ghost" href="#/mock">범위 고르기</a></div>':'<h2>모의 면접 5문항</h2><p>질문이 나오면 60초 안에 소리 내어 답하고, 답변 뼈대와 비교해 스스로 채점합니다.</p><div class="row"><button class="btn" id="hquick">바로 시작</button><a class="btn ghost" href="#/mock">범위 고르기</a></div>')+'</div>'+(STUDY?STUDY.todayCard():'');
+  h+='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))"><div class="card hero">'+(d.length?'<h2>다시 연습할 질문 '+d.length+'개</h2><p>복습 차례가 된 질문입니다. 시간을 재고 소리 내어 답해 보세요.</p><div class="row"><button class="btn" id="hdue">복습 모의 면접</button><a class="btn ghost" href="#/mock">범위 고르기</a></div>':'<h2>모의 면접 5문항</h2><p>질문이 나오면 60초 안에 소리 내어 답하고, 답변 뼈대와 비교해 스스로 채점합니다.</p><div class="row"><button class="btn" id="hquick">바로 시작</button><a class="btn ghost" href="#/mock">범위 고르기</a></div>')+'</div>'+(STUDY?STUDY.todayCard():'')+(typeof CS_ROUTINE!=='undefined'?CS_ROUTINE.todayCard():'');
   h+='<div class="card"><b>발표 연습</b><p class="muted small" style="margin:6px 0 12px">'+esc(D.roles[S.role]||'')+' 기준 자기소개부터 시작하세요. 발표자 모드에서는 메모와 경과 시간이 함께 보입니다.</p><div class="row">'+(intro?'<a class="btn" href="#/deck/'+intro.id+'">'+esc(intro.title)+'</a>':'')+'<a class="btn ghost" href="#/decks">전체 발표 자료</a></div></div><div class="card"><b>OPIc 형식 · 40분 모의시험</b><p class="muted small" style="margin:6px 0 12px">자기소개·묘사·루틴·과거·비교·롤플레이·돌발을 실제 순서처럼 섞어 냅니다. 문항별 강제 종료 없이 전체 40분 안에서 답변하며 녹음을 저장합니다.</p><div class="row"><button class="btn" id="hopic">OPIc 시작</button><a class="btn ghost" href="#/questions/OPIc">답변 틀 보기</a></div></div><div class="card"><b>자소서</b><p class="muted small" style="margin:6px 0 12px">문항 '+(P.essays||[]).length+'개 · 완성 '+essayDone()+'개. 핵심 경험 6개를 문항마다 골라 겹치지 않게 씁니다.</p><div class="row"><a class="btn" href="#/essay">이어서 쓰기</a></div></div></div>';
   var sk=STUDY?STUDY.kpi():null;
   h+='<div class="grid g4" style="margin-top:12px">'+(sk?'<div class="card kpi"><b>'+sk.read+'<span class="small"> / '+sk.notes+'</span></b><span>읽은 노트</span></div><div class="card kpi"><b>'+sk.master+'<span class="small"> / '+sk.total+'</span></b><span>익힌 문제 (3번 이상 연속 맞힘)</span></div>':'')+'<div class="card kpi"><b>'+tried+'<span class="small"> / '+QS.length+'</span></b><span>연습한 면접 질문</span></div><div class="card kpi"><b>'+S.mocks.length+'</b><span>모의 면접 횟수</span></div></div>';
@@ -537,7 +602,7 @@ function home(){
   var a=$('#hdue');if(a)a.onclick=function(){startMock(shuffle(d.slice()).slice(0,10),{sec:90,rec:false,label:'복습'})};
   var b=$('#hquick');if(b)b.onclick=function(){startMock(shuffle(QS.filter(function(q){return q.c!=='OPIc'})).slice(0,5),{sec:60,rec:false,label:'바로 시작'})};
   $('#hopic').onclick=startOpic;bindGoals(home);if(STUDY)STUDY.bindToday();
-  $('#app').insertAdjacentHTML('beforeend',freshnessHTML());drawReleaseStatus();DESIGN_REVIEW.home();var careerHome=CAREER.summary();if(careerHome){var ch=document.createElement('section');ch.innerHTML='<h2>다가오는 지원 · 다음 행동</h2>'+careerHome;$('#app').prepend(ch)}CAREER_PLUS.home();
+  $('#app').insertAdjacentHTML('beforeend',freshnessHTML());drawReleaseStatus();DESIGN_REVIEW.home();var careerHome=CAREER.summary();if(careerHome){var ch=document.createElement('section');ch.innerHTML='<h2>다가오는 지원 · 다음 행동</h2>'+careerHome;$('#app').prepend(ch)}CAREER_PLUS.home();if(typeof CS_ROUTINE!=='undefined')CS_ROUTINE.placeHome();
 }
 
 {% include 'interview/questions.js.j2' %}
