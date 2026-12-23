@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- This page is public and holds nothing private. Scripts and styles come from here only, and the only
-     address it can talk to is the GitHub API. Looks live in neo.css alone. -->
+     address it can talk to is the GitHub API. Looks live in neo.css and look.js. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
@@ -16,7 +16,7 @@
 </head>
 <body>
 <header class="top">
-  <h1>네오</h1>
+  <h1><canvas class="face" width="96" height="96" aria-hidden="true"></canvas>네오</h1>
   <p id="pc" class="pc" role="status" hidden></p>
 </header>
 <main>
@@ -34,6 +34,19 @@
   <div id="app" hidden>
     <p id="problem" class="note" role="alert" hidden></p>
     <section id="view-home" hidden>
+    <section class="stage" id="stage" data-phase="offline">
+      <div class="core" aria-hidden="true">
+        <svg class="dial" viewBox="0 0 312 240">
+          <circle cx="120" cy="120" r="74"/><circle class="ticks" cx="120" cy="120" r="81"/>
+          <g class="turn"><circle class="arcs" cx="120" cy="120" r="93"/></g><g class="turn back"><circle class="cells" cx="120" cy="120" r="108"/></g>
+          <path d="M181.0 5.2A130 130 0 0 1 181.0 234.8"/><path class="ticks" d="M204.3 12.0A137 137 0 0 1 204.3 228.0"/><path d="M221.7 7.0A152 152 0 0 1 221.7 233.0"/>
+          <g class="still"><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(0 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(15 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(30 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(45 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(60 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(75 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(90 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(105 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(120 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(135 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(150 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(165 120 120)"/></g><g class="seat gpt"><circle cx="246" cy="35" r="5"/><text x="259" y="40">ChatGPT</text></g><g class="seat claude"><circle cx="272" cy="120" r="5"/><text x="285" y="125">Claude</text></g><g class="seat gemini"><circle cx="246" cy="205" r="5"/><text x="259" y="210">Gemini</text></g>
+        </svg>
+        <canvas id="neo"></canvas>
+      </div>
+      <p class="status"><b id="doing"></b> <span id="doing-line"></span></p>
+      <form id="quick"><input id="quick-task" aria-label="맡길 일" placeholder="맡길 일을 적어 주세요" autocomplete="off" maxlength="12000"><button>요청서 쓰기</button></form>
+    </section>
       <h2>다가오는 마감</h2><ul id="due" class="list"></ul>
       <h2>일정</h2><ul id="events" class="list"></ul>
       <h2>최근 업무</h2><ul id="recent" class="list"></ul>
@@ -80,7 +93,7 @@
   </div>
 </main>
 <nav id="tabs" aria-label="네오 메뉴" hidden>
-  <a href="#home">홈</a><a href="#jobs">업무</a><a href="#ask">요청</a><a href="#apply">지원</a>
+  <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10"/></svg>홈</a><a href="#jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>업무</a><a href="#ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>요청</a><a href="#apply"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/></svg>지원</a>
 </nav>
 <script type="module" src="app.js"></script>
 </body>

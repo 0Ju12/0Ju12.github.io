@@ -1,8 +1,9 @@
-import { hub, newRequest, pcStatus, requestList, dday, blocks, inline, dbTime, when } from './core.js';
+import { hub, newRequest, pcStatus, requestList, dday, blocks, inline, dbTime, when, doing } from './core.js';
+import { presence } from './look.js';
 
 const $ = s => document.querySelector(s);
 const LOOK = 20000;
-let gate = null, state = null, waiting = [], timer = 0, round = 0, draft = null;
+let gate = null, state = null, waiting = [], timer = 0, round = 0, draft = null, burst = 0;
 
 // ---- the key: sealed with a key that only this browser holds and that cannot be read out ----------------------
 const KEY = 'neo.phone.key', SENT = 'neo.phone.sent';
@@ -62,9 +63,22 @@ function rich(el, text) {
   }
   return el;
 }
+// ---- NEO itself: the look, one line on what it is doing, and the models at work ---------------------------------
+const neo = presence($('#neo'), [document.querySelector('.face')]);
+document.documentElement.toggleAttribute('data-still', !neo);
+const WORDS = { idle: '대기 중', thinking: '확인하는 중', working: '처리하는 중', done: '보냈어요', offline: 'PC 꺼짐' };
+function drawNeo() {
+  const d = doing(state, waiting), phase = Date.now() < burst ? 'done' : d.phase;
+  $('#stage').dataset.phase = document.body.dataset.phase = phase;
+  $('#doing').textContent = WORDS[phase]; $('#doing-line').textContent = phase === 'done' ? '네오에게 요청을 남겼어요' : d.line;
+  document.querySelectorAll('.seat').forEach((el, i) => el.classList.toggle('on', d.lit.includes(i)));
+  neo?.show(phase, d.lit);
+}
+
 const jobItem = j => item(j.task + (j.number > 1 ? ` (${j.number}번째 버전)` : ''), `${j.status} · ${dbTime(j.created)}`, j.detail ? '#job/' + j.id : '');
 
 function draw() {
+  drawNeo();
   const pc = pcStatus(state);
   $('#pc').hidden = false; $('#pc').textContent = pc.text; $('#pc').dataset.on = pc.on ? '1' : '';
   const home = state?.home || {}, jobs = state?.jobs || [], apps = state?.applications || [];
@@ -137,7 +151,7 @@ function setup(message = '') {
 function enter(key) {
   gate = hub(key);
   $('#setup').hidden = true; $('#app').hidden = $('#tabs').hidden = false;
-  show(); look();
+  drawNeo(); show(); look();
 }
 
 $('#key-form').onsubmit = async e => {
@@ -161,9 +175,16 @@ $('#ask-form').onsubmit = async e => {
     localStorage.setItem(SENT, JSON.stringify([{ id: draft.id, title: draft.task.split('\n')[0].slice(0, 80) }, ...sent()].slice(0, 20)));
     draft = null; $('#task').value = '';
     note.dataset.ok = '1'; note.textContent = pcStatus(state).on ? '보냈어요. PC가 곧 시작해요.' : '남겨 뒀어요. PC를 켜면 시작해요.';
+    burst = Date.now() + 5000; drawNeo(); setTimeout(drawNeo, 5100);
     look();
   } catch (err) { note.textContent = err.message + ' 쓴 내용은 그대로 있어요.'; }
   $('#send').disabled = false;
+};
+$('#quick').onsubmit = e => {
+  e.preventDefault();
+  const text = $('#quick-task').value.trim();
+  if (text) { $('#task').value = [$('#task').value.trim(), text].filter(Boolean).join('\n'); $('#quick-task').value = ''; }
+  location.hash = '#ask'; setTimeout(() => $('#task').focus());
 };
 $('#forget').onclick = async () => {
   if (!confirm('이 폰에서 접속 키를 지울까요? 기록은 그대로 남아요.')) return;

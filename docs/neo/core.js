@@ -76,6 +76,18 @@ export function pcStatus(state, now = Date.now()) {
   return { on: false, text: `PC 꺼짐 · ${when(seen)}부터` };
 }
 
+// What NEO is doing, for its look and the line under it. A record that the PC left behind when it went off is not "working".
+const ENDED = ['완료', '중단', '서버 재시작으로 중단', '취소됨'];
+export const MODELS = ['ChatGPT', 'Claude', 'Gemini'];
+export function doing(state, waiting = [], now = Date.now()) {
+  const taken = new Set((state?.requests || []).map(r => r.id)), left = waiting.filter(id => !taken.has(id)).length;
+  if (!pcStatus(state, now).on) return { phase: 'offline', lit: [], line: left ? `요청 ${left}개가 PC를 기다려요` : state ? '요청을 남기면 PC를 켤 때 시작해요' : 'PC의 네오를 켜면 시작돼요' };
+  const run = (state.jobs || []).filter(j => j.status && j.status !== '대기' && !ENDED.includes(j.status));
+  if (run.length) return { phase: 'working', lit: MODELS.map((_, i) => i).filter(i => run.some(j => j.status.includes(MODELS[i]))), line: `${run[0].status}${run.length > 1 ? ` 외 ${run.length - 1}건` : ''}` };
+  if (left || (state.jobs || []).some(j => j.status === '대기')) return { phase: 'thinking', lit: [], line: '요청을 받는 중이에요' };
+  return { phase: 'idle', lit: [], line: '새 요청을 기다리고 있어요' };
+}
+
 // What became of each request: still waiting for the PC, taken (with its job), or refused with a reason.
 export function requestList(state, waiting, sent) {
   const known = new Map((state?.requests || []).map(r => [r.id, r]));

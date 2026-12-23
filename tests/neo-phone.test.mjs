@@ -5,7 +5,7 @@ import fs from 'node:fs';
 
 const read = name => fs.readFileSync(new URL('../docs/neo/' + name, import.meta.url), 'utf8');
 const core = await import('data:text/javascript;base64,' + Buffer.from(read('core.js')).toString('base64'));
-const { hub, newRequest, pcStatus, requestList, dday, blocks, inline } = core;
+const { hub, newRequest, pcStatus, requestList, dday, blocks, inline, doing } = core;
 const reply = (status, body) => ({ ok: status < 300, status, json: async () => body });
 
 test('the page is public: only its own scripts, only the GitHub API, nothing private, not in search', () => {
@@ -14,7 +14,7 @@ test('the page is public: only its own scripts, only the GitHub API, nothing pri
   assert.match(html, /script-src 'self';/);
   assert.match(html, /noindex,nofollow/);
   assert.doesNotMatch(html, /<script(?![^>]*src=)|\son\w+=|\sstyle=/);
-  for (const f of ['index.html', 'app.js', 'core.js']) assert.doesNotMatch(read(f), /github_pat_[A-Za-z0-9]|innerHTML|insertAdjacentHTML/);
+  for (const f of ['index.html', 'app.js', 'core.js', 'look.js']) assert.doesNotMatch(read(f), /github_pat_[A-Za-z0-9]|innerHTML|insertAdjacentHTML/);
 });
 
 test('a key is accepted only for the private repository and with write access', async () => {
@@ -50,6 +50,16 @@ test('the PC is on, off since its last sign, or never connected', () => {
   assert.match(pcStatus(pc(true, '2026-12-24T02:40:00+00:00'), now).text, /꺼짐 · .+부터/);
   assert.equal(pcStatus(pc(false, '2026-12-24T02:59:00+00:00'), now).on, false);
   assert.match(pcStatus(null, now).text, /아직/);
+});
+
+test("NEO's look follows the PC: off, taking a request, working with the named models, idle", () => {
+  const now = Date.parse('2026-12-24T03:00:00Z'), pc = { on: true, seen: '2026-12-24T02:59:00Z' };
+  const job = status => ({ pc, jobs: [{ id: 1, status }] });
+  assert.equal(doing(null, [], now).phase, 'offline');
+  assert.match(doing({ pc: { ...pc, on: false }, jobs: [{ id: 1, status: 'Claude 검토 1/2' }] }, ['a'], now).line, /1개가 PC를/);
+  assert.deepEqual(doing(job('하위 작업 동시 진행 · ChatGPT, Gemini (1/3)'), [], now).lit, [0, 2]);
+  assert.equal(doing(job('완료'), ['a'], now).phase, 'thinking');
+  assert.equal(doing({ ...job('완료'), requests: [{ id: 'a', job: 1 }] }, ['a'], now).phase, 'idle');
 });
 
 test('each request shows where it stands', () => {
