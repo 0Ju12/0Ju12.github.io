@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- This page is public and holds nothing private. Scripts and styles come from here only, and the only
+     address it can talk to is the GitHub API. Looks live in neo.css alone. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<title>네오</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="neo.css">
+</head>
+<body>
+<header class="top">
+  <h1>네오</h1>
+  <p id="pc" class="pc" role="status" hidden></p>
+</header>
+<main>
+  <section id="setup" hidden>
+    <h2>이 폰을 네오와 연결하기</h2>
+    <p>PC의 네오 앱에 넣은 접속 키를 한 번만 넣어 주세요. 키는 이 브라우저에만 저장돼요.</p>
+    <form id="key-form">
+      <label for="key">접속 키</label>
+      <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" required>
+      <button>연결</button>
+    </form>
+    <p id="key-note" class="note" role="alert"></p>
+  </section>
+
+  <div id="app" hidden>
+    <p id="problem" class="note" role="alert" hidden></p>
+    <section id="view-home" hidden>
+      <h2>다가오는 마감</h2><ul id="due" class="list"></ul>
+      <h2>일정</h2><ul id="events" class="list"></ul>
+      <h2>최근 업무</h2><ul id="recent" class="list"></ul>
+      <p id="practice" class="muted"></p>
+    </section>
+    <section id="view-jobs" hidden>
+      <h2>업무 기록</h2><ul id="jobs" class="list"></ul>
+    </section>
+    <section id="view-job" hidden>
+      <p><a href="#jobs">← 업무 기록</a></p>
+      <h2 id="job-title"></h2>
+      <p id="job-meta" class="muted"></p>
+      <details><summary>요청 내용</summary><p id="job-task" class="plain"></p></details>
+      <article id="job-result"></article>
+      <button type="button" id="job-copy" hidden>결과 복사</button>
+    </section>
+    <section id="view-ask" hidden>
+      <h2>새 요청</h2>
+      <form id="ask-form">
+        <label for="task">무엇을 할까요?</label>
+        <textarea id="task" rows="7" maxlength="12000" required></textarea>
+        <label for="mode">처리 방식</label>
+        <select id="mode">
+          <option value="debate">토론 (Claude와 ChatGPT가 서로 검토)</option>
+          <option value="claude">Claude가 바로 답하기</option>
+          <option value="codex">ChatGPT가 바로 답하기</option>
+          <option value="gemini">Gemini가 바로 답하기</option>
+          <option value="pair">협업 (초안과 검토)</option>
+          <option value="research">리서치 (웹 조사와 출처 확인)</option>
+        </select>
+        <label class="check"><input type="checkbox" id="web"> 웹 검색도 쓰기</label>
+        <button id="send">네오에게 보내기</button>
+      </form>
+      <p id="ask-note" class="note" role="status"></p>
+      <h2>보낸 요청</h2><ul id="asked" class="list"></ul>
+    </section>
+    <section id="view-apply" hidden>
+      <h2>지원 현황</h2><div id="apply"></div>
+    </section>
+    <footer>
+      <button type="button" id="forget" class="quiet">이 폰에서 연결 끊기</button>
+      <p class="muted">폰을 잃어버렸다면 다른 기기에서 <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer">GitHub 키 목록</a>을 열어 NEO phone 키를 지우세요. 바로 끊겨요.</p>
+    </footer>
+  </div>
+</main>
+<nav id="tabs" aria-label="네오 메뉴" hidden>
+  <a href="#home">홈</a><a href="#jobs">업무</a><a href="#ask">요청</a><a href="#apply">지원</a>
+</nav>
+<script type="module" src="app.js"></script>
+</body>
+</html>
