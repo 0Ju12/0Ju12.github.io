@@ -1,0 +1,50 @@
+{# 아키텍처 다이어그램 · 프로젝트 회고 — data/architecture.yaml · data/retro.yaml (프로젝트 상세 페이지와 PDF 포트폴리오 공용) #}
+{% macro css() %}
+.ar{margin:0;padding:22px 22px 18px;border-radius:22px;border:1px solid var(--line);background:var(--card)}
+.ar-t{margin:0 0 16px;font-size:14px;font-weight:800;letter-spacing:-.01em;color:var(--text)}
+.ar-flow{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:22px;align-items:stretch}
+.ar-col{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ar-col:not(:last-child)::after{content:"";position:absolute;right:-17px;top:50%;border:6px solid transparent;border-left:8px solid var(--faint)}
+.ar-h{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding-bottom:6px;border-bottom:2px solid var(--line)}
+.ar-b{flex:0 0 auto;padding:10px 11px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;gap:4px}
+.ar-b b{font-size:13.5px;line-height:1.35}
+.ar-b span{font-size:11.5px;line-height:1.5;color:var(--muted)}
+.ar-b.mine{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--bg))}
+.ar-tech{display:flex;flex-wrap:wrap;gap:4px;padding-top:4px}
+.ar-tech em{font-style:normal;font-size:10.5px;font-weight:700;line-height:1.3;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--text)}
+.ar-leg{margin:12px 0 0;font-size:11.5px;color:var(--faint)}
+.ar-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--bg));vertical-align:-1px;margin-right:4px}
+.rt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rt>div{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--rc,var(--accent));border-radius:16px;padding:14px 18px}
+.rt h3{margin:0 0 6px;font-size:14px;font-weight:800;display:flex;gap:8px;align-items:center}
+.rt h3 i{font-style:normal;font-size:11px;font-weight:800;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--rc,var(--accent));color:#fff}
+.rt ul{margin:0;padding:0 0 0 16px}
+.rt li{font-size:14px;line-height:1.6;margin:4px 0}
+@media (max-width:760px){
+  .ar-flow{grid-template-columns:1fr;gap:20px}
+  .ar-col:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-17px;border:6px solid transparent;border-top:8px solid var(--faint)}
+  .rt{grid-template-columns:1fr}
+}
+{% endmacro %}
+
+{% macro arch(a, en=False) %}{% if a %}
+<figure class="ar" aria-label="{{ a.title_en if en else a.title }}">
+  <figcaption class="ar-t">{{ a.title_en if en else a.title }}</figcaption>
+  <div class="ar-flow" style="--n:{{ a.cols|length }}">{% for c in a.cols %}
+    <div class="ar-col"><div class="ar-h">{{ c.h_en if en else c.h }}</div>{% for b in c.boxes %}
+      <div class="ar-b{{ ' mine' if b.mine }}"><b>{{ b.t_en if en else b.t }}</b><span>{{ b.d_en if en else b.d }}</span>{% if b.tech %}<div class="ar-tech">{% for x in b.tech %}<em>{{ x }}</em>{% endfor %}</div>{% endif %}</div>{% endfor %}
+    </div>{% endfor %}
+  </div>
+  {% set ns = namespace(m=false) %}{% for c in a.cols %}{% for b in c.boxes if b.mine %}{% set ns.m = true %}{% endfor %}{% endfor %}
+  {% if ns.m %}<p class="ar-leg"><i></i>{{ 'My part in the team project · the pills under each box are the technologies used' if en else '팀 프로젝트에서 내가 맡은 부분 · 상자 아래 표시는 그 단계에 쓴 기술' }}</p>{% else %}<p class="ar-leg">{{ 'The pills under each box are the technologies used in that step' if en else '상자 아래 표시는 그 단계에 쓴 기술' }}</p>{% endif %}
+</figure>
+{% endif %}{% endmacro %}
+
+{% macro retro(r, en=False) %}{% set x = (r.en if en else r.ko) if r else none %}{% if x %}
+<div class="rt">
+  <div style="--rc:#16a34a"><h3><i>1</i>{{ 'Results' if en else '결과 정리' }}</h3><ul>{% for t in x.result %}<li>{{ t }}</li>{% endfor %}</ul></div>
+  <div style="--rc:#d97706"><h3><i>2</i>{{ 'What fell short' if en else '아쉬운 점' }}</h3><ul>{% for t in x.regret %}<li>{{ t }}</li>{% endfor %}</ul></div>
+  <div style="--rc:#db2777"><h3><i>3</i>{% if r.team %}{{ 'Conflicts, obstacles & how they were resolved' if en else '갈등·어려움과 해결' }}{% else %}{{ 'Hard calls & obstacles' if en else '판단이 갈린 지점·어려움' }}{% endif %}</h3><ul>{% for t in x.conflict %}<li>{{ t }}</li>{% endfor %}</ul></div>
+  <div style="--rc:#4453e6"><h3><i>4</i>{{ 'On a similar project next time' if en else '비슷한 프로젝트를 다시 하면' }}</h3><ul>{% for t in x.improve %}<li>{{ t }}</li>{% endfor %}</ul></div>
+</div>
+{% endif %}{% endmacro %}

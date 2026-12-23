@@ -1,0 +1,84 @@
+# 'AI와 일하는 방식' — 메인 페이지 섹션과 PDF 포트폴리오 한 쪽 (2026-12-20 포트폴리오 피드백 6번 반영)
+# 사례(cases)는 저장소·PR·평가 기록으로 확인되는 것만. 생산성 숫자는 git 기록에서 센 값(as_of 기준).
+# pending: 본인 확인이 필요한 항목 — 공개 화면에는 나오지 않고 빌드 때 out/warnings.md 에만 남음.
+
+as_of: "2026-12-20"
+ko:
+  title: "AI와 일하는 방식"
+  sub: "생성형 AI로 빠르게 만들고, 결과는 그대로 믿지 않고 코드·테스트·원본 데이터로 검증한 뒤에만 반영합니다."
+  loop:
+    - { k: "기준 먼저", v: "무엇이 '맞는 결과'인지(수용 기준·테스트·원본 숫자)를 먼저 정한 뒤 작업을 맡깁니다" }
+    - { k: "작게 맡기기", v: "Claude·Codex·Gemini에는 한 번에 한 변경(PR 하나)만 맡기고, 설계·평가 방식·채택 여부는 직접 결정합니다" }
+    - { k: "자동 검증", v: "CI가 테스트·링크·휴대폰/데스크톱 화면·숫자 대조(포트폴리오 숫자 ↔ 데이터 저장소 결과)를 통과해야 배포됩니다" }
+    - { k: "읽고 고치기", v: "실패하면 diff와 로그에서 원인을 찾아 고치고, 같은 실수가 다시 나오지 않게 테스트·규칙을 추가합니다" }
+    - { k: "교차 검토", v: "중요한 분석은 직접 만든 비서 도구에서 Claude·Codex·Gemini가 서로 반박하게 하고, 남은 쟁점을 함께 보고받습니다" }
+  keep: "AI에 맡기지 않는 것: 문제 정의 · 평가 분할과 지표 선택 · 모델 채택 · 공개할 숫자의 최종 확인"
+  cases_title: "잘못된 결과를 잡아낸 사례"
+  cases:
+    - title: "자동 배포가 사이트 일부를 지움"
+      steps:
+        - ["증상", "데이터 프로젝트 사이트의 일부 페이지(/near/ · /tiles/ · /status/)가 404"]
+        - ["원인", "매시간 도는 API 관제 배포가 자기 섹션만으로 Pages 전체를 덮어씀 (Pages는 저장소당 하나)"]
+        - ["수정", "마지막 전체 배포본을 받아 자기 섹션만 교체하고, 받지 못하면 배포를 건너뛰게 함"]
+        - ["재발 방지", "새 섹션은 일일 전체 배포에만 추가한다는 규칙을 남김"]
+      link: ["PR 보기", "https://github.com/0Ju12/data-projects/pull/9"]
+    - title: "AI 에이전트의 시험 실행이 실제 백업을 덮어씀"
+      steps:
+        - ["증상", "11월, 개인 비서 앱 시험이 원격 백업 브랜치를 시험용 DB로 덮어씀. 12월에는 드라이브 백업에서 재발"]
+        - ["원인", "시험이 실제 백업 권한을 물려받음. 첫 수정은 데스크톱 앱의 브랜치 백업만 막음"]
+        - ["수정", "브랜치는 되돌리기(revert)로 복구, 시험·업데이트 검증에서는 드라이브 토큰을 뺌"]
+        - ["재발 방지", "토큰이 시험에 넘어가지 않는지 보는 테스트 2개 추가 (가짜 드라이브로 업로드 0번 확인)"]
+    - title: "LLM 답에 근거 없는 숫자가 섞임"
+      steps:
+        - ["증상", "데이터 에이전트 실제 모델 평가(30문항)에서 Claude 답 1건이 조회 결과에 없는 숫자('2026')를 덧붙임"]
+        - ["원인", "질문(11월 28일까지)에 없던 연도를 모델이 스스로 붙여 문장을 씀"]
+        - ["수정", "답 속 숫자를 SQL 결과와 대조하는 검사가 막고 다시 쓰게 해 최종 답은 정답"]
+        - ["재발 방지", "숫자 대조를 모든 답의 기본 단계로 유지 (두 모델 모두 SQL 26/26)"]
+      link: ["평가 기록", "https://github.com/0Ju12/data-projects/tree/main/data-agent/reports"]
+  prod_title: "생산성 — 기록으로 센 숫자"
+  prod:
+    - { v: "7주", k: "포트폴리오 저장소 시작(2026.11.02)부터" }
+    - { v: "84%", k: "포트폴리오 커밋 279개 중 235개에 AI 공동 작성 표시" }
+    - { v: "PR 27개", k: "포트폴리오 저장소에서 검토 후 병합" }
+  prod_note: "같은 기간 혼자 만든 것: 국·영 사이트와 프로젝트 상세 22쪽, 이력서 PDF 6종, 공개 데이터 웨어하우스·예측·관제 프로젝트. 숫자는 git 기록 기준(2026-12-20)입니다."
+en:
+  title: "How I work with AI"
+  sub: "I build fast with generative AI, but nothing ships until code, tests and source data confirm it."
+  loop:
+    - { k: "Criteria first", v: "I define what a correct result is (acceptance criteria, tests, source numbers) before handing off work" }
+    - { k: "Small hand-offs", v: "Claude, Codex and Gemini get one change (one PR) at a time; I make the design, evaluation and adoption calls" }
+    - { k: "Automated checks", v: "CI must pass tests, links, phone/desktop layout and a number check (portfolio figures ↔ data repo results) before deploy" }
+    - { k: "Read and fix", v: "On failure I find the cause in the diff and logs, fix it, and add a test or rule so it does not recur" }
+    - { k: "Cross-review", v: "For important analyses my own assistant tool has Claude, Codex and Gemini rebut each other and reports the open issues" }
+  keep: "Never delegated: problem framing · evaluation splits and metrics · model adoption · final check of published numbers"
+  cases_title: "Cases where a wrong result was caught"
+  cases:
+    - title: "An automated deploy erased part of the site"
+      steps:
+        - ["Symptom", "Some pages of the data-projects site (/near/, /tiles/, /status/) returned 404"]
+        - ["Cause", "The hourly API Watch deploy overwrote all of Pages with only its own section (one Pages site per repo)"]
+        - ["Fix", "It now downloads the last full deploy and replaces only its section, skipping the deploy if it cannot"]
+        - ["Prevention", "Documented the rule that new sections go only into the daily full deploy"]
+      link: ["View PR", "https://github.com/0Ju12/data-projects/pull/9"]
+    - title: "An AI agent's test run overwrote a real backup"
+      steps:
+        - ["Symptom", "In November, testing my assistant app overwrote the remote backup branch with a test DB; in December it happened again to the Drive backup"]
+        - ["Cause", "Tests inherited the real backup credentials; the first fix only blocked branch backups from the desktop app, leaving Drive open"]
+        - ["Fix", "Restored the branch right away with a revert commit; later removed the Drive tokens from tests and update checks"]
+        - ["Prevention", "Added two tests that check the tokens never reach a test run (full suite with a fake Drive: 0 uploads)"]
+    - title: "An LLM answer contained an unsupported number"
+      steps:
+        - ["Symptom", "In the data agent's real-model evaluation (30 questions), one Claude answer added a number ('2026') not in the query result"]
+        - ["Cause", "The model added a year that the question ('up to 28 November') did not contain"]
+        - ["Fix", "The check that compares numbers in answers with SQL results blocked it and had it rewrite; the final answer was correct"]
+        - ["Prevention", "Number checking stays a default step for every answer (both models 26/26 on SQL)"]
+      link: ["Evaluation records", "https://github.com/0Ju12/data-projects/tree/main/data-agent/reports"]
+  prod_title: "Productivity — counted from the records"
+  prod:
+    - { v: "7 weeks", k: "since the portfolio repo started (2026-11-02)" }
+    - { v: "84%", k: "of 279 portfolio commits (235) carry an AI co-author" }
+    - { v: "27 PRs", k: "reviewed and merged in the portfolio repo" }
+  prod_note: "Built alone in that time: Korean and English sites with 22 project pages, six resume PDFs, and the public-data warehouse, forecasting and monitoring projects. Counts from git history as of 2026-12-20."
+pending:
+  - "LLM 없이 같은 작업을 했다면 걸렸을 기간 (본인 추정, 예: 웨어하우스 N주 → 실제 N주) — 생산성 칸에 '본인 추정'으로 추가"
+  - "퍼블릭 클라우드(AWS·GCP·Azure) 실사용 경험·자격증 여부 — 없으면 클라우드 실습 추가 여부 결정"

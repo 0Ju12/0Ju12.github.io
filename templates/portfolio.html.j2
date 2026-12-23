@@ -1,0 +1,213 @@
+{% import "_arch.j2" as ar %}
+{# PDF 포트폴리오 — docs/portfolio.html → scripts/pdf.js 가 A4 가로 docs/portfolio.pdf 로 인쇄 (2026-12-20 피드백 반영)
+   쪽 구성: 표지(소개·기술·목차) → AI와 일하는 방식 → 프로젝트마다 2쪽(개요+아키텍처 / 한 일·결과+회고)
+   내용은 portfolio.yaml · architecture.yaml · retro.yaml · ai_workflow.yaml 에서만 가져옴. 쪽 넘침은 pdf.js 가 검사해 실패시킴 #}
+{% set ORDER = ['hankki', 'heritage', 'vqa', 'data-projects', 'posco-pospeak', 'masters'] %}
+{% set PS = [] %}{% for i in ORDER %}{% if project_lookup[i] is defined %}{% set _ = PS.append(project_lookup[i]) %}{% endif %}{% endfor %}
+{% set AW = (ai_workflow or {}).ko or {} %}
+{% set site = 'https://0ju12.github.io' %}
+{% set gh = (profile.links | selectattr('label', 'equalto', 'GitHub') | list) %}
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ profile.name }} 포트폴리오 — {{ profile.title }}</title>
+<link rel="stylesheet" href="assets/vendor/pretendard/pretendardvariable-dynamic-subset.css">
+<style>
+@page{size:A4 landscape;margin:0}
+:root{--bg:#f6f6f8;--text:#18181b;--muted:#55555e;--faint:#6a6a74;--line:#e2e2e7;--card:#fff;--accent:#4453e6;--chip:#f1f1f4}
+*{box-sizing:border-box}
+html,body{margin:0;background:#d9d9de}
+body{color:var(--text);font:13px/1.6 "Pretendard Variable",Pretendard,system-ui,sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:297mm;height:210mm;padding:13mm 15mm 11mm;margin:0 auto 8mm;background:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:4mm;page-break-after:always;break-after:page}
+.page:last-child{page-break-after:auto;break-after:auto}
+@media print{html,body{background:#fff}.page{margin:0}}
+.foot{position:absolute;left:15mm;right:15mm;bottom:5mm;display:flex;justify-content:space-between;font-size:9.5px;color:var(--faint)}
+.kick{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1,h2,h3{margin:0;letter-spacing:-.03em}
+/* 표지 */
+.cover{display:grid;grid-template-columns:1.05fr 1fr;gap:12mm;flex:1}
+.cover h1{font-size:40px;line-height:1.1;margin:3mm 0 2mm}
+.cover .role{font-size:19px;font-weight:700;color:var(--accent)}
+.cover .head{font-size:14px;color:var(--muted);margin:4mm 0 6mm;line-height:1.65}
+.hl{display:grid;grid-template-columns:repeat(2,1fr);gap:3mm}
+.hl div{border:1px solid var(--line);border-radius:10px;padding:3mm 4mm}
+.hl b{display:block;font-size:18px;letter-spacing:-.03em}
+.hl span{font-size:11px;color:var(--muted);line-height:1.45;display:block}
+.contact{margin-top:6mm;font-size:12px;color:var(--muted);display:grid;gap:1mm}
+.contact b{color:var(--text);display:inline-block;width:18mm}
+.sk{margin-top:6mm;display:grid;gap:2.2mm}
+.sk div{display:grid;grid-template-columns:30mm 1fr;gap:3mm;font-size:11.5px;align-items:baseline}
+.sk b{font-size:11.5px}
+.sk span{color:var(--muted)}
+.toc{background:var(--bg);border-radius:14px;padding:7mm 7mm 5mm;display:flex;flex-direction:column}
+.toc h2{font-size:15px;margin-bottom:3mm}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:2.4mm}
+.toc li{display:grid;grid-template-columns:9mm 1fr 10mm;gap:2mm;align-items:start;background:#fff;border-radius:10px;padding:2.6mm 3.5mm}
+.toc li i{font-style:normal;font-weight:800;font-size:16px;color:var(--accent);line-height:1.2}
+.toc li b{display:block;font-size:12.5px;line-height:1.4}
+.toc li small{display:block;font-size:10.5px;color:var(--muted);line-height:1.45}
+.toc li em{font-style:normal;font-size:10.5px;color:var(--faint);text-align:right;padding-top:1px}
+/* AI 쪽 */
+.aw-head{display:flex;justify-content:space-between;align-items:end;gap:10mm}
+.aw-head h2{font-size:26px}
+.aw-head p{margin:0;max-width:140mm;font-size:12.5px;color:var(--muted);text-align:right}
+.loop{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:3mm}
+.loop li{border:1px solid var(--line);border-radius:10px;padding:3mm 3.5mm}
+.loop i{font-style:normal;font-weight:800;color:var(--accent);margin-right:2mm}
+.loop b{font-size:12.5px}
+.loop span{display:block;font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:1mm}
+.keep{font-size:11.5px;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:2.2mm 4mm}
+.keep b{color:var(--text);margin-right:3mm}
+.sub-h{font-size:13.5px;font-weight:800;margin:0 0 -2mm}
+.cases{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+.case{border:1px solid var(--line);border-radius:10px;padding:3mm 3.5mm}
+.case>b{display:block;font-size:12px;margin-bottom:1.5mm}
+.case dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.8mm 2.5mm;font-size:10.3px;line-height:1.5}
+.case dt{font-weight:800;color:var(--faint);white-space:nowrap}
+.case dd{margin:0;color:var(--muted)}
+.prod{display:grid;grid-template-columns:repeat(3,1fr) 1.6fr;gap:3mm}
+.prod div{background:var(--bg);border-radius:10px;padding:3mm 4mm}
+.prod b{display:block;font-size:20px;letter-spacing:-.03em;line-height:1.2}
+.prod span{font-size:10.5px;color:var(--muted);line-height:1.45;display:block}
+.prod p{margin:0;font-size:10.5px;color:var(--muted);line-height:1.55;align-self:center}
+/* 프로젝트 쪽 */
+.ph{display:flex;justify-content:space-between;align-items:start;gap:8mm}
+.ph h2{font-size:21px;line-height:1.25;margin-top:1mm}
+.ph .meta{font-size:11px;color:var(--muted);margin-top:1.2mm}
+.ph .no{font-size:40px;font-weight:800;color:var(--line);line-height:1;letter-spacing:-.04em}
+.tags{display:flex;flex-wrap:wrap;gap:1.4mm}
+.tags em{font-style:normal;font-size:10px;font-weight:700;padding:.6mm 2.4mm;border-radius:999px;background:var(--chip)}
+.tags b{font-size:10px;color:var(--faint);margin-right:1mm;align-self:center}
+.pr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3mm}
+.pr div{border:1px solid var(--line);border-radius:10px;padding:2.6mm 3.5mm;font-size:11.2px;line-height:1.55}
+.pr h3{font-size:10.5px;font-weight:800;color:var(--faint);letter-spacing:.06em;margin-bottom:.8mm}
+.pr .key{background:color-mix(in srgb,var(--accent) 8%,#fff);border-color:color-mix(in srgb,var(--accent) 35%,#fff);font-weight:600}
+.page .ar{padding:4.5mm 5mm 3.5mm;border-radius:12px}
+.page .ar-flow{gap:7mm}
+.page .ar-col:not(:last-child)::after{right:-6.2mm}
+.page .ar-t{margin-bottom:3mm;font-size:12.5px}
+.page .ar-h{font-size:9.5px}
+.page .ar-col{gap:2.4mm}
+.page .ar-b{padding:2.5mm 3mm;border-radius:9px}
+.page .ar-b b{font-size:12px}
+.page .ar-b span{font-size:10.4px;line-height:1.48}
+.page .ar-tech em{font-size:9.6px;padding:.4mm 2.2mm}
+.page .ar-leg{margin-top:2mm;font-size:9.5px}
+.two{display:grid;grid-template-columns:2.2fr 1fr;gap:8mm;align-items:start}
+.did ul.c2{columns:2;column-gap:8mm}
+.did li{break-inside:avoid}
+.links{line-height:1.9}
+.col{display:flex;flex-direction:column;gap:3mm;min-height:0}
+.blk h3{font-size:12.5px;margin-bottom:1.5mm;display:flex;align-items:center;gap:2mm}
+.blk h3 i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.blk ul{margin:0;padding:0 0 0 4.5mm;font-size:11px;line-height:1.55}
+.blk li{margin:.6mm 0}
+.retro{display:flex;flex-direction:column;gap:2.5mm}
+.page .rt{gap:3mm;grid-template-columns:repeat(4,1fr)}
+.trade{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3mm}
+.trade div{border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;padding:2.2mm 3.5mm;font-size:10.6px;line-height:1.55;color:var(--muted)}
+.page .rt>div{padding:2.6mm 3.5mm;border-radius:10px}
+.page .rt h3{font-size:12px;margin-bottom:1mm}
+.page .rt h3 i{width:17px;height:17px;font-size:9.5px}
+.page .rt ul{padding-left:4mm}
+.page .rt li{font-size:10.8px;line-height:1.55;margin:.8mm 0}
+.retro-h{display:flex;justify-content:space-between;align-items:baseline}
+.retro-h h3{font-size:14px}
+.retro-h small{font-size:10px;color:var(--faint)}
+.links{font-size:10px;color:var(--faint)}
+.links a{color:var(--accent);text-decoration:none;margin-right:3mm}
+</style>
+</head>
+<body>
+{% set NP = 2 + PS|length * 2 %}
+{% macro foot(n) %}<div class="foot"><span>{{ profile.name }} · {{ profile.title }} · {{ site | replace('https://', '') }}</span><span>{{ n }} / {{ NP }}</span></div>{% endmacro %}
+
+<section class="page">
+  <div class="cover">
+    <div>
+      <div class="kick">Portfolio · {{ ai_workflow.as_of[:7] | replace('-', '.') if ai_workflow and ai_workflow.as_of else '' }}</div>
+      <h1>{{ profile.name }} <small style="font-size:18px;color:var(--faint);font-weight:600">{{ profile.name_en }}</small></h1>
+      <div class="role">{{ profile.title }}</div>
+      <p class="head">{{ profile.headline }}</p>
+      <div class="hl">{% for x in highlights[:4] %}<div><b>{{ x.value }}</b><span>{{ x.label }}</span></div>{% endfor %}</div>
+      <div class="sk">{% for s in skills %}<div><b>{{ s.category }}</b><span>{{ s['items'] | join(' · ') }}</span></div>{% endfor %}</div>
+      <div class="contact">
+        {% if profile.email %}<div><b>이메일</b>{{ profile.email }}</div>{% endif %}
+        {% if gh %}<div><b>GitHub</b>{{ gh[0].url | replace('https://', '') }}</div>{% endif %}
+        <div><b>웹 포트폴리오</b>{{ site | replace('https://', '') }} <span style="color:var(--faint)">(프로젝트별 상세·데모·코드 링크)</span></div>
+      </div>
+    </div>
+    <div class="toc">
+      <h2>담은 내용</h2>
+      <ol>
+        <li><i>AI</i><span><b>{{ AW.title }}</b><small>검증 루프 · 잘못된 결과를 잡아낸 사례 3개 · 기록으로 센 생산성</small></span><em>2쪽</em></li>
+        {% for sp in PS %}<li><i>{{ '%02d' % loop.index }}</i><span><b>{{ sp.short or sp.title }}</b><small>{{ sp.tagline or sp.summary }}</small></span><em>{{ 3 + loop.index0 * 2 }}쪽</em></li>{% endfor %}
+      </ol>
+      <p style="margin:auto 0 0;padding-top:3mm;font-size:10px;color:var(--faint)">프로젝트마다 2쪽: ① 문제·역할·핵심 수치, 아키텍처(단계별 기술), 한 일 ② 결과와 회고(결과·아쉬운 점·갈등/어려움·다시 하면 개선할 것) · 설계 판단</p>
+    </div>
+  </div>
+  {{ foot(1) }}
+</section>
+
+<section class="page">
+  <div class="aw-head"><div><div class="kick">How I work with AI</div><h2>{{ AW.title }}</h2></div><p>{{ AW.sub }}</p></div>
+  <ol class="loop">{% for x in AW.loop %}<li><i>{{ loop.index }}</i><b>{{ x.k }}</b><span>{{ x.v }}</span></li>{% endfor %}</ol>
+  <div class="keep"><b>직접 하는 것</b>{{ AW.keep.split(': ', 1)[-1] }}</div>
+  <h3 class="sub-h">{{ AW.cases_title }}</h3>
+  <div class="cases">{% for c in AW.cases %}<div class="case"><b>{{ c.title }}</b><dl>{% for k, v in c.steps %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl></div>{% endfor %}</div>
+  <h3 class="sub-h">{{ AW.prod_title }}</h3>
+  <div class="prod">{% for x in AW.prod %}<div><b>{{ x.v }}</b><span>{{ x.k }}</span></div>{% endfor %}<p>{{ AW.prod_note }}</p></div>
+  {{ foot(2) }}
+</section>
+
+{% for sp in PS %}{% set dg = sp.digest or {} %}{% set st = sp.star or {} %}{% set n = 3 + loop.index0 * 2 %}
+{# 상자가 3개 이상 쌓이는 열이 있으면 다이어그램이 길어 '한 일'을 둘째 쪽으로 넘김 #}{% set hv = namespace(v=false) %}{% for c in (sp.arch or {}).cols or [] %}{% if c.boxes|length >= 3 %}{% set hv.v = true %}{% endif %}{% endfor %}
+<section class="page">
+  <div class="ph">
+    <div>
+      <div class="kick">Project {{ '%02d' % loop.index }}</div>
+      <h2>{{ sp.title }}</h2>
+      <div class="meta">{{ sp.org }} · {{ sp.period_str }}{% if sp.role %} · {{ sp.role }}{% endif %}</div>
+    </div>
+    <div class="no">{{ '%02d' % loop.index }}</div>
+  </div>
+  {% if sp.tags %}<div class="tags"><b>기술셋</b>{% for t in sp.tags %}<em>{{ t }}</em>{% endfor %}</div>{% endif %}
+  <div class="pr">
+    <div><h3>문제</h3>{{ dg.problem or st.situation }}</div>
+    <div><h3>역할</h3>{{ dg.role or st.task }}</div>
+    <div class="key"><h3>핵심</h3>{{ sp.key }}</div>
+  </div>
+  {{ ar.arch(sp.arch) }}
+  {% if not hv.v %}<div class="blk did"><h3><i></i>한 일</h3><ul{% if (dg.did or st.action)|length > 3 %} class="c2"{% endif %}>{% for x in dg.did or st.action %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
+  {{ foot(n) }}
+</section>
+<section class="page">
+  <div class="ph"><div><div class="kick">Project {{ '%02d' % loop.index }} · 계속</div><h2 style="font-size:17px">{{ sp.short or sp.title }} — {{ '한 일, ' if hv.v }}결과와 회고</h2></div></div>
+  {% set lk %}{% if sp.links %}<div class="links">{% for l in sp.links[:4] %}<a href="{{ l.url }}">{{ l.label }} ↗</a><br>{% endfor %}상세 페이지: {{ site | replace('https://', '') }}/projects/{{ sp.id }}.html</div>{% endif %}{% endset %}
+  {% if hv.v %}
+  <div class="two" style="grid-template-columns:1fr 1fr">
+    <div class="blk"><h3><i></i>한 일</h3><ul>{% for x in dg.did or st.action %}<li>{{ x }}</li>{% endfor %}</ul></div>
+    <div class="col"><div class="blk"><h3><i></i>결과</h3><ul>{% for x in dg.result or st.result %}<li>{{ x }}</li>{% endfor %}</ul></div>{{ lk }}</div>
+  </div>
+  {% else %}
+  <div class="two">
+    <div class="blk"><h3><i></i>결과</h3><ul>{% for x in dg.result or st.result %}<li>{{ x }}</li>{% endfor %}</ul></div>
+    {{ lk }}
+  </div>
+  {% endif %}
+  <div class="retro">
+    <div class="retro-h"><h3>프로젝트 회고</h3><small>{{ '팀 프로젝트 — 갈등·어려움과 해결' if sp.retro and sp.retro.team else '개인 프로젝트 — 판단이 갈린 지점·어려움' }}</small></div>
+    {{ ar.retro(sp.retro) }}
+  </div>
+  {% set td = ((sp.case or {}).ko or {}).tradeoffs or [] %}{% if td %}
+  <div class="retro"><div class="retro-h"><h3 style="font-size:12.5px">설계 판단과 트레이드오프</h3><small>무엇을 고르고 대신 무엇을 포기했는지</small></div>
+    <div class="trade" style="--n:{{ [td|length, 3]|min }}">{% for x in td[:3] %}<div>{{ x }}</div>{% endfor %}</div></div>{% endif %}
+  {{ foot(n + 1) }}
+</section>
+{% endfor %}
+<style>{{ ar.css() }}</style>
+</body>
+</html>

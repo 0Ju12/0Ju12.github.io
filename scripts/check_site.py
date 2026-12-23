@@ -43,7 +43,7 @@ except ImportError:
     warnings.append("pypdf 가 없어 이력서 쪽수를 확인하지 못했습니다 (pip install pypdf)")
 
 # 3) 꼭 있어야 하는 파일
-for rel in ["index.html", "en.html", "resume.pdf", "resume-en.pdf", "og.png", "og-en.png", "favicon.svg",
+for rel in ["index.html", "en.html", "resume.pdf", "portfolio.pdf", "resume-en.pdf", "og.png", "og-en.png", "favicon.svg",
             "apple-touch-icon.png", "study/index.html", "private/index.html", "search.json", "search-en.json"]:
     if not (DOCS / rel).exists():
         errors.append(f"필수 파일 없음: {rel}")

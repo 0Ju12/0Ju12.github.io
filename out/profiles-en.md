@@ -6,7 +6,7 @@ LinkedIn 경력 설명은 2,000자 제한이 있어서, 묶음 활동은 하위 
 ## 1. 한 줄 소개 (LinkedIn 헤드라인, 220자 이내)
 
 ```
-Data Engineer · Data Analyst | M.S. (SCIE first author) · Spatiotemporal deep learning · LLM fine-tuning & RAG · Data pipelines
+AI & Data Engineer | M.S. (SCIE first author) · Spatiotemporal deep learning · LLM fine-tuning & RAG · Data pipelines
 ```
 
 ## 2. 자기소개 / About
@@ -16,7 +16,7 @@ M.S. in Environment and Energy (Jeonbuk National University, 2026) with a B.S. i
 
 My main SSAFY project is Hankki, a fridge-inventory meal and workout coach agent where the model only interprets and words answers while code decides stock and portions (github.com/0Ju12/ai-agents); I also built a heritage RAG guide whose citations are re-checked in code (github.com/0Ju12/heritage-rag-guide).
 
-Looking for: Data Engineer · Data Analyst · Available: H1 2027 · Location: Open to any location
+Looking for: AI & Data Engineer (data engineering · analytics · LLM applications) · Available: H1 2027 · Location: Open to any location
 
 Portfolio: https://0ju12.github.io  (English: https://0ju12.github.io/en.html)
 GitHub: https://github.com/0Ju12
@@ -82,7 +82,7 @@ Details: https://0ju12.github.io/projects/prep-apps-en.html
 
 ### Hankki — a fridge-inventory meal and workout coach agent (LangGraph · FastAPI · Android)
 - **직함/역할:** Solo · planning, design, agent, backend, UI
-- **회사/기관:** Samsung SSAFY 16th cohort · AI core project 3 (solo) → being extended into the final project
+- **회사/기관:** Samsung SSAFY 16th cohort · AI core project 3 (solo)
 - **기간:** 2026.11 – present
 - **설명:**
 ```
@@ -232,7 +232,7 @@ Details: https://0ju12.github.io/projects/wildfire-capstone-en.html
 ## 5. 스킬 (LinkedIn Skills — 최대 50개, 상위 5개가 프로필에 노출)
 
 ```
-Python, SQL, dbt (DuckDB), SCD2 modelling, Data tests, Airflow, Docker Compose, SQL (window functions), Pandas, Time-series forecasting, Anomaly detection, PyTorch, Hugging Face, LoRA/QLoRA, RAG (LangGraph · ChromaDB), ArcGIS, Gravity & magnetics, Seismic interpretation
+PyTorch, Hugging Face, LoRA/QLoRA, RAG (LangGraph · ChromaDB), Python, SQL, dbt (DuckDB), SCD2 modelling, Data tests, Airflow, Docker Compose, SQL (window functions), Pandas, Time-series forecasting, Anomaly detection, ArcGIS, Gravity & magnetics, Seismic interpretation
 ```
 
 ## 6. 수상·자격 (LinkedIn "Honors & awards" / "Licenses & certifications")

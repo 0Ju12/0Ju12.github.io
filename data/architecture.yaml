@@ -1,0 +1,169 @@
+# 프로젝트별 아키텍처 다이어그램 — 단계(열)마다 구성 요소와 거기에 쓴 기술을 함께 표시 (2026-12-20 포트폴리오 피드백 반영)
+# 프로젝트 상세 페이지(docs/projects/<id>.html)와 PDF 포트폴리오(docs/portfolio.html → portfolio.pdf)가 같은 데이터를 씀
+# 사실의 출처: portfolio.yaml STAR · standalone_projects.yaml · case_notes.yaml · showcase_deep.yaml (새 사실 추가 금지)
+# cols[].boxes[]: t(이름) · d(설명) · tech(쓴 기술, 언어 공통) · mine: true = 팀 프로젝트에서 내가 맡은 부분
+# 기술을 기록에서 확인할 수 없는 상자는 tech 를 비워 둠 (예: 한끼 웹 화면의 프레임워크)
+
+hankki:
+  title: "시스템 구조 — 모델은 해석·도구 선택·문장만, 숫자는 코드가"
+  title_en: "System architecture — the model interprets and writes; code does the numbers"
+  cols:
+    - h: "사용자 화면"
+      h_en: "Client"
+      boxes:
+        - { t: "웹 앱", t_en: "Web app", d: "모바일 하단 탭 · 데스크톱 사이드바", d_en: "Mobile bottom tabs · desktop sidebar", tech: [] }
+        - { t: "Android 셸", t_en: "Android shell", d: "WebView · 알림 · Health Connect 일일 합계", d_en: "WebView · notifications · Health Connect daily totals", tech: [Android, WebView] }
+    - h: "API 서버"
+      h_en: "API server"
+      boxes:
+        - { t: "REST API", t_en: "REST API", d: "웹·Android가 같은 API 사용 · 첫 요청 ID 재사용으로 재전송해도 기록 한 번(멱등성)", d_en: "One API for web and Android · reusing the first request ID makes retries idempotent", tech: [FastAPI, Pydantic] }
+    - h: "에이전트"
+      h_en: "Agent"
+      boxes:
+        - { t: "분석 → 계획", t_en: "Analyse → plan", d: "모델: 자연어 → 조건 · 규칙이 핵심 작업을 정하고 모델은 구조화 출력으로 보조 도구만 선택", d_en: "Model turns text into conditions · rules fix core steps; the model picks helper tools via structured output", tech: [LangGraph, LLM] }
+        - { t: "실행 → 판정 ⟲ 재계획", t_en: "Execute → judge ⟲ replan", d: "재고·소비기한·부족량(g)·조리 시간은 코드가 계산 · 재계획 최대 3회", d_en: "Stock, expiry, shortfall (g) and cooking time computed in code · up to 3 replans", tech: [Python] }
+        - { t: "검증 → 응답", t_en: "Verify → respond", d: "확인된 값만으로 문장 작성 · 등록되지 않은 도구는 버림", d_en: "Writes only from verified values · unregistered tools are dropped", tech: [LangChain] }
+    - h: "도구 · 데이터"
+      h_en: "Tools & data"
+      boxes:
+        - { t: "재고·레시피", t_en: "Stock & recipes", d: "1인분 레시피 110종 · 포장 단위 재고 · 소비기한", d_en: "110 single-serving recipes · package-level stock · expiry", tech: [SQLite] }
+        - { t: "근거 검색 (RAG)", t_en: "Evidence search (RAG)", d: "안내 문서 31편 · 근거가 없으면 '찾지 못했어요'", d_en: "31 guidance documents · says 'not found' when there is no evidence", tech: [ChromaDB] }
+        - { t: "외부 API", t_en: "External APIs", d: "레시피·쇼핑 검색 등 · 키가 없으면 MISSING_KEY로 구분", d_en: "Recipe and shopping search · missing keys reported as MISSING_KEY", tech: [REST] }
+    - h: "기록 · 품질"
+      h_en: "Logging & quality"
+      boxes:
+        - { t: "실행 기록", t_en: "Run log", d: "이벤트 버스 → 로깅 에이전트(모델 없음) → 중복·계획 밖 호출 판정", d_en: "Event bus → rule-based logging agent → flags duplicate and off-plan calls", tech: [SQLite] }
+        - { t: "테스트·배포", t_en: "Tests & delivery", d: "가짜 LLM·고정 응답으로 키 없이 110개 · Docker 운영 모드 이미지", d_en: "110 tests without keys (fake LLM, fixed responses) · Docker production image", tech: [pytest, GitHub Actions, Docker] }
+
+data-projects:
+  title: "데이터 플랫폼 구조 — 매일 수집 → 웨어하우스 → 분석·서빙 → 관제"
+  title_en: "Data platform — daily ingest → warehouse → analysis & serving → monitoring"
+  cols:
+    - h: "출처"
+      h_en: "Sources"
+      boxes:
+        - { t: "공개 API·자료", t_en: "Public APIs & data", d: "USGS · 전력거래소 · Open-Meteo · OpenDART · NASA FIRMS · Ember·OWID · 채용 공고 피드", d_en: "USGS · KPX · Open-Meteo · OpenDART · NASA FIRMS · Ember/OWID · job feeds", tech: [REST, XML, JSON] }
+    - h: "수집"
+      h_en: "Ingest"
+      boxes:
+        - { t: "일일 배치", t_en: "Daily batch", d: "증분·멱등 수집 · 늦은 수정본만 교체 · 인증키는 Secrets에만", d_en: "Incremental, idempotent pulls · newer revisions replace older · keys only in Secrets", tech: [Python, GitHub Actions] }
+    - h: "저장"
+      h_en: "Store"
+      boxes:
+        - { t: "원본 → 질의용", t_en: "Raw → query", d: "diff 가능한 원본 CSV(체크섬) · DB는 매번 다시 만듦", d_en: "Diff-able raw CSV with checksums · databases rebuilt each run", tech: [CSV, SQLite, DuckDB] }
+    - h: "변환 · 모델링"
+      h_en: "Transform"
+      boxes:
+        - { t: "웨어하우스", t_en: "Warehouse", d: "원본 → 정제 → 집계 → 분석 4단 · SCD 2형 · 모델 44개 · 테스트 129개", d_en: "Raw → staging → aggregate → analysis · SCD2 · 44 models · 129 tests", tech: [dbt, SQL] }
+        - { t: "오케스트레이션", t_en: "Orchestration", d: "DAG·명령줄·테스트가 같은 함수 사용 (DAG 1회 실행 확인)", d_en: "DAG, CLI and tests share functions (one DAG run verified)", tech: [Airflow, Docker Compose] }
+    - h: "분석 · ML"
+      h_en: "Analysis & ML"
+      boxes:
+        - { t: "예측·진단", t_en: "Forecast & diagnose", d: "시계열 교차검증 · 선형·GBM · LDA·RandomForest · 누수 검사 테스트", d_en: "Time-series CV · linear, GBM · LDA, RandomForest · leakage tests", tech: [scikit-learn, pandas] }
+    - h: "서빙 · 관제"
+      h_en: "Serve & observe"
+      boxes:
+        - { t: "대시보드·지도", t_en: "Dashboards & maps", d: "매일 다시 계산해 정적 배포", d_en: "Recomputed daily, deployed as static pages", tech: [D3, Leaflet, PMTiles, GitHub Pages] }
+        - { t: "데이터 에이전트", t_en: "Data agent", d: "읽기 전용 SQL · 답의 숫자를 조회 결과와 대조", d_en: "Read-only SQL · numbers in answers checked against query results", tech: [MCP, LLM] }
+        - { t: "API 관제", t_en: "API Watch", d: "공개 API 22개 · 오래된 자료·형 변경 판정 · 연속 실패만 이슈", d_en: "22 public APIs · stale data and schema drift · issues only on repeated failure", tech: [GitHub Issues, Django] }
+
+heritage:
+  title: "RAG 구조 — 근거 번호는 검색 단계에서 고정하고 코드로 다시 검사"
+  title_en: "RAG architecture — source numbers fixed at retrieval and re-checked in code"
+  cols:
+    - h: "수집"
+      h_en: "Collect"
+      boxes:
+        - { t: "국가유산청 오픈API", t_en: "Heritage open API", d: "XML · EUC-KR 응답 처리", d_en: "XML, EUC-KR responses", tech: [Python] }
+        - { t: "위키백과", t_en: "Wikipedia", d: "국보명 → 문서 자동 연결 · 일반명사 오연결 방지", d_en: "Treasure name → article, guarding against common-noun mismatches", tech: [Python] }
+    - h: "색인"
+      h_en: "Index"
+      boxes:
+        - { t: "벡터 색인", t_en: "Vector index", d: "청크 ID 고정(국보ID:문서ID:순번) → 재실행해도 중복 없음", d_en: "Fixed chunk IDs (treasure:doc:seq) → no duplicates on re-runs", tech: [ChromaDB] }
+    - h: "검색 · 생성"
+      h_en: "Retrieve & generate"
+      boxes:
+        - { t: "그래프", t_en: "Graph", d: "retrieve → generate · 모델은 근거 번호를 가리키기만", d_en: "retrieve → generate · the model only points at source numbers", tech: [LangGraph, LLM] }
+    - h: "인용 검증"
+      h_en: "Citation check"
+      boxes:
+        - { t: "근거 번호 검사", t_en: "Source-number check", d: "답변의 [근거 N] 파싱 → 없는 번호 제거 → 실제 인용한 근거만 표시", d_en: "Parse [source N] → drop numbers that do not exist → show only cited sources", tech: [Python] }
+    - h: "서빙 · 테스트"
+      h_en: "Serve & test"
+      boxes:
+        - { t: "API · 화면", t_en: "API & UI", d: "질문 → 답변 + 실제 인용 근거", d_en: "Question → answer + cited sources", tech: [FastAPI, Streamlit] }
+        - { t: "오프라인 테스트", t_en: "Offline tests", d: "가짜 LLM으로 전 과정 55개 · 고정 질문 9개 평가 도구", d_en: "55 end-to-end tests with a fake LLM · 9-question evaluation set", tech: [pytest] }
+
+vqa:
+  title: "앙상블 채택 구조 — 점수가 아니라 고친 문제와 새로 틀린 문제로 결정"
+  title_en: "Ensemble adoption — decided by fixes and breaks, not by score"
+  cols:
+    - h: "입력"
+      h_en: "Input"
+      boxes:
+        - { t: "이미지 + 질문", t_en: "Image + question", d: "4지선다 VQA", d_en: "Four-option VQA", tech: [] }
+    - h: "후보 모델"
+      h_en: "Candidates"
+      boxes:
+        - { t: "Qwen", t_en: "Qwen", d: "4B 베이스라인 → 27B QLoRA 파인튜닝", d_en: "4B baseline → 27B QLoRA fine-tuning", tech: [PyTorch, Hugging Face, QLoRA] }
+        - { t: "Gemma · OCR · 멀티뷰", t_en: "Gemma · OCR · multi-view", d: "이미지 속 글자와 여러 시점을 보완", d_en: "Covers in-image text and multiple views", tech: [Gemma, OCR] }
+    - h: "확률 앙상블"
+      h_en: "Probability ensemble"
+      boxes:
+        - { t: "확률 저장·결합", t_en: "Store & combine", d: "문항별 선택지 확률을 파일로 저장해 조합", d_en: "Per-question option probabilities saved and combined", tech: [] }
+    - h: "채택 게이트"
+      h_en: "Adoption gate"
+      boxes:
+        - { t: "fixes − breaks", t_en: "fixes − breaks", d: "최고 제출을 보호 기준선으로 고정 · 유형별 회귀 확인 뒤에만 교체", d_en: "Best submission protected as baseline · swap only after per-type regression checks", tech: [] }
+    - h: "제출"
+      h_en: "Submit"
+      boxes:
+        - { t: "자동 검사·재현", t_en: "Checks & reproducibility", d: "6,714행·ID·확률 행합 검사 · SHA-256 매니페스트로 GPU 없이 재현", d_en: "6,714 rows, IDs, row sums · SHA-256 manifest reproduces without a GPU", tech: [SHA-256] }
+
+posco-pospeak:
+  title: "교정 모델 + RAG 구조 — 진한 상자가 내가 맡은 부분"
+  title_en: "Correction model + RAG — highlighted boxes are my part"
+  cols:
+    - h: "데이터"
+      h_en: "Data"
+      boxes:
+        - { t: "교정 데이터셋", t_en: "Correction dataset", d: "콩글리시·어색한 표현 → 원어민 표현 쌍 · 단어·문맥 단위 구축·정제", d_en: "Konglish/awkward → native pairs · word- and context-level, built and cleaned", tech: [Python], mine: true }
+    - h: "학습 실험"
+      h_en: "Training experiments"
+      boxes:
+        - { t: "FLAN-T5 + LoRA", t_en: "FLAN-T5 + LoRA", d: "학습 전략 3가지(순차 2 · 통합 1)를 단계마다 BERTScore로 비교", d_en: "Three strategies (two sequential, one joint) scored with BERTScore after each stage", tech: [Hugging Face, FLAN-T5, LoRA], mine: true }
+    - h: "예문 검색"
+      h_en: "Example retrieval"
+      boxes:
+        - { t: "RAG", t_en: "RAG", d: "다국어 문장 임베딩으로 유사 교정 예문 top-5 검색", d_en: "Top-5 similar corrections via multilingual sentence embeddings", tech: [FAISS, MiniLM] }
+    - h: "최종 서비스 (팀)"
+      h_en: "Final service (team)"
+      boxes:
+        - { t: "KILL KONG", t_en: "KILL KONG", d: "Qwen-2.5(1.5B) 파인튜닝 + 콩글리시 RAG DB 630건 + 개인 오답노트", d_en: "Qwen-2.5 (1.5B) fine-tune + 630-entry Konglish RAG DB + personal mistake notes", tech: [LangChain, Qwen] }
+        - { t: "모바일 앱", t_en: "Mobile app", d: "앱 화면과 API 서버", d_en: "App UI and API server", tech: [React Native, FastAPI] }
+
+masters:
+  title: "분석 파이프라인 — 겹친 중력·자력 신호를 파수 영역에서 분리"
+  title_en: "Analysis pipeline — separating overlapping gravity and magnetic signals in the wavenumber domain"
+  cols:
+    - h: "자료"
+      h_en: "Data"
+      boxes:
+        - { t: "항공 중력·자력 격자", t_en: "Airborne gravity & magnetic grids", d: "아부다비 해상 가샤 · 8~10 km 퇴적층 아래 신호가 겹침", d_en: "Ghasha, offshore Abu Dhabi · signals overlap under 8–10 km of sediment", tech: [] }
+    - h: "전처리"
+      h_en: "Pre-process"
+      boxes:
+        - { t: "상향 연속 · 정규화", t_en: "Upward continuation · normalisation", d: "상관계수 변화 곡선이 꺾이는 1,500 m · 단위가 다른 두 자료를 같은 척도로", d_en: "1,500 m at the knee of the correlation curve · two units on one scale", tech: [Python] }
+    - h: "파수 상관"
+      h_en: "Wavenumber correlation"
+      boxes:
+        - { t: "WCF", t_en: "WCF", d: "같은 파수 성분끼리 상관계수 CC(k) 계산", d_en: "Correlation CC(k) per wavenumber component", tech: [Python] }
+    - h: "지표"
+      h_en: "Indicators"
+      boxes:
+        - { t: "SLFI · DLFI", t_en: "SLFI · DLFI", d: "CC 0.5~1.0 → 기반암 · −1.0~−0.5 → 암염 (상관 vs 남는 에너지 균형점)", d_en: "CC 0.5–1.0 → basement · −1.0 to −0.5 → salt (balance of correlation and retained energy)", tech: [] }
+    - h: "검증 · 공개"
+      h_en: "Validate & publish"
+      boxes:
+        - { t: "독립 검증", t_en: "Independent validation", d: "해석법이 다른 모델 3개 · 측선 4개 · 3D 밀도 단면 · r ≥ 0.94", d_en: "Three models from other methods · 4 profiles · 3D density sections · r ≥ 0.94", tech: [] }
+        - { t: "코드 공개", t_en: "Open code", d: "합성 데이터로 같은 흐름을 재현하는 패키지·테스트 (gravmag-wcf)", d_en: "Package and tests reproducing the flow on synthetic data (gravmag-wcf)", tech: [Python] }
