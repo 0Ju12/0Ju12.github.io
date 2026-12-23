@@ -2,7 +2,7 @@
 const {test}=require('node:test');const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 function core(){const ctx=vm.createContext({Date,Object,Array,Number,String,JSON,Math});vm.runInContext(fs.readFileSync(path.join(root,'templates/interview/cs-core.js.j2'),'utf8'),ctx);return vm.runInContext('CS_CORE',ctx)}
-function state(){const storage=new Map();const ctx=vm.createContext({D:{},window:{addEventListener(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},toast(){},Date,Set,Number,JSON});vm.runInContext(fs.readFileSync(path.join(root,'templates/interview/state.js.j2'),'utf8'),ctx);return ctx}
+function state(saved){const storage=new Map(saved?[['interview-app-v1',saved]]:[]);const ctx=vm.createContext({D:{},window:{addEventListener(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},toast(){},Date,Set,Number,JSON});vm.runInContext(fs.readFileSync(path.join(root,'templates/interview/state.js.j2'),'utf8'),ctx);return ctx}
 const run=(c,s)=>vm.runInContext(s,c);
 const CON=[{id:'a',area:'ds',title:'A'},{id:'b',area:'ds',title:'B'},{id:'c',area:'os',title:'C'},{id:'d',area:'os',title:'D'}];
 const AREAS=[{id:'ds',name:'자료구조'},{id:'os',name:'운영체제'}];
@@ -27,7 +27,7 @@ test('schedule follows 1·3·7·14·30 days for repeated "ok", resets on "again"
   assert.equal(r.b,5);assert.equal(r.first,'2026-12-01');assert.equal(r.n,6);
   const again=C.schedule(r,'again','2027-02-24');assert.deepEqual([again.b,again.due,again.rating],[0,'2027-02-25','again']);
   const mid=C.schedule({},'mid','2026-12-21');assert.deepEqual([mid.b,mid.due],[1,'2026-12-22']);
-  const twice=C.schedule(C.schedule({},'mid','2026-12-21'),'ok','2026-12-21');assert.deepEqual(twice.hist,['2026-12-21']);
+  const twice=C.schedule(C.schedule({},'mid','2026-12-21'),'ok','2026-12-21');assert.deepEqual([...twice.hist],['2026-12-21']);
   assert.equal(C.schedule({},'nonsense','2026-12-21').rating,'again')});
 
 test('due, streak, weekDone and status read the records consistently',()=>{const C=core(),day='2026-12-21';
@@ -51,6 +51,11 @@ test('CS records survive backups, merge by timestamp, and older backups do not o
   run(c,"var restored=blank();mergeState(restored,JSON.parse(JSON.stringify(S)))");assert.equal(run(c,"restored.cs['net-http-idem'].due"),'2026-12-22');
   run(c,"mergeState(S,{v:1,q:{},cs:{'db-acid':{diag:'weak',ts:30}}})");assert.equal(run(c,"S.cs['db-acid'].diag"),'weak');
   run(c,"var legacy={v:1,q:{}};mergeState(S,legacy)");assert.equal(run(c,"Object.keys(S.cs).length"),2,'cs 가 없는 예전 백업도 받아 줌')});
+
+test('saved CS records load again on the next visit without triggering recovery',()=>{const first=state();
+  run(first,"S.memo.q1='다른 기록';S.cs['net-dns']={diag:'weak',text:'내 정리',started:'2026-12-20',first:'2026-12-21',last:'2026-12-21',due:'2026-12-22',spoke:'2026-12-21',b:1,n:1,quiz:1,rating:'ok',hist:['2026-12-21'],ts:20}");
+  const next=state(run(first,'JSON.stringify(S)'));
+  assert.equal(run(next,'storageNeedsRecovery'),false);assert.equal(run(next,"S.cs['net-dns'].text"),'내 정리');assert.equal(run(next,'S.memo.q1'),'다른 기록')});
 
 test('malformed CS records are rejected atomically',()=>{const c=state();run(c,"S.cs.a={text:'keep',ts:1};var before=JSON.stringify(S)");
   for(const bad of ["{x:{text:'t'}}","{'Bad Id':{ts:1}}","{a:{ts:2,diag:'maybe'}}","{a:{ts:2,due:'tomorrow'}}","{a:{ts:2,b:9}}","{a:{ts:2,hist:['2026-12-21','x']}}","{a:{ts:2,text:42}}","{a:{ts:2,quiz:2}}"]){

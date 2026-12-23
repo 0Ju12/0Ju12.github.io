@@ -27,8 +27,8 @@ var CS_ROUTINE=(function(){
   if(!CON.length){$('#app').innerHTML=head('','CS 기초 루틴','개념 자료(data/cs_routine.yaml)가 없습니다.')+'</div>';return}
   var p=CS_CORE.pick(CON,S.cs,today()),h=head('','오늘의 CS 개념','하루 1개, 약 '+((C.routine&&C.routine.minutes)||15)+'분. 정답을 보기 전에 먼저 내 말로 쓰고, 소리 내어 설명해 봅니다.')+stats();
   var diagN=CON.filter(function(c){return R(c.id).diag}).length;
-  if(!diagN)h+='<div class="guide cs-tip"><b>처음이라면</b> · <a href="#/cs/diag">진단</a>에서 40개를 1분 안에 모름·애매·앎으로 표시하세요. 모르는 개념부터 차례로 나옵니다.</div>';
-  if(p.state==='all'){h+='<div class="card cs-done"><h2>40개를 모두 한 번씩 끝냈습니다</h2><p class="muted">이제는 복습 차례가 된 개념과 모름·애매로 평가한 개념을 다시 봅니다.</p><div class="row"><a class="btn" href="#/cs/review">복습하기</a><a class="btn ghost" href="#/cs/list">전체 개념</a></div></div></div>';$('#app').innerHTML=h;return}
+  if(!diagN)h+='<div class="guide cs-tip"><b>처음이라면</b> · <a href="#/cs/diag">진단</a>에서 '+CON.length+'개를 1분 안에 모름·애매·앎으로 표시하세요. 모르는 개념부터 차례로 나옵니다.</div>';
+  if(p.state==='all'){h+='<div class="card cs-done"><h2>'+CON.length+'개를 모두 한 번씩 끝냈습니다</h2><p class="muted">이제는 복습 차례가 된 개념과 모름·애매로 평가한 개념을 다시 봅니다.</p><div class="row"><a class="btn" href="#/cs/review">복습하기</a><a class="btn ghost" href="#/cs/list">전체 개념</a></div></div></div>';$('#app').innerHTML=h;return}
   if(p.state==='done'){var r=R(p.concept.id),nx=CS_CORE.queue(CON,S.cs)[0];
    h+='<div class="card cs-done"><span class="eyebrow">오늘 루틴 완료</span><h2>'+esc(p.concept.title)+'</h2><p class="muted">자기평가 '+esc(CS_CORE.RATING_LABEL[r.rating]||'')+' · 다음 복습 '+esc(r.due||'')+(r.spoke===today()?' · 소리 내어 설명함':'')+'</p><div class="row">'+(nx?'<a class="btn" href="#/cs/c/'+esc(nx.id)+'">하나 더: '+esc(nx.title)+'</a>':'')+(dueList().length?'<a class="btn ghost" href="#/cs/review">복습 '+dueList().length+'개</a>':'')+'<a class="btn ghost" href="#/cs/c/'+esc(p.concept.id)+'">오늘 개념 다시 보기</a></div></div></div>';
    $('#app').innerHTML=h;return}
@@ -67,11 +67,11 @@ var CS_ROUTINE=(function(){
    S.cs[id]=Object.assign(next,{ts:stamp(o.ts)});if(!save()){toast('저장하지 못했습니다. 백업을 확인하세요.');return}
    if(first)wadd('cs',1);
    toast(first?'오늘 개념 완료. 다음 복습: '+next.due:'다시 평가했습니다. 다음 복습: '+next.due);
-   if(location.hash==='#/cs'||location.hash==='#/cs/')todayView();else location.hash='#/cs'}});
+   if(location.hash==='#/cs'||location.hash==='#/cs/')view(['cs']);else location.hash='#/cs'}});
  }
  function conceptView(id){var c=BY[id];if(!c){location.hash='#/cs';return}$('#app').innerHTML=head('list',esc(c.title),'아무 개념이나 골라 같은 다섯 단계로 연습할 수 있습니다.')+conceptHTML(c,false)+'</div>';bindConcept(c,false)}
 
- /* ---------- 진단: 40개를 빠르게 모름·애매·앎으로 ---------- */
+ /* ---------- 진단: 전체 개념을 빠르게 모름·애매·앎으로 ---------- */
  function diagView(){
   var marked=CON.filter(function(c){return R(c.id).diag}).length,weak=CON.filter(function(c){return R(c.id).diag==='weak'}).length;
   var h=head('diag','CS 기초 진단','제목만 보고 1~2초 안에 고르세요. 모름 → 애매 → 진단 안 함 → 앎 순서로 오늘의 개념이 나옵니다. 언제든 바꿀 수 있습니다.')+'<p class="small"><b>'+marked+'</b> / '+CON.length+' 표시 · 모름 '+weak+'개</p>';
@@ -108,7 +108,7 @@ var CS_ROUTINE=(function(){
   if(!CON.length)return '';
   var day=today(),p=CS_CORE.pick(CON,S.cs,day),due=dueList().length,st=CS_CORE.streak(S.cs,day),wk=CS_CORE.weekDone(S.cs,wkey()),nx=CS_CORE.queue(CON,S.cs)[0];
   var title,desc,btns;
-  if(p.state==='all'){title='40개 모두 한 번씩 끝냈습니다';desc='이제는 복습 차례가 된 개념을 다시 말해 보세요.';btns=due?'<a class="btn" href="#/cs/review">복습 '+due+'개</a>':'<a class="btn" href="#/cs/list">전체 개념</a>'}
+  if(p.state==='all'){title=CON.length+'개 모두 한 번씩 끝냈습니다';desc='이제는 복습 차례가 된 개념을 다시 말해 보세요.';btns=due?'<a class="btn" href="#/cs/review">복습 '+due+'개</a>':'<a class="btn" href="#/cs/list">전체 개념</a>'}
   else if(p.state==='done'){title='오늘 완료 · '+p.concept.title;desc=(due?'복습 차례인 개념이 '+due+'개 있습니다.':'내일 다시 볼 개념은 자동으로 복습에 올라옵니다.')+(nx?' 더 하고 싶다면 다음 개념을 이어서 할 수 있습니다.':'');btns=(due?'<a class="btn" href="#/cs/review">복습 '+due+'개</a>':'')+(nx?'<a class="btn'+(due?' ghost':'')+'" href="#/cs/c/'+esc(nx.id)+'">하나 더: '+esc(nx.title)+'</a>':'')}
   else{title=p.concept.title;desc=esc((AREA[p.concept.area]||{}).name||'')+' · 떠올려 쓰기 → 비교 → 60초 말하기 → 꼬리 질문 → 자기평가';btns='<a class="btn" href="#/cs">'+(p.state==='doing'?'이어서 하기':'오늘 개념 시작')+'</a>'+(due?'<a class="btn ghost" href="#/cs/review">복습 '+due+'개</a>':'')}
   return '<div class="card cs-home"><span class="eyebrow">CS 기초 루틴 · 하루 1개</span><h2>'+esc(title)+'</h2><p class="muted small">'+desc+'</p><div class="cs-hk"><span><b>'+st+'</b>일 연속</span><span>이번 주 <b>'+wk+'</b>/'+TARGET+'</span><span>복습 <b>'+due+'</b></span></div><div class="row">'+btns+'</div></div>';

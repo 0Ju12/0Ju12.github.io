@@ -371,8 +371,8 @@ h2{font-weight:750;letter-spacing:-.025em;font-size:16px;margin:34px 0 12px;disp
 .review-search{width:min(680px,calc(100% - 32px));max-height:80vh;border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--card);color:var(--text)}.review-search::backdrop{background:#10182888}.review-result{display:block;text-align:left;width:100%;padding:14px;background:transparent;color:inherit;border:0;border-bottom:1px solid var(--line);cursor:pointer;overflow-wrap:anywhere}
 @media(max-width:640px){.review-start{grid-template-columns:1fr;padding:20px}.brand small{display:none}.top .in{flex-wrap:wrap}.top .tabs{min-width:60%}}
 
-
 /* CS 기초 루틴 */
+.cs-ui [hidden]{display:none}
 .cs-ui h1{margin-top:6px}
 .cs-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
 .cs-tabs a{text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:99px;padding:5px 14px;font-size:13.5px;font-weight:700}
@@ -381,7 +381,7 @@ h2{font-weight:750;letter-spacing:-.025em;font-size:16px;margin:34px 0 12px;disp
 .cs-kpis{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 10px}
 @media (max-width:760px){.cs-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cs-areas{display:grid;gap:6px 18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin:0 0 16px}
-.cs-ab{display:grid;grid-template-columns:120px 1fr 70px;gap:10px;align-items:center;font-size:13px}
+.cs-ab{display:grid;grid-template-columns:120px 1fr minmax(70px,auto);gap:10px;align-items:center;font-size:13px}
 .cs-ab small{color:var(--faint);text-align:right;white-space:nowrap}
 .cs-tip{margin:0 0 14px}
 .cs-card{display:flex;flex-direction:column;gap:4px;padding:20px 22px}
@@ -432,7 +432,7 @@ h2{font-weight:750;letter-spacing:-.025em;font-size:16px;margin:34px 0 12px;disp
 .cs-home-main{margin-top:12px;border-left:4px solid var(--ink)}
 .cs-hk{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:6px 0 12px}
 .cs-hk b{color:var(--text);font-size:15px}
-@media (max-width:600px){.cs-ab{grid-template-columns:118px 1fr 48px}.cs-sh small{margin-left:0}.cs-dr{flex-direction:column;align-items:flex-start}}
+@media (max-width:600px){.cs-ab{grid-template-columns:118px 1fr minmax(48px,auto)}.cs-sh small{margin-left:0}.cs-dr{flex-direction:column;align-items:flex-start}}
 </style>
 </head>
 <body>

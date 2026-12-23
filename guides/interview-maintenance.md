@@ -23,7 +23,7 @@
 
 Python: `pip install jinja2 pyyaml markdown cryptography pypdf`
 
-- `node --test tests/interview.test.cjs`
+- `node --test tests/interview.test.cjs tests/cs-routine.test.cjs`
 - `python -m unittest discover -s tests -p 'test_*.py'`
 - `python tests/render_interview_fixture.py`
 - `npm install playwright@1.47.2 && npx playwright install --with-deps chromium`
@@ -58,6 +58,20 @@ Python: `pip install jinja2 pyyaml markdown cryptography pypdf`
 - 발표는 직무별 1분 자기소개 2개, 직무별 5분 발표 2개, 프로젝트 9개로 구성합니다. 목표 시간과 글자 수 추정 시간을 구분합니다. 제목·핵심 문장·발표 대본을 수정하면 발표자 모드·PDF·PPTX에 반영됩니다.
 - 기존 비공개 미리보기의 답변 JSON은 ‘내 답변 초안 → 수정한 JSON 가져오기’로 옮깁니다. 처음 보는 질문도 로컬 질문으로 추가하며 전체 기록 백업에도 포함됩니다. 개인 초안 파일 자체는 공개 저장소에 추가하지 않습니다.
 - `tests/career-browser.cjs`는 입력 직후 이동·새로고침, 기존 글 유지, 자소서 이전 버전, 발표 수정·PPTX·파일 백업, 질문 가져오기, 저장 공간 부족과 손상 복구를 검사합니다.
+
+## CS 기초 루틴 (#/cs, 2026-12-24)
+
+하루에 CS 개념 하나를 한 문단으로 쓰고 소리 내어 설명하는 화면입니다. 메뉴는 `공부 › CS 루틴`이고, `오늘의 준비`에도 카드가 나옵니다.
+
+- 순서: 떠올려 쓰기 → 기준 정리와 비교 → 60초 말하기(녹음은 선택) → 꼬리 질문 → 확인 문제와 자기평가.
+- 오늘의 개념은 쓰다 만 것이 먼저이고, 그다음은 진단 결과대로 모름 → 애매 → 진단 안 함 → 앎 순서입니다.
+- 자기평가가 `설명 가능`이면 1·3·7·14·30일로 간격이 늘고, `애매`와 `모름`은 다음 날 다시 나옵니다.
+- 개념 카드 40개는 `data/cs_routine.yaml`에 있습니다. 공개 저장소라 일반 CS 지식과 이미 공개한 프로젝트 사실만 적습니다. 개념을 더하거나 고치면 `updated`도 바꿉니다.
+- 개념의 `id`는 기록의 열쇠라서 한 번 배포한 뒤에는 바꾸지 않습니다. 바꾸면 그 개념에 쓴 글과 복습 일정이 연결되지 않습니다.
+- 내가 쓴 문단·평가·진단은 이 브라우저의 `S.cs`에 저장되고 기존 백업·기기 옮기기·합치기에 함께 담깁니다. 녹음은 저장하지 않습니다.
+- 새 개념을 끝낼 때마다 주간 칸 `CS 기초 개념`이 1 늘어납니다. 주간 목표는 `data/prep.yaml`의 `weekly`와 `data/cs_routine.yaml`의 `week_target`을 같은 값으로 둡니다.
+- 코드: 날짜·순서 계산은 `templates/interview/cs-core.js.j2`, 화면은 `templates/interview/cs-routine.js.j2`, 기록 형식 확인은 `templates/interview/state.js.j2`의 `validateCS`.
+- 검증: `node --test tests/cs-routine.test.cjs`(계산·백업), `python -m unittest tests/test_cs_routine.py`(개념 자료 형식·정답 위치), `node tests/interview-browser.cjs`(안에서 `tests/cs-browser.cjs` 실행).
 
 ## 그림을 포함한 장문 발표 (2026-11-16)
 
