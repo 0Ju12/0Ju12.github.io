@@ -5,5 +5,6 @@ Disallow: /study/
 Disallow: /interview/
 Disallow: /private/
 Disallow: /desk/
+Disallow: /neo/
 Disallow: /stats.html
 Sitemap: https://0ju12.github.io/sitemap.xml
