@@ -37,8 +37,10 @@ function exportICS(){
 
 /* ---------- 지원 현황 보드 ---------- */
 var STAGES={want:'관심',doc:'서류',test:'인적성·코테',int:'면접',done:'최종 합격',drop:'불합격·포기'},SORDER=['want','doc','test','int','done','drop'];
+/* 단계가 바뀐 날을 남김: '서류'에 들어간 날 = 제출일, 탈락은 직전 단계(dropFrom)까지. 뒤로 되돌리면 그 단계 날짜를 지움(잘못 옮긴 것) */
+function markStage(i,prev){if(!prev||prev===i.stage)return;var h=i.hist&&typeof i.hist==='object'?i.hist:{};if(i.stage==='drop'){i.dropFrom=prev}else{delete i.dropFrom;if(prev!=='drop'&&SORDER.indexOf(i.stage)<SORDER.indexOf(prev))delete h[prev];else if(!h[i.stage])h[i.stage]=today()}i.hist=h}
 function board(){
-  var h='<div class="hd"><div><span class="eyebrow">Applications</span><h1 style="margin-top:6px">지원 현황 보드</h1><p class="sub" style="margin:0">카드를 단계별로 옮기며 관리합니다. 마감일은 캘린더 내보내기에 함께 들어갑니다.</p></div><a class="btn ghost" href="#/tools">← 도구</a></div>';
+  var h='<div class="hd"><div><span class="eyebrow">Applications</span><h1 style="margin-top:6px">지원 현황 보드</h1><p class="sub" style="margin:0">카드를 단계별로 옮기며 관리합니다. \'서류\'로 옮긴 날이 제출일로 남아 실행 계획의 월 지원 수·서류 통과율이 자동 계산됩니다.</p></div><a class="btn ghost" href="#/tools">← 도구</a></div>';
   h+='<div class="card" style="margin-bottom:14px"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;align-items:end">'+
     '<label class="small" style="font-weight:700">회사<select class="field" id="bco" style="margin-top:4px"><option value="">직접 입력…</option>'+allCos().sort(function(a,b){return ((b.co.match||{}).score||0)-((a.co.match||{}).score||0)}).map(function(c){return '<option value="'+c.key+'">'+esc(c.co.name)+(c.co.match?' · 추천 '+c.co.match.score:'')+'</option>'}).join('')+'</select></label>'+
     '<label class="small" style="font-weight:700">회사 이름(직접 입력)<input class="field" id="bname" placeholder="예: ○○공사" style="margin-top:4px"></label>'+
@@ -48,14 +50,14 @@ function board(){
   h+='<div class="kb">'+SORDER.map(function(st){var its=S.board.filter(function(i){return i.stage===st}).sort(function(a,b){return (a.due||'9')<(b.due||'9')?-1:1});
     return '<section class="kc"><div class="kh"><b>'+STAGES[st]+'</b><span class="muted small">'+its.length+'</span></div>'+(its.length?its.map(function(i){var n=ddays(i.due),c=i.key?coByKey(i.key):null;
       return '<article class="ki"><div class="row" style="justify-content:space-between;gap:6px"><b style="font-size:14.5px">'+esc(i.name)+'</b>'+(i.due?'<span class="dv-s'+(n!=null&&n<=3&&n>=0?' soon':'')+'">'+dlab(n)+'</span>':'')+'</div>'+
-      (i.role?'<div class="muted small">'+esc(i.role)+'</div>':'')+(i.due?'<div class="faint small">마감 '+kdate(i.due)+'</div>':'')+
+      (i.role?'<div class="muted small">'+esc(i.role)+'</div>':'')+(i.due?'<div class="faint small">마감 '+kdate(i.due)+'</div>':'')+((i.hist||{}).doc?'<div class="faint small">제출 '+kdate(i.hist.doc)+'</div>':'')+(i.stage==='drop'&&i.dropFrom?'<div class="faint small">'+esc(STAGES[i.dropFrom]||'')+' 단계에서 종료</div>':'')+
       '<a class="small" href="#/career/'+encodeURIComponent(i.id)+'">요건·경험 준비하기 →</a><textarea class="kmemo" data-bm="'+i.id+'" rows="2" placeholder="메모 (전형 일정, 준비할 것)">'+esc(i.memo||'')+'</textarea>'+
       '<div class="row" style="justify-content:space-between;margin-top:6px"><span class="row" style="gap:4px"><button class="btn sm ghost" data-bmv="'+i.id+'" data-d="-1" aria-label="이전 단계">←</button><button class="btn sm ghost" data-bmv="'+i.id+'" data-d="1" aria-label="다음 단계">→</button></span><span class="row" style="gap:6px">'+(c?'<a class="small" href="#/jobs/'+i.key+'">컨설팅</a><a class="small" href="#/cv/'+i.key+'">이력서</a>':'')+'<button class="xbtn" data-bdel="'+i.id+'" aria-label="삭제">✕</button></span></div></article>'}).join(''):'<p class="faint small" style="margin:6px 2px">비어 있음</p>')+'</section>'}).join('')+'</div>';
   $('#app').innerHTML=h;
   $('#bco').onchange=function(){var c=coByKey(this.value);if(c){$('#bname').value=c.co.name.replace(/\s*\(.*\)\s*$/,'');}};
   $('#badd').onclick=function(){var key=$('#bco').value,name=$('#bname').value.trim()||(key&&coByKey(key)?coByKey(key).co.name:'');if(!name){toast('회사를 고르거나 이름을 입력하세요.');return}
     S.board.push({id:uid(),key:key||'',name:name,role:$('#brole').value.trim(),due:$('#bdue').value,stage:'want',memo:'',ts:Date.now()});save();board()};
-  $$('[data-bmv]').forEach(function(b){b.onclick=function(){var i=S.board.filter(function(x){return x.id===b.dataset.bmv})[0],k=SORDER.indexOf(i.stage)+(+b.dataset.d);if(k<0||k>=SORDER.length)return;i.stage=SORDER[k];i.ts=Date.now();save();board();if(i.stage==='done')toast('축하합니다! 🎉')}});
+  $$('[data-bmv]').forEach(function(b){b.onclick=function(){var i=S.board.filter(function(x){return x.id===b.dataset.bmv})[0],k=SORDER.indexOf(i.stage)+(+b.dataset.d);if(k<0||k>=SORDER.length)return;var prev=i.stage;i.stage=SORDER[k];markStage(i,prev);i.ts=Date.now();save();board();if(i.stage==='done')toast('축하합니다! 🎉')}});
   $$('[data-bdel]').forEach(function(b){b.onclick=function(){if(!confirm('이 카드를 지울까요?'))return;markDeleted('board',b.dataset.bdel);S.board=S.board.filter(function(x){return x.id!==b.dataset.bdel});save();board()}});
   $$('[data-bm]').forEach(function(t){t.oninput=function(){var i=S.board.filter(function(x){return x.id===t.dataset.bm})[0];i.memo=t.value;i.ts=Date.now();clearTimeout(t._s);t._s=setTimeout(save,400)}});
 }

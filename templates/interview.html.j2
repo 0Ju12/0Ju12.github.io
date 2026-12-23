@@ -369,6 +369,13 @@ h2{font-weight:750;letter-spacing:-.025em;font-size:16px;margin:34px 0 12px;disp
 .review-start h2{font-size:24px;margin:8px 0}.review-start p{color:var(--muted)}.review-actions{display:grid;align-content:center;gap:12px}.review-actions a{padding:12px;border-bottom:1px solid var(--line);text-decoration:none}
 .review-connections{padding:14px;border:1px solid var(--line);border-radius:10px;margin-bottom:16px}.review-connections summary{cursor:pointer;font-weight:700}
 .review-search{width:min(680px,calc(100% - 32px));max-height:80vh;border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--card);color:var(--text)}.review-search::backdrop{background:#10182888}.review-result{display:block;text-align:left;width:100%;padding:14px;background:transparent;color:inherit;border:0;border-bottom:1px solid var(--line);cursor:pointer;overflow-wrap:anywhere}
+/* 진단 실행 계획 */
+.plan-tabs{margin:14px 0 18px;flex-wrap:wrap}.plan-kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}.plan-kpi em{display:block;font-style:normal;color:var(--faint);font-size:12px;margin-top:4px}.plan-kpi.ok{border-color:var(--ok)}.plan-kpi.ok b{color:var(--ok)}
+.plan-hours{margin:12px 0;gap:8px;flex-wrap:wrap}.plan-week{margin-bottom:12px}.plan-week.now{border-left:3px solid var(--gold)}.plan-tasks{list-style:none;margin:10px 0 0;padding:0}.plan-tasks li{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.plan-tasks li label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;min-width:0}.plan-tasks li input{margin-top:4px;flex:none}.plan-tasks li small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.plan-tasks li small.auto{color:var(--ok)}.plan-tasks li.done b{text-decoration:line-through;color:var(--muted)}.plan-tasks li>a{flex:none;white-space:nowrap}
+.plan-table{overflow-x:auto;margin-top:10px}.plan-table table{width:100%;border-collapse:collapse;font-size:13.5px}.plan-table th{color:var(--muted);text-align:left;font-weight:600;padding:6px 8px 6px 0;border-bottom:1px solid var(--line);white-space:nowrap}.plan-table td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}.plan-base summary{cursor:pointer}
+.plan-cs{margin-bottom:12px}.plan-cs.now{border-left:3px solid var(--gold)}.plan-cs.done{border-left:3px solid var(--ok)}.plan-cs .chip{cursor:default}.plan-form{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}.plan-fb{margin-top:12px}.plan-fb ol{margin:8px 0;padding-left:20px}.plan-fb.done{border-left:3px solid var(--ok)}
+#cal-form .chip input.sr{position:absolute;opacity:0;width:1px;height:1px}#cal-form .chip{position:relative}#cal-form .chip:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.plan-home{display:grid;gap:6px;margin:0 0 18px;text-decoration:none;color:inherit;border-left:3px solid var(--gold)}.plan-home b{font-size:16px}
 @media(max-width:640px){.review-start{grid-template-columns:1fr;padding:20px}.brand small{display:none}.top .in{flex-wrap:wrap}.top .tabs{min-width:60%}}
 
 </style>
@@ -464,6 +471,7 @@ function route(){if(typeof PREP_FLOW!=='undefined')PREP_FLOW.before();if(typeof 
   if(v==='packet')return PREP_LABS.packet();
   if(v==='defense')return PREP_LABS.defense(decodeURIComponent(p[1]||''),p[2]);
   if(v==='career')return CAREER.view(decodeURIComponent(p[1]||''));
+  if(v==='plan')return PLAN.view(p[1]||'');
   if(v==='board')return board();
   if(v==='cv')return cvView(decodeURIComponent(p[1]||''));
   if(v==='boj')return BOJ.view(p[1]||'');
@@ -480,7 +488,7 @@ var SVIEWS={study:1,notes:1,cards:1,quiz:1,review:1,exam:1,glossary:1};
 var SUBNAV={
   study:[['#','배우기'],['study','한눈에'],['notes','강의 노트'],['glossary','용어 사전'],['#','연습'],['quiz','문제'],['review','복습'],['weakness','취약점 복습'],['exam','모의고사'],['#','코딩'],['algo','알고리즘'],['boj','백준'],['sql','SQL 실습'],['sql-exam','SQL 모의시험'],['#','시험'],['ncs','인적성']],
   interview:[['defense','프로젝트 방어'],['questions','질문 은행'],['drafts','내 답변 정리'],['mock','모의 면접'],['decks','발표'],['opic-exam','OPIc'],['speak','말하기 분석']],
-  apply:[['career','지원 준비'],['essay','자소서'],['jobs','공채 정보'],['board','지원 현황'],['cv','맞춤 이력서'],['packet','포트폴리오 구성'],['evidence','증빙 점검'],['submissions','제출본 보관']],
+  apply:[['plan','실행 계획'],['career','지원 준비'],['essay','자소서'],['jobs','공채 정보'],['board','지원 현황'],['cv','맞춤 이력서'],['packet','포트폴리오 구성'],['evidence','증빙 점검'],['submissions','제출본 보관']],
   log:[['cloud','통합 동기화'],['log','기록·백업'],['sources','자료 현황']]};
 var GROUP_OF={home:'home',cards:'study',deck:'interview',opic:'interview',tools:'log'};
 Object.keys(SUBNAV).forEach(function(g){SUBNAV[g].forEach(function(x){if(x[0]!=='#')GROUP_OF[x[0]]=g})});
@@ -495,6 +503,7 @@ window.addEventListener('hashchange',route);
 document.addEventListener('keydown',function(e){if(e.metaKey||e.ctrlKey||e.altKey)return;var t=(e.target.tagName||'').toLowerCase();if(t==='textarea'||t==='input'||t==='select')return;if(keyHandler)keyHandler(e)});
 
 {% include 'interview/goals.js.j2' %}
+{% include 'interview/plan.js.j2' %}
 function startOpic(){if(location.hash==='#/opic-exam')opicExam();else location.hash='#/opic-exam'}
 
 {% include 'interview/essay.js.j2' %}
@@ -537,7 +546,7 @@ function home(){
   var a=$('#hdue');if(a)a.onclick=function(){startMock(shuffle(d.slice()).slice(0,10),{sec:90,rec:false,label:'복습'})};
   var b=$('#hquick');if(b)b.onclick=function(){startMock(shuffle(QS.filter(function(q){return q.c!=='OPIc'})).slice(0,5),{sec:60,rec:false,label:'바로 시작'})};
   $('#hopic').onclick=startOpic;bindGoals(home);if(STUDY)STUDY.bindToday();
-  $('#app').insertAdjacentHTML('beforeend',freshnessHTML());drawReleaseStatus();DESIGN_REVIEW.home();var careerHome=CAREER.summary();if(careerHome){var ch=document.createElement('section');ch.innerHTML='<h2>다가오는 지원 · 다음 행동</h2>'+careerHome;$('#app').prepend(ch)}CAREER_PLUS.home();
+  $('#app').insertAdjacentHTML('beforeend',freshnessHTML());drawReleaseStatus();DESIGN_REVIEW.home();var careerHome=CAREER.summary();if(careerHome){var ch=document.createElement('section');ch.innerHTML='<h2>다가오는 지원 · 다음 행동</h2>'+careerHome;$('#app').prepend(ch)}CAREER_PLUS.home();var ph=PLAN.homeCard(),h1=$('#app h1');if(ph&&h1){var anchor=h1.nextElementSibling&&h1.nextElementSibling.classList.contains('review-start')?h1.nextElementSibling:h1;anchor.insertAdjacentHTML('afterend',ph)}
 }
 
 {% include 'interview/questions.js.j2' %}

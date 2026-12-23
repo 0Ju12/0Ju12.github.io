@@ -1,0 +1,133 @@
+/* ---------- 진단 실행 계획 (#/plan) ----------
+   취업역량진단의 보완 항목을 행동으로 옮김. 숫자는 이미 있는 기록(지원 보드 단계 날짜·모의 면접·이번 주 칸)에서 세고,
+   새로 쓰는 것(피드백 기록·CS 한 문단·고정 블록·2주 스냅샷·할 일 체크)은 S.plan 한 곳에 {ts} 로 저장해 기존 백업·병합을 그대로 탐.
+   진단 점수(P.baseline)는 잠긴 묶음에서만 오고, 없으면 점수 칸만 숨김. */
+var PLAN=(function(){
+ var C=P.plan||{},B=P.baseline||null,T=C.targets||{},CS=C.cs||[];
+ var SRC=['SSAFY 취업 상담','자소서 첨삭','모의 면접','현직자·스터디','기타'];
+ var DAYS=[['MO','월',1],['TU','화',2],['WE','수',3],['TH','목',4],['FR','금',5],['SA','토',6],['SU','일',0]];
+ function get(k){var x=S.plan[k];return x&&!x.del?x:null}
+ function put(k,v){v.ts=stamp((S.plan[k]||{}).ts);S.plan[k]=v;return save()}
+ function month(){return today().slice(0,7)}
+ function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ function prevWeek(){var d=new Date(wkey()+'T00:00:00');d.setDate(d.getDate()-7);return ymd(d)}
+ function idx(st){return SORDER.indexOf(st)}
+ /* 보드 카드가 그 단계에 닿았는지: 단계 날짜 기록(hist) → 현재 단계 → 탈락 직전 단계 순으로 판단 */
+ function reached(j,st){var h=j.hist||{};if(h[st])return true;if(j.stage==='drop')return !!j.dropFrom&&idx(j.dropFrom)>=idx(st);return idx(j.stage)>=idx(st)}
+ function appliedOn(j){var h=j.hist||{};return h.doc||h.test||h.int||h.done||''}
+ function feedback(){return Object.keys(S.plan).filter(function(k){return k.indexOf('fb:')===0&&get(k)}).map(function(k){var x=get(k);return {k:k,x:x}}).sort(function(a,b){return String(b.x.d).localeCompare(String(a.x.d))})}
+ function csEntry(c){return get('cs:'+c.id)||{text:'',said:false}}
+ function csHits(c,text){return (c.keys||[]).filter(function(k){return String(text||'').toLowerCase().indexOf(String(k).toLowerCase())>=0})}
+ function csDone(c){var e=csEntry(c);return e.text.trim().length>=80&&csHits(c,e.text).length>=Math.ceil((c.keys||[]).length/2)}
+ function checkups(){return Object.keys(S.plan).filter(function(k){return k.indexOf('chk:')===0&&get(k)}).map(function(k){return get(k)}).sort(function(a,b){return String(a.d).localeCompare(String(b.d))})}
+ function stats(){var b=S.board,m=month(),applied=b.filter(function(j){return reached(j,'doc')});
+  var passed=applied.filter(function(j){return reached(j,'test')}).length,failed=b.filter(function(j){return j.stage==='drop'&&j.dropFrom==='doc'}).length;
+  var fb=feedback(),hw=S.week[wkey()]||{},pw=S.week[prevWeek()]||{};
+  return {applied:applied.length,appliedMonth:applied.filter(function(j){return appliedOn(j).slice(0,7)===m}).length,passed:passed,failed:failed,
+   waiting:applied.length-passed-failed,rate:passed+failed?Math.round(passed/(passed+failed)*100):null,
+   interviews:b.filter(function(j){return reached(j,'int')}).length,interviewsMonth:b.filter(function(j){return String((j.hist||{}).int||'').slice(0,7)===m}).length,
+   mocksMonth:S.mocks.filter(function(x){return String(x.d||'').slice(0,7)===m}).length,mocks:S.mocks.length,
+   fb:fb.length,fbApplied:fb.filter(function(f){return f.x.applied}).length,consult:fb.filter(function(f){return f.x.src===SRC[0]}).length,
+   cs:CS.filter(csDone).length,said:CS.filter(function(c){return csEntry(c).said}).length,
+   hours:hw.hours||0,prevHours:pw.hours||0,algo:Math.max(hw.algo||0,S.algo.filter(function(a){return String(a.d||'')>=wkey()}).length),cal:get('cal'),board:b.length}}
+ function calHours(c){return c?(c.days||[]).length*(Number(c.len)||0):0}
+ function auto(t,s){var last=checkups().slice(-1)[0];switch(t.check){
+  case 'board5':return s.board>=5;case 'apply2':return s.appliedMonth>=2;case 'cs5':return CS.length>0&&s.cs>=CS.length;
+  case 'cal':return calHours(s.cal)>=8;case 'consult3':return feedback().some(function(f){return f.x.src===SRC[0]&&(f.x.items||[]).filter(function(t){return t.trim()}).length>=3});
+  case 'essayfb':return feedback().some(function(f){return f.x.src===SRC[1]});case 'reflected':return s.fbApplied>=1;
+  case 'algo10':return s.algo>=10;case 'mock2':return s.mocksMonth+s.interviewsMonth>=(T.mock_month||2);
+  case 'checkup':return !!last&&ddays(last.d)>-14;default:return false}}
+ function taskDone(t,s){return auto(t,s)||!!(get('task:'+t.id)||{}).done}
+ function weekOf(){if(!C.start)return 0;var n=-ddays(C.start);return n<0?0:Math.floor(n/7)+1}
+ function tabs(cur){var a=[['','한눈에'],['cs','CS 하루 한 문단'],['feedback','피드백 반영 기록'],['time','준비 시간'],['check','2주 재점검']];
+  return '<nav class="chips plan-tabs" aria-label="실행 계획 메뉴">'+a.map(function(x){return '<a class="chip'+(x[0]===cur?' on':'')+'" href="#/plan'+(x[0]?'/'+x[0]:'')+'"'+(x[0]===cur?' aria-current="page"':'')+'>'+x[1]+'</a>'}).join('')+'</nav>'}
+ function head(cur,sub){return '<div class="hd"><div><span class="eyebrow">Action plan</span><h1 style="margin-top:6px">진단 실행 계획</h1><p class="sub" style="margin:0">'+sub+'</p></div></div>'+tabs(cur)}
+ function kpi(v,t,label,note){var ok=t&&typeof v==='number'&&v>=t;return '<div class="card kpi plan-kpi'+(ok?' ok':'')+'"><b>'+v+(t?'<span class="small"> / '+t+'</span>':'')+'</b><span>'+label+'</span>'+(note?'<em>'+note+'</em>':'')+'</div>'}
+ function kpis(s){return '<div class="grid plan-kpis">'+
+  kpi(s.appliedMonth,T.apply_month||3,'이번 달 지원','누적 '+s.applied+'곳')+
+  kpi(s.rate==null?'—':s.rate+'%',0,'서류 통과율',s.rate==null?(s.applied?'결과 대기 '+s.waiting+'곳':'보드에서 서류로 옮기면 셉니다'):'통과 '+s.passed+' · 탈락 '+s.failed+(s.waiting?' · 대기 '+s.waiting:''))+
+  kpi(s.mocksMonth+s.interviewsMonth,T.mock_month||2,'이번 달 면접 경험','실전 '+s.interviewsMonth+' · 모의 '+s.mocksMonth)+
+  kpi(s.fbApplied,0,'피드백 반영','기록 '+s.fb+'건 · 상담 '+s.consult+'회')+
+  kpi(s.hours,T.hours_week||10,'이번 주 준비 시간','지난주 '+s.prevHours+'시간')+'</div>'}
+ function taskList(s){var groups=[[1,'1주차 · 지원 시작과 기초 개념'],[2,'2주차 · 피드백 받고 고치기'],[0,'계속 · 2주마다 점검']],w=weekOf();
+  return groups.map(function(g){var ts=(C.tasks||[]).filter(function(t){return (t.week||0)===g[0]});if(!ts.length)return '';var d=ts.filter(function(t){return taskDone(t,s)}).length;
+   return '<section class="card plan-week'+(g[0]&&g[0]===w?' now':'')+'"><div class="row" style="justify-content:space-between"><b>'+g[1]+(g[0]&&g[0]===w?' <span class="sec-tag">이번 주</span>':'')+'</b><span class="small muted">'+d+' / '+ts.length+'</span></div><ul class="plan-tasks">'+ts.map(function(t){var a=auto(t,s),on=a||!!(get('task:'+t.id)||{}).done;
+    return '<li class="'+(on?'done':'')+'"><label><input type="checkbox" data-plan-task="'+esc(t.id)+'"'+(on?' checked':'')+(a?' disabled':'')+'><span><b>'+esc(t.text)+'</b>'+(t.how?'<small>'+esc(t.how)+'</small>':'')+(a?'<small class="auto">기록으로 자동 확인됨</small>':'')+'</span></label>'+(t.link?'<a class="small" href="'+esc(t.link)+'">하러 가기 →</a>':'')+'</li>'}).join('')+'</ul></section>'}).join('')}
+ function metricNow(m,s){switch(m){case 'apply':return '누적 지원 '+s.applied+'곳 · 이번 달 '+s.appliedMonth;case 'cs':return 'CS 한 문단 '+s.cs+' / '+CS.length;case 'feedback':return '피드백 '+s.fb+'건 · 반영 '+s.fbApplied;
+  case 'docrate':return s.rate==null?'결과 대기':s.rate+'% ('+s.passed+'/'+(s.passed+s.failed)+')';case 'interviews':return '실전 '+s.interviews+' · 모의 '+s.mocks;case 'algo':return '이번 주 '+s.algo+'문제';case 'hours':return '이번 주 '+s.hours+'시간';default:return ''}}
+ function baseline(s){if(!B)return '<p class="faint small">진단 점수는 잠긴 자료라 이 빌드에는 없습니다. 아래 숫자는 내 기록에서만 셉니다.</p>';
+  var row=function(x,cohort){return '<tr><td><b>'+esc(x.name)+'</b>'+(x.note?'<div class="faint small">'+esc(x.note)+'</div>':'')+'</td><td>'+x.me+'점</td><td class="muted">'+(cohort&&x.cohort!=null?x.cohort+' · ':'')+x.hired+'</td><td>'+esc(metricNow(x.metric,s))+'</td></tr>'};
+  return '<details class="card plan-base" open><summary><b>진단 기준점</b> <span class="small muted">'+esc(B.source||'')+' · '+esc(B.date||'')+' · '+esc(B.type||'')+'</span></summary>'+(B.first?'<p class="guide" style="margin:12px 0">'+esc(B.first)+'</p>':'')+
+   '<div class="plan-table"><table><thead><tr><th>보완 항목</th><th>진단</th><th>교육생 · 취업자 평균</th><th>지금 내 기록</th></tr></thead><tbody>'+(B.weak||[]).map(function(x){return row(x,true)}).join('')+'</tbody></table></div>'+
+   (B.watch&&B.watch.length?'<div class="plan-table"><table><thead><tr><th>취업자 평균보다 낮은 항목</th><th>진단</th><th>취업자 평균</th><th>지금 내 기록</th></tr></thead><tbody>'+B.watch.map(function(x){return row(x,false)}).join('')+'</tbody></table></div>':'')+
+   (B.strong&&B.strong.length?'<p class="small" style="margin:12px 0 0"><b>강점 유지</b> · '+B.strong.map(function(x){return esc(x.name)+' '+x.me+'점('+esc(x.pct||'')+')'}).join(' · ')+' → 자소서·포트폴리오·면접 답변을 이 강점 중심으로 정렬</p>':'')+'</details>'}
+ function overview(){var s=stats(),w=weekOf();
+  $('#app').innerHTML=head('',(w?w+'주차 · ':'')+'보완 항목을 2주 단위 행동으로 바꿨습니다. 숫자는 지원 보드·모의 면접·이번 주 칸에서 자동으로 셉니다.')+kpis(s)+
+   '<div class="row plan-hours"><span class="small muted">이번 주 준비 시간 기록</span><button class="btn sm ghost" data-plan-hour="-1" aria-label="준비 시간 1시간 빼기">− 1시간</button><button class="btn sm" data-plan-hour="1" aria-label="준비 시간 1시간 더하기">+ 1시간</button><span class="faint small">보드에서 \'서류\'로 옮긴 날 = 제출일, \'인적성·코테\' 이상으로 넘어가면 서류 통과로 셉니다.</span></div>'+
+   '<h2>할 일</h2>'+taskList(s)+'<h2>진단과 지금</h2>'+baseline(s);
+  bindHours(overview);
+  $$('[data-plan-task]').forEach(function(c){c.onchange=function(){put('task:'+c.dataset.planTask,{done:c.checked});overview()}})}
+ function bindHours(re){$$('[data-plan-hour]').forEach(function(b){b.onclick=function(){wadd('hours',+b.dataset.planHour);re()}})}
+ /* CS 하루 한 문단 */
+ function cs(){var s=stats(),next=CS.filter(function(c){return !csDone(c)})[0];
+  var h=head('cs','하루 1개, 내 말로 한 문단(5문장 안팎)을 쓰고 소리 내어 설명합니다. 키워드의 절반 이상이 들어가면 정리 완료로 셉니다.');
+  h+='<p class="small muted">정리 '+s.cs+' / '+CS.length+' · 소리 내어 설명 '+s.said+' / '+CS.length+(next?' · 오늘은 <b>'+esc(next.title)+'</b>':' · 다섯 개 모두 정리했습니다. 모의 면접 전문지식 분류로 넘어가세요.')+'</p>';
+  h+=CS.map(function(c,i){var e=csEntry(c),hits=csHits(c,e.text),done=csDone(c);
+   return '<section class="card plan-cs'+(done?' done':'')+(next===c?' now':'')+'" id="cs-'+esc(c.id)+'"><div class="row" style="justify-content:space-between"><b>'+(i+1)+'. '+esc(c.title)+'</b><span class="small '+(done?'':'muted')+'">'+(done?'정리 완료':'키워드 '+hits.length+' / '+(c.keys||[]).length)+'</span></div>'+
+    '<p class="small" style="margin:6px 0">면접 질문 · '+esc(c.ask)+'</p><textarea rows="5" data-cs="'+esc(c.id)+'" aria-label="'+esc(c.title)+' 내 한 문단" placeholder="참고 문단을 보기 전에 먼저 내 말로 써 보세요.">'+esc(e.text)+'</textarea>'+
+    '<div class="chips" style="margin-top:8px">'+(c.keys||[]).map(function(k){return '<span class="chip'+(hits.indexOf(k)>=0?' on':'')+'">'+esc(k)+'</span>'}).join('')+'</div>'+
+    '<div class="row" style="justify-content:space-between;margin-top:10px"><label class="small"><input type="checkbox" data-cs-said="'+esc(c.id)+'"'+(e.said?' checked':'')+'> 소리 내어 1분 안에 설명했음</label><button class="btn sm" data-cs-save="'+esc(c.id)+'">저장</button></div>'+
+    '<details style="margin-top:10px"><summary class="small">참고 문단 · 내 프로젝트와 잇기</summary><div class="ans" style="margin-top:8px">'+esc(c.core)+'</div>'+(c.link?'<div class="guide"><b>내 프로젝트와 연결</b> · '+esc(c.link)+'</div>':'')+'</details></section>'}).join('');
+  $('#app').innerHTML=h;
+  function keep(id){var t=$('[data-cs="'+id+'"]'),said=$('[data-cs-said="'+id+'"]');return put('cs:'+id,{text:t.value.slice(0,4000),said:said.checked})}
+  $$('[data-cs-save]').forEach(function(b){b.onclick=function(){if(keep(b.dataset.csSave))toast('저장했습니다.');cs()}});
+  $$('[data-cs-said]').forEach(function(c){c.onchange=function(){keep(c.dataset.csSaid);cs()}});
+  $$('[data-cs]').forEach(function(t){t.oninput=function(){clearTimeout(t._s);t._s=setTimeout(function(){keep(t.dataset.cs)},600)}})}
+ /* 피드백 반영 기록 */
+ function fbView(){var list=feedback();
+  var h=head('feedback','상담·첨삭·모의 면접에서 받은 피드백을 3줄로 남기고, 다음 지원서 어디에 반영했는지 표시합니다.');
+  h+='<form class="card career-ui" id="fb-new"><div class="grid plan-form"><label>날짜<input class="field" type="date" id="fb-d" value="'+today()+'" required></label><label>어디서<select class="field" id="fb-src">'+SRC.map(function(x){return '<option>'+esc(x)+'</option>'}).join('')+'</select></label></div>'+
+   [1,2,3].map(function(n){return '<label>받은 피드백 '+n+'<input class="field" data-fb-item maxlength="300" placeholder="'+(n===1?'예: 핵심 성과를 첫 문단에 숫자로':'')+'"></label>'}).join('')+
+   '<label>반영할 곳 · 어떻게<input class="field" id="fb-where" maxlength="300" placeholder="예: ○○ 자소서 2번 문항 첫 문단을 결과부터"></label><button class="btn">기록 추가</button></form>';
+  h+=list.length?list.map(function(f){var x=f.x;return '<article class="card plan-fb'+(x.applied?' done':'')+'"><div class="row" style="justify-content:space-between"><b>'+esc(x.src)+'</b><span class="small muted">'+esc(x.d)+'</span></div><ol>'+(x.items||[]).filter(function(t){return t.trim()}).map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ol>'+(x.where?'<p class="small">반영 · '+esc(x.where)+'</p>':'')+
+   '<div class="row" style="justify-content:space-between"><label class="small"><input type="checkbox" data-fb-applied="'+esc(f.k)+'"'+(x.applied?' checked':'')+'> 다음 지원서에 반영함</label><button class="xbtn" data-fb-del="'+esc(f.k)+'" aria-label="이 기록 삭제">✕</button></div></article>'}).join(''):'<p class="faint small">아직 기록이 없습니다. SSAFY 취업 상담을 예약하고, 끝나자마자 3줄로 남기세요.</p>';
+  $('#app').innerHTML=h;
+  $('#fb-new').onsubmit=function(ev){ev.preventDefault();var items=$$('[data-fb-item]').map(function(i){return i.value.trim()}).filter(Boolean);if(!items.length){toast('받은 피드백을 한 줄 이상 적어 주세요.');return}
+   put('fb:'+uid(),{d:$('#fb-d').value||today(),src:$('#fb-src').value,items:items,where:$('#fb-where').value.trim(),applied:false});fbView()};
+  $$('[data-fb-applied]').forEach(function(c){c.onchange=function(){var x=JSON.parse(JSON.stringify(get(c.dataset.fbApplied)));x.applied=c.checked;put(c.dataset.fbApplied,x);fbView()}});
+  $$('[data-fb-del]').forEach(function(b){b.onclick=function(){if(!confirm('이 피드백 기록을 지울까요?'))return;put(b.dataset.fbDel,{del:true});fbView()}})}
+ /* 준비 시간: 주 8~10시간 고정 블록 → 매주 반복 캘린더 파일 */
+ function time(){var c=get('cal')||{days:['TU','TH','SA'],start:'20:00',len:3,weeks:8},s=stats();
+  var h=head('time','큰 계획보다 고정 블록이 먼저입니다. 요일과 시간을 정하면 매주 반복되는 캘린더 일정 파일을 만들어 줍니다.');
+  h+='<div class="grid plan-kpis">'+kpi(s.hours,T.hours_week||10,'이번 주 준비 시간','지난주 '+s.prevHours+'시간')+kpi(calHours(c),T.hours_week||10,'계획한 주간 블록',c.days.length+'일 × '+c.len+'시간')+'</div>';
+  h+='<div class="row plan-hours"><button class="btn sm ghost" data-plan-hour="-1" aria-label="준비 시간 1시간 빼기">− 1시간</button><button class="btn sm" data-plan-hour="1" aria-label="준비 시간 1시간 더하기">+ 1시간</button><span class="faint small">블록을 끝낼 때마다 한 시간에 한 번씩 누르세요.</span></div>';
+  h+='<form class="card career-ui" id="cal-form"><b>고정 블록</b><div class="chips" style="margin:10px 0">'+DAYS.map(function(d){return '<label class="chip'+(c.days.indexOf(d[0])>=0?' on':'')+'"><input type="checkbox" class="sr" data-cal-day="'+d[0]+'"'+(c.days.indexOf(d[0])>=0?' checked':'')+'> '+d[1]+'</label>'}).join('')+'</div>'+
+   '<div class="grid plan-form"><label>시작 시각<input class="field" type="time" id="cal-start" value="'+esc(c.start)+'" required></label><label>한 번에 (시간)<input class="field" type="number" id="cal-len" min="1" max="6" step="0.5" value="'+esc(String(c.len))+'"></label><label>몇 주 반복<input class="field" type="number" id="cal-weeks" min="1" max="26" value="'+esc(String(c.weeks||8))+'"></label></div>'+
+   '<p class="small muted" id="cal-sum" role="status"></p><div class="row"><button class="btn">저장하고 캘린더 파일 받기 (.ics)</button></div><p class="faint small">휴대폰은 받은 파일을 열면 캘린더 앱에 추가됩니다. 시각은 이 기기의 현지 시간 기준입니다.</p></form>';
+  $('#app').innerHTML=h;bindHours(time);
+  function read(){return {days:$$('[data-cal-day]').filter(function(i){return i.checked}).map(function(i){return i.dataset.calDay}),start:$('#cal-start').value||'20:00',len:Math.min(6,Math.max(.5,Number($('#cal-len').value)||1)),weeks:Math.min(26,Math.max(1,Math.round(Number($('#cal-weeks').value)||8)))}}
+  function sum(){var x=read(),t=calHours(x);$('#cal-sum').textContent='주 '+t+'시간'+(t<8?' · 목표(8~10시간)보다 적습니다':t>14?' · 무리하지 않게 줄여도 됩니다':' · 목표 범위입니다');$$('[data-cal-day]').forEach(function(i){i.parentNode.classList.toggle('on',i.checked)})}
+  $$('#cal-form input').forEach(function(i){i.oninput=sum;i.onchange=sum});sum();
+  $('#cal-form').onsubmit=function(ev){ev.preventDefault();var x=read();if(!x.days.length){toast('요일을 하나 이상 고르세요.');return}put('cal',x);downloadICS(x);time()}}
+ function downloadICS(c){var st=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),hm=c.start.split(':').map(Number),mins=Math.round(c.len*60),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//interview-studio//KO','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:취업 준비 고정 블록'];
+  function stamp2(d,h,m){return ymd(d).replace(/-/g,'')+'T'+String(h).padStart(2,'0')+String(m).padStart(2,'0')+'00'}
+  c.days.forEach(function(code){var wd=DAYS.filter(function(d){return d[0]===code})[0][2],d=new Date();d.setHours(0,0,0,0);while(d.getDay()!==wd)d.setDate(d.getDate()+1);
+   var end=hm[0]*60+hm[1]+mins,ed=new Date(d);if(end>=1440){ed.setDate(ed.getDate()+1);end-=1440}
+   L.push('BEGIN:VEVENT','UID:plan-block-'+code+'-'+ymd(d)+'@interview-studio','DTSTAMP:'+st,'DTSTART:'+stamp2(d,hm[0],hm[1]),'DTEND:'+stamp2(ed,Math.floor(end/60),end%60),'RRULE:FREQ=WEEKLY;COUNT='+c.weeks,
+    'SUMMARY:'+icsEsc('취업 준비 고정 블록 ('+c.len+'시간)'),'DESCRIPTION:'+icsEsc('코딩테스트 → CS 한 문단 → 지원서 순서. 끝나면 준비 공간에서 준비 시간 +'),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('취업 준비 블록 10분 전'),'TRIGGER:-PT10M','END:VALARM','END:VEVENT')});
+  L.push('END:VCALENDAR');SYNC.save('취업준비_고정블록_'+today()+'.ics',L.join('\r\n'),'text/calendar').then(function(){toast('매주 반복 일정 '+c.days.length+'개를 캘린더 파일로 만들었습니다.')})}
+ /* 2주 재점검: 지금 숫자를 저장해 지난번·진단과 비교 */
+ function check(){var s=stats(),rows=checkups(),last=rows[rows.length-1],gap=last?-ddays(last.d):null;
+  var h=head('check','2주마다 지금 숫자를 저장하고, 다음 2주에 한 항목만 골라 평균 수준으로 올립니다.');
+  h+='<div class="card career-ui"><b>'+(last?'지난 점검 '+esc(last.d)+' · '+gap+'일 전'+(gap>=14?' — 다시 점검할 때입니다':''):'첫 점검을 저장하세요')+'</b><label>다음 2주에 올릴 한 항목과 방법<input class="field" id="chk-focus" maxlength="300" placeholder="예: 서류 지원 횟수 — 매주 화요일 공고 2개 지원"></label><button class="btn" id="chk-save">지금 숫자 저장</button></div>';
+  var cols=[['applied','누적 지원'],['rate','서류 통과율'],['interviews','실전 면접'],['mocks','모의 면접'],['fbApplied','피드백 반영'],['cs','CS 한 문단'],['hours','지난주 준비 시간']];
+  var now={d:today()+' (지금)',m:{applied:s.applied,rate:s.rate,interviews:s.interviews,mocks:s.mocks,fbApplied:s.fbApplied,cs:s.cs,hours:s.prevHours}};
+  h+='<div class="plan-table card"><table><thead><tr><th>날짜</th>'+cols.map(function(c){return '<th>'+c[1]+'</th>'}).join('')+'<th>다음 2주</th></tr></thead><tbody>'+rows.concat([now]).map(function(r){return '<tr><td>'+esc(r.d)+'</td>'+cols.map(function(c){var v=(r.m||{})[c[0]];return '<td>'+(v==null?'—':esc(String(v))+(c[0]==='rate'?'%':''))+'</td>'}).join('')+'<td class="small">'+esc(r.focus||'')+'</td></tr>'}).join('')+'</tbody></table></div>';
+  h+=baseline(s);
+  $('#app').innerHTML=h;
+  $('#chk-save').onclick=function(){put('chk:'+today(),{d:today(),focus:$('#chk-focus').value.trim(),m:now.m});toast('지금 숫자를 저장했습니다. 2주 뒤에 다시 비교하세요.');check()}}
+ function homeCard(){var s=stats(),ts=C.tasks||[];if(!ts.length)return '';var d=ts.filter(function(t){return taskDone(t,s)}).length,next=ts.filter(function(t){return !taskDone(t,s)&&(!t.week||t.week<=Math.max(1,weekOf()))})[0];
+  return '<a class="card plan-home" id="plan-home" href="#/plan"><span class="eyebrow">진단 실행 계획</span><b>'+(next?esc(next.text):'할 일을 모두 마쳤습니다. 2주 재점검으로 숫자를 비교하세요.')+'</b><span class="small muted">할 일 '+d+' / '+ts.length+' · 이번 달 지원 '+s.appliedMonth+' / '+(T.apply_month||3)+' · 면접 경험 '+(s.mocksMonth+s.interviewsMonth)+' / '+(T.mock_month||2)+' · 이번 주 준비 '+s.hours+' / '+(T.hours_week||10)+'시간</span></a>'}
+ function view(sub){if(sub==='cs')return cs();if(sub==='feedback')return fbView();if(sub==='time')return time();if(sub==='check')return check();overview()}
+ return {view:view,homeCard:homeCard,stats:stats,reached:reached};
+})();
