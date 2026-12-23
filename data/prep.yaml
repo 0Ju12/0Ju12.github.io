@@ -17,6 +17,7 @@ weekly:   # 월요일에 새로 시작. auto: 앱 안의 행동으로 자동 +1
   - { id: essay, label: "자소서", target: 5, unit: "문항", auto: "자소서를 '완성'으로 바꾸면 +1" }
   - { id: apt, label: "인적성 (NCS·GSAT)", target: 3, unit: "회" }
   - { id: mock, label: "면접 모의 연습", target: 3, unit: "회", auto: "모의 면접을 끝내면 +1" }
+  - { id: cs, label: "CS 기초 개념", target: 5, unit: "개", auto: "CS 루틴에서 새 개념을 끝내면 +1" }
 
 # 자소서에 돌려 쓸 핵심 경험 8개 (2026-11-20: SSAFY 대표 활동 한끼 추가 · 2026-11-19: 주력 직무 데이터 엔지니어·분석가에 맞춰 웨어하우스·API 관제 추가) (문항마다 하나를 골라 겹치지 않게)
 experiences:

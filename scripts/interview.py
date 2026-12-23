@@ -228,6 +228,8 @@ def build(env, data):
                                   for i in seed.get("items") or []]}
     prep = _prep()
     app["prep"] = {k: prep.get(k) for k in ("updated", "goals", "weekly", "experiences", "essays")}
+    cs_f = ROOT / "data" / "cs_routine.yaml"   # CS 기초 루틴 개념 카드 (공개해도 되는 일반 지식)
+    app["cs"] = (yaml.safe_load(cs_f.read_text(encoding="utf-8")) or {}) if cs_f.exists() else {}
     from career_content import prepare_essays
     app["prep"]["essays"] = prepare_essays(prep, data)
     app["prep"]["opic_types"] = (prep.get("opic") or {}).get("types") or []
@@ -245,6 +247,8 @@ def build(env, data):
          "description": "지원 조건과 면접 정보는 해당 확인일의 스냅샷입니다. 지원 전 공식 공고를 확인하세요."},
         {"name": "알고리즘 기록", "path": "data/algo_solved.yaml", "updated": seed.get("updated", ""),
          "description": "드라이브 풀이 기록을 빌드 시 가져온 자료입니다."},
+        {"name": "CS 기초 루틴", "path": "data/cs_routine.yaml", "updated": app["cs"].get("updated", ""),
+         "description": "개념 카드(정의·핵심·꼬리 질문·확인 문제)입니다. 내가 쓴 정리와 자기평가는 이 브라우저에만 저장됩니다."},
     ])
     # Public metadata contains no questions, answers or private file contents.
     (OUT / "version.json").write_text(json.dumps(release), encoding="utf-8")

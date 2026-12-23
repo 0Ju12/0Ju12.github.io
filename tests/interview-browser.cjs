@@ -21,5 +21,6 @@ checks+=await require('./application-browser.cjs')(page);
 checks+=await require('./prep-labs-browser.cjs')(page);
 checks+=await require('./career-v2-browser.cjs')(page);
 checks+=await require('./boj-browser.cjs')(page);
+checks+=await require('./cs-browser.cjs')(page);
 assert.deepEqual(errors,[]);await page.screenshot({path:path.join(fixture,'sources-'+width+'.png'),fullPage:true});await context.close()}
 console.log('PASS: '+checks+' browser checks across mobile/desktop; no page errors.');}finally{await browser.close();server.close()}})().catch(e=>{console.error(e);server.close();process.exitCode=1});

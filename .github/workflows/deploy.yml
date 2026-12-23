@@ -25,7 +25,7 @@ jobs:
       - run: pip install pyyaml jinja2 markdown cryptography pypdf
       - name: Check interview state and recording lifecycle
         run: |
-          node --test tests/interview.test.cjs tests/opic.test.cjs tests/neo-phone.test.mjs
+          node --test tests/interview.test.cjs tests/cs-routine.test.cjs tests/opic.test.cjs tests/neo-phone.test.mjs
           python -m unittest discover -s tests -p 'test_*.py'
       - name: data-projects 숫자 대조 (포트폴리오에 적은 결과가 그 저장소의 facts.json 과 같은지)
         run: python scripts/check_facts.py
