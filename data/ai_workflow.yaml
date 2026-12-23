@@ -24,10 +24,10 @@ ko:
       link: ["PR 보기", "https://github.com/0Ju12/data-projects/pull/9"]
     - title: "AI 에이전트의 시험 실행이 실제 백업을 덮어씀"
       steps:
-        - ["증상", "개인 비서 앱을 로컬에서 시험하던 중 실제 원격 백업 브랜치에 빈 DB가 올라감"]
-        - ["원인", "시험 실행이 실제 저장소와 분리되지 않은 채 백업 스크립트까지 실행됨"]
-        - ["수정", "되돌리기(revert) 커밋으로 즉시 복구"]
-        - ["재발 방지", "데스크톱·시험 모드에서는 원격 백업을 끄는 가드를 넣고, 로컬 시험은 임시 폴더에서만"]
+        - ["증상", "11월, 개인 비서 앱 시험이 원격 백업 브랜치를 시험용 DB로 덮어씀. 12월에는 드라이브 백업에서 재발"]
+        - ["원인", "시험이 실제 백업 권한을 물려받음. 첫 수정은 데스크톱 앱의 브랜치 백업만 막음"]
+        - ["수정", "브랜치는 되돌리기(revert)로 복구, 시험·업데이트 검증에서는 드라이브 토큰을 뺌"]
+        - ["재발 방지", "토큰이 시험에 넘어가지 않는지 보는 테스트 2개 추가 (가짜 드라이브로 업로드 0번 확인)"]
     - title: "LLM 답에 근거 없는 숫자가 섞임"
       steps:
         - ["증상", "데이터 에이전트 실제 모델 평가(30문항)에서 Claude 답 1건이 조회 결과에 없는 숫자('2026')를 덧붙임"]
@@ -62,10 +62,10 @@ en:
       link: ["View PR", "https://github.com/0Ju12/data-projects/pull/9"]
     - title: "An AI agent's test run overwrote a real backup"
       steps:
-        - ["Symptom", "While testing my assistant app locally, an empty DB was pushed to the real remote backup branch"]
-        - ["Cause", "The test run was not isolated from the real repository and ran the backup script"]
-        - ["Fix", "Restored immediately with a revert commit"]
-        - ["Prevention", "A guard disables remote backup in desktop/test mode; local tests run only in temporary folders"]
+        - ["Symptom", "In November, testing my assistant app overwrote the remote backup branch with a test DB; in December it happened again to the Drive backup"]
+        - ["Cause", "Tests inherited the real backup credentials; the first fix only blocked branch backups from the desktop app, leaving Drive open"]
+        - ["Fix", "Restored the branch right away with a revert commit; later removed the Drive tokens from tests and update checks"]
+        - ["Prevention", "Added two tests that check the tokens never reach a test run (full suite with a fake Drive: 0 uploads)"]
     - title: "An LLM answer contained an unsupported number"
       steps:
         - ["Symptom", "In the data agent's real-model evaluation (30 questions), one Claude answer added a number ('2026') not in the query result"]

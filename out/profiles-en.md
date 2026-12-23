@@ -82,7 +82,7 @@ Details: https://0ju12.github.io/projects/prep-apps-en.html
 
 ### Hankki — a fridge-inventory meal and workout coach agent (LangGraph · FastAPI · Android)
 - **직함/역할:** Solo · planning, design, agent, backend, UI
-- **회사/기관:** Samsung SSAFY 16th cohort · AI core project 3 (solo) → being extended into the final project
+- **회사/기관:** Samsung SSAFY 16th cohort · AI core project 3 (solo)
 - **기간:** 2026.11 – present
 - **설명:**
 ```

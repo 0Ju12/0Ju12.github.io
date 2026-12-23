@@ -281,7 +281,7 @@ activities:
       - "Heritage RAG (solo): public-data ingestion, verified citations, 55 offline tests and quality-evaluation harness."
       - "POSPEAK: correction data and LoRA experiments; BERTScore F1 0.32 → 0.74; team award."
     brief:
-      - "Hankki (solo, AI core project 3 → final project): a fridge-inventory meal, shopping and workout coach agent — LangGraph analyse → plan → execute → judge ⟲ replan (max 3) → respond; the model interprets, picks helper tools and words the answer, while stock and portion decisions stay in code · FastAPI · SQLite · Chroma RAG (31 guide documents) · Android shell · 110 automated tests"
+      - "Hankki (solo, SSAFY AI core project 3): a fridge-inventory meal, shopping and workout coach agent — LangGraph analyse → plan → execute → judge ⟲ replan (max 3) → respond; the model interprets, picks helper tools and words the answer, while stock and portion decisions stay in code · FastAPI · SQLite · Chroma RAG (31 guide documents) · Android shell · 110 automated tests"
       - "SSAFY AI Challenge (VQA): Qwen/Gemma QLoRA, OCR, multi-view probability ensemble → public 0.96961"
       - "Heritage RAG guide (solo): public-API & Wikipedia collection → LangGraph RAG that shows only citations verified in code · 55 offline tests · an answer-quality evaluation harness (citation precision, refusal accuracy)"
       - "POSPEAK: correction datasets, FLAN-T5 LoRA strategy comparison (BERTScore F1 0.32 → 0.74) + RAG · award"
@@ -297,14 +297,14 @@ activities:
         short: "Hankki agent"
         title: "Hankki — a fridge-inventory meal and workout coach agent (LangGraph · FastAPI · Android)"
         type: AI project
-        org: Samsung SSAFY 16th cohort · AI core project 3 (solo) → being extended into the final project
+        org: Samsung SSAFY 16th cohort · AI core project 3 (solo)
         period: { start: "2026.11", end: "present" }
         team: "Solo"
         role: Solo · planning, design, agent, backend, UI
         tags: [Python, LangGraph, LangChain, FastAPI, Pydantic, SQLite, ChromaDB, Android, pytest]
         summary: A Korean web and Android app that works out menus, missing ingredients and the time left after cooking from fridge stock (weight and use-by date), and turns one sentence about your situation into a recommendation, a shopping list and a cooking mode
         star:
-          situation: "Having tofu in the fridge doesn't tell you whether it's enough for two, whether it must be used this week, or whether there's time to work out after cooking. In SSAFY AI core project 3 (solo) I built the agent at the centre of this, and I'm extending it into the final project."
+          situation: "Having tofu in the fridge doesn't tell you whether it's enough for two, whether it must be used this week, or whether there's time to work out after cooking. In SSAFY AI core project 3 (solo) I built an agent that works all of this out at once."
           task: "Solo, from planning and design (use cases, system, ERD) to the agent, FastAPI backend, web UI and Android shell. Goal: even when the model is wrong, numbers like stock and portions must not be."
           action:
             - "Agent flow: LangGraph analyse (model: natural language → conditions) → plan (rules fix the core tasks; the model only picks helper tools from the tool list via a structured Plan output) → execute (worker) → judge (stock, use-by date, missing grams, cooking time — in code) ⟲ replan (max 3) → verify → respond (sentences from confirmed values only)"
