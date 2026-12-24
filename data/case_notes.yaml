@@ -75,6 +75,21 @@ hankki:
     - 'Tests: a stand-in model and fixed provider responses let tests run without keys — deterministic, but they do not measure the real model''s interpretation quality or latency.'
     next:
     - 'Next: re-run the representative scenarios with real keys to record latency (target under 5 s) and failure rate, and measure how many recommendations turn into actual cooking, split by stock-entry style and diet goal.'
+adult-lab:
+  ko:
+    tradeoffs:
+    - '채점: 점수·금액·진행은 AI에 맡기지 않고 서버 규칙으로만 계산 — 자유로운 답을 세밀하게 평가하지는 못하지만, 같은 행동에는 같은 점수가 나오고 AI가 멈춰도 결과지까지 볼 수 있음'
+    - '상황 추가: 행동을 8가지로 묶고 상황 하나를 JSON 파일 하나로 만듦 — 틀에 없는 조작은 따로 개발해야 하지만, 82가지를 화면을 새로 만들지 않고 넣음'
+    - '화면: 빌드 과정 없이 JavaScript와 Three.js로 만들고 할 일 목록 화면을 함께 둠 — 화면을 두 가지로 관리해야 하지만, 3D가 느린 기기에서도 같은 채점으로 끝낼 수 있음'
+    next:
+    - 팀 밖의 사회초년생에게 써 보게 해 어디에서 멈추는지 확인하고, 실제로 겪은 사례를 받아 기존 8가지 행동으로 새 상황을 만들 계획입니다.
+  en:
+    tradeoffs:
+    - 'Grading: server rules, not AI, compute scores, amounts and progress — free-form answers cannot be judged in fine detail, but the same actions always score the same and the result sheet appears even when the AI is down.'
+    - 'Adding situations: 8 action types and one JSON file per situation — anything outside the framework needs its own development, but 82 situations went in without building new screens.'
+    - 'Screens: plain JavaScript and Three.js with no build step, plus a to-do list view — two views to maintain, but slower devices can finish with the same grading.'
+    next:
+    - 'Next: have people outside the team try it to see where they get stuck, and turn situations they really went through into new ones using the same 8 action types.'
 heritage:
   demo: assets/demo/heritage-rag-demo.gif
   demo_caption_ko: 국보 입문 가이드 — 국보를 고르고 질문하면 실제로 인용한 근거만 표시 (API 키 없이 도는 데모 모드)

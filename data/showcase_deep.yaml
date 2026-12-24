@@ -52,6 +52,14 @@ platform:
 
 llm:
   arch:
+    - lane: "어른 연습장"
+      lane_en: "Adulting Practice Book"
+      steps:
+        - { t: "화면", t_en: "Client", d: "JavaScript·Three.js · 3D가 느리면 할 일 목록", d_en: "JavaScript and Three.js · to-do list when 3D is slow" }
+        - { t: "출제·채점", t_en: "Questions & grading", d: "Django · 정답과 배점은 서버에만", d_en: "Django · answers and points stay on the server" }
+        - { t: "상황 틀", t_en: "Situation framework", d: "행동 8가지 · 상황 하나가 JSON 하나", d_en: "8 action types · one JSON per situation" }
+        - { t: "AI 서버", t_en: "AI server", d: "FastAPI · 자료를 찾아 함께 전달 · 답 형식 확인", d_en: "FastAPI · passes retrieved documents · checks answer format" }
+        - { t: "대체 경로", t_en: "Fallback", d: "AI·외부 API가 멈추면 준비된 답", d_en: "Prepared answers when the AI or an API stops" }
     - lane: "한끼 에이전트"
       lane_en: "Hankki agent"
       steps:
@@ -68,6 +76,10 @@ llm:
         - { t: "검색·생성", t_en: "Retrieve & generate", d: "LangGraph retrieve→generate · 근거 번호는 검색 단계에서 고정", d_en: "LangGraph retrieve → generate · source numbers fixed at retrieval" }
         - { t: "인용 검증", t_en: "Verify citations", d: "답변의 [근거 N]을 파싱해 없는 번호 제거", d_en: "Parse [source N] and drop numbers that do not exist" }
   decisions:
+    - q: "왜 AI가 채점하지 않게 했나 (어른 연습장)"
+      q_en: "Why the AI does not grade (Adulting Practice Book)"
+      a: "같은 행동에는 같은 점수가 나와야 연습 결과를 믿을 수 있습니다. 자유로운 답을 세밀하게 평가하지는 못하지만, 점수의 이유를 항목마다 보여 줄 수 있고 AI가 멈춰도 결과가 나옵니다."
+      a_en: "Practice results are only trustworthy if the same actions score the same. Free-form answers cannot be judged in fine detail, but every item shows its reason and results appear even when the AI is down."
     - q: "왜 계획 전체를 모델에 맡기지 않았나"
       q_en: "Why not let the model plan everything"
       a: "핵심 작업은 규칙이 정하고 모델은 보조 도구만 고르게 했습니다. 유연성은 줄지만, 모델이 틀리거나 실패해도 재고·분량 계산과 기본 추천은 그대로 동작합니다."
@@ -81,6 +93,13 @@ llm:
       a: "LLM은 번호를 가리키기만 하게 하면 인용 검증이 단순한 집합 비교가 됩니다. 답변 표현의 자유는 줄어듭니다."
       a_en: "If the model only points at numbers, citation checking becomes a simple set comparison, at the cost of some freedom in phrasing."
   trouble:
+    - title: "아리가 엉뚱한 자료를 근거로 답함 (어른 연습장)"
+      title_en: "Ari answered from unrelated documents (Adulting Practice Book)"
+      steps:
+        - { k: "증상", k_en: "Symptom", v: "질문과 관계없는 자료가 근거로 붙은 답이 나왔습니다.", v_en: "Some answers cited documents that had nothing to do with the question." }
+        - { k: "원인", k_en: "Cause", v: "흔한 낱말만 겹쳐도 검색 점수가 붙어 근거로 뽑혔습니다.", v_en: "Sharing only common words was enough to score and be picked as evidence." }
+        - { k: "해결", k_en: "Fix", v: "뜻 있는 낱말만 남겨 찾고, 질문을 절반 넘게 담은 자료만 근거로 씁니다. 없으면 없다고 답합니다.", v_en: "Search with meaningful words only and accept documents covering more than half of the question; otherwise say nothing was found." }
+        - { k: "검증", k_en: "Check", v: "확인 질문 6개의 MRR이 0.72에서 0.89로 올랐고, 회귀 테스트를 추가했습니다. 질문 수가 적어 참고용입니다.", v_en: "MRR on 6 check questions rose from 0.72 to 0.89, with regression tests added. The set is small, so this is for reference only." }
     - title: "다시 보내기 하면 섭취 기록이 두 번 쌓임"
       title_en: "Retries double-counted intake records"
       steps:
@@ -93,6 +112,7 @@ llm:
         - { k: "원인", k_en: "Cause", v: "재료 분류가 부족했고, 외부 레시피는 원재료를 검증할 수 없었습니다.", v_en: "Ingredient categories were incomplete and external recipes could not be verified." }
         - { k: "해결", k_en: "Fix", v: "재료 분류를 보강하고, 원재료를 확인할 수 없는 외부 레시피는 자동 후보에서 뺐습니다.", v_en: "Extended the categories and excluded unverifiable external recipes from automatic candidates." }
   quality:
+    - { v: "365개", v_en: "365", k: "어른 연습장 자동 테스트", k_en: "Adulting Practice Book tests" }
     - { v: "110개", v_en: "110", k: "한끼 자동 테스트", k_en: "Hankki tests" }
     - { v: "55개", v_en: "55", k: "국보 RAG 테스트", k_en: "Heritage RAG tests" }
     - { v: "키 없이", v_en: "No API key", k: "가짜 LLM·고정 응답으로 테스트", k_en: "Tests with a fake LLM and fixed responses" }

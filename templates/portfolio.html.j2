@@ -2,7 +2,7 @@
 {# PDF 포트폴리오 — docs/portfolio.html → scripts/pdf.js 가 A4 가로 docs/portfolio.pdf 로 인쇄 (2026-12-20 피드백 반영)
    쪽 구성: 표지(소개·기술·목차) → AI와 일하는 방식 → 프로젝트마다 2쪽(개요+아키텍처 / 한 일·결과+회고)
    내용은 portfolio.yaml · architecture.yaml · retro.yaml · ai_workflow.yaml 에서만 가져옴. 쪽 넘침은 pdf.js 가 검사해 실패시킴 #}
-{% set ORDER = ['hankki', 'heritage', 'vqa', 'data-projects', 'posco-pospeak', 'masters'] %}
+{% set ORDER = ['hankki', 'adult-lab', 'heritage', 'vqa', 'data-projects', 'posco-pospeak', 'masters'] %}
 {% set PS = [] %}{% for i in ORDER %}{% if project_lookup[i] is defined %}{% set _ = PS.append(project_lookup[i]) %}{% endif %}{% endfor %}
 {% set AW = (ai_workflow or {}).ko or {} %}
 {% set site = 'https://0ju12.github.io' %}
@@ -74,6 +74,10 @@ h1,h2,h3{margin:0;letter-spacing:-.03em}
 .prod span{font-size:10.5px;color:var(--muted);line-height:1.45;display:block}
 .prod p{margin:0;font-size:10.5px;color:var(--muted);line-height:1.55;align-self:center}
 /* 프로젝트 쪽 */
+.shots{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3mm}
+.shots figure{margin:0}
+.shots img{display:block;width:100%;border-radius:8px;border:1px solid var(--line)}
+.shots figcaption{font-size:10px;color:var(--muted);margin-top:1mm}
 .ph{display:flex;justify-content:space-between;align-items:start;gap:8mm}
 .ph h2{font-size:21px;line-height:1.25;margin-top:1mm}
 .ph .meta{font-size:11px;color:var(--muted);margin-top:1.2mm}
@@ -186,7 +190,7 @@ h1,h2,h3{margin:0;letter-spacing:-.03em}
 </section>
 <section class="page">
   <div class="ph"><div><div class="kick">Project {{ '%02d' % loop.index }} · 계속</div><h2 style="font-size:17px">{{ sp.short or sp.title }} — {{ '한 일, ' if hv.v }}결과와 회고</h2></div></div>
-  {% set lk %}{% if sp.links %}<div class="links">{% for l in sp.links[:4] %}<a href="{{ l.url }}">{{ l.label }} ↗</a><br>{% endfor %}상세 페이지: {{ site | replace('https://', '') }}/projects/{{ sp.id }}.html</div>{% endif %}{% endset %}
+  {% set lk %}<div class="links">{% for l in sp.links[:4] %}<a href="{{ l.url }}">{{ l.label }} ↗</a><br>{% endfor %}상세 페이지: {{ site | replace('https://', '') }}/projects/{{ sp.id }}.html</div>{% endset %}
   {% if hv.v %}
   <div class="two" style="grid-template-columns:1fr 1fr">
     <div class="blk"><h3><i></i>한 일</h3><ul>{% for x in dg.did or st.action %}<li>{{ x }}</li>{% endfor %}</ul></div>
@@ -205,6 +209,9 @@ h1,h2,h3{margin:0;letter-spacing:-.03em}
   {% set td = ((sp.case or {}).ko or {}).tradeoffs or [] %}{% if td %}
   <div class="retro"><div class="retro-h"><h3 style="font-size:12.5px">설계 판단과 트레이드오프</h3><small>무엇을 고르고 대신 무엇을 포기했는지</small></div>
     <div class="trade" style="--n:{{ [td|length, 3]|min }}">{% for x in td[:3] %}<div>{{ x }}</div>{% endfor %}</div></div>{% endif %}
+  {% if sp.pdf_shots %}
+  <div class="retro"><div class="retro-h"><h3 style="font-size:12.5px">실제 화면</h3></div>
+    <div class="shots" style="--n:{{ sp.pdf_shots|length }}">{% for k in sp.pdf_shots %}{% for g in sp.gallery or [] if k in g.src %}{% set im = g.src|thumb %}<figure><img src="{{ im.src }}" alt=""><figcaption>{{ g.caption }}</figcaption></figure>{% endfor %}{% endfor %}</div></div>{% endif %}
   {{ foot(n + 1) }}
 </section>
 {% endfor %}

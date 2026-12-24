@@ -11,7 +11,7 @@
 | 대표 프로젝트 | [공개 데이터 웨어하우스(dbt·Airflow)](https://github.com/0Ju12/data-projects) · [한끼 — 냉장고 생활 코치 Agent (SSAFY)](https://github.com/0Ju12/ai-agents) · [석사 연구 코드 gravmag-wcf](https://github.com/0Ju12/gravmag-wcf) |
 | 연구 | SCIE SPE Journal 제1저자 · 논문 3편 · 학회 발표 6건 |
 | 이력서 | [1장 요약 PDF](https://0ju12.github.io/resume-1page.pdf) · [상세 PDF](https://0ju12.github.io/resume.pdf) |
-| 포트폴리오 PDF | [A4 가로 14쪽](https://0ju12.github.io/portfolio.pdf) — 프로젝트별 아키텍처(단계별 기술)·회고, AI와 일하는 방식 |
+| 포트폴리오 PDF | [A4 가로 16쪽](https://0ju12.github.io/portfolio.pdf) — 프로젝트별 아키텍처(단계별 기술)·회고, AI와 일하는 방식 |
 | 연락 | iyju990312@naver.com |
 
 ## 구성

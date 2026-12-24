@@ -65,6 +65,10 @@ h1,h2,h3{margin:0;letter-spacing:-.03em}
 .prod span{font-size:10.5px;color:var(--muted);line-height:1.45;display:block}
 .prod p{margin:0;font-size:10.5px;color:var(--muted);line-height:1.55;align-self:center}
 /* 프로젝트 쪽 */
+.shots{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3mm}
+.shots figure{margin:0}
+.shots img{display:block;width:100%;border-radius:8px;border:1px solid var(--line)}
+.shots figcaption{font-size:10px;color:var(--muted);margin-top:1mm}
 .ph{display:flex;justify-content:space-between;align-items:start;gap:8mm}
 .ph h2{font-size:21px;line-height:1.25;margin-top:1mm}
 .ph .meta{font-size:11px;color:var(--muted);margin-top:1.2mm}
@@ -131,11 +135,11 @@ h1,h2,h3{margin:0;letter-spacing:-.03em}
       <h2>담은 내용</h2>
       <ol>
         <li><i>AI</i><span><b>AI와 일하는 방식</b><small>검증 루프 · 잘못된 결과를 잡아낸 사례 3개 · 기록으로 센 생산성</small></span><em>2쪽</em></li>
-<li><i>01</i><span><b>한끼 에이전트</b><small>냉장고 재고로 식단⁠·​장보기⁠·​운동을 짜 주는 생활 코치 에이전트</small></span><em>3쪽</em></li><li><i>02</i><span><b>국보 RAG 가이드</b><small>국가유산청 오픈API⁠·​위키백과를 수집해 ChromaDB에 색인하고, 답변의 [근거 N]을 코드로 다시 검사해 실제 인용한 근거만 보여 주는 RAG</small></span><em>5쪽</em></li><li><i>03</i><span><b>VQA 앙상블</b><small>이미지와 질문을 보고 4지선다로 답하는 VQA. Qwen QLoRA⁠·​Gemma⁠·​OCR⁠·​멀티뷰를 확률 앙상블하고, 후보는 정확도가 아니라 fixes−breaks로 채택했습니다</small></span><em>7쪽</em></li><li><i>04</i><span><b>공개 데이터 프로젝트</b><small>공개 데이터를 매일 모아 정제⁠·​분석하고, 품질과 API 상태까지 관제하는 프로젝트 9개</small></span><em>9쪽</em></li><li><i>05</i><span><b>POSPEAK(KILL KONG)</b><small>콩글리시를 원어민 표현으로 바꾸는 생성 모델 + RAG</small></span><em>11쪽</em></li><li><i>06</i><span><b>석사 학위논문 연구</b><small>파수 영역 상관 분석으로 기반암(SLFI)⁠·​암염(DLFI) 지표 설계</small></span><em>13쪽</em></li>      </ol>
+<li><i>01</i><span><b>한끼 에이전트</b><small>냉장고 재고로 식단⁠·​장보기⁠·​운동을 짜 주는 생활 코치 에이전트</small></span><em>3쪽</em></li><li><i>02</i><span><b>어른 연습장</b><small>사회초년생이 처음 겪는 일 107가지를 직접 말하고 고르며 연습하는 웹 서비스</small></span><em>5쪽</em></li><li><i>03</i><span><b>국보 RAG 가이드</b><small>국가유산청 오픈API⁠·​위키백과를 수집해 ChromaDB에 색인하고, 답변의 [근거 N]을 코드로 다시 검사해 실제 인용한 근거만 보여 주는 RAG</small></span><em>7쪽</em></li><li><i>04</i><span><b>VQA 앙상블</b><small>이미지와 질문을 보고 4지선다로 답하는 VQA. Qwen QLoRA⁠·​Gemma⁠·​OCR⁠·​멀티뷰를 확률 앙상블하고, 후보는 정확도가 아니라 fixes−breaks로 채택했습니다</small></span><em>9쪽</em></li><li><i>05</i><span><b>공개 데이터 프로젝트</b><small>공개 데이터를 매일 모아 정제⁠·​분석하고, 품질과 API 상태까지 관제하는 프로젝트 9개</small></span><em>11쪽</em></li><li><i>06</i><span><b>POSPEAK(KILL KONG)</b><small>콩글리시를 원어민 표현으로 바꾸는 생성 모델 + RAG</small></span><em>13쪽</em></li><li><i>07</i><span><b>석사 학위논문 연구</b><small>파수 영역 상관 분석으로 기반암(SLFI)⁠·​암염(DLFI) 지표 설계</small></span><em>15쪽</em></li>      </ol>
       <p style="margin:auto 0 0;padding-top:3mm;font-size:10px;color:var(--faint)">프로젝트마다 2쪽: ① 문제⁠·​역할⁠·​핵심 수치, 아키텍처(단계별 기술), 한 일 ② 결과와 회고(결과⁠·​아쉬운 점⁠·​갈등/어려움⁠·​다시 하면 개선할 것) · 설계 판단</p>
     </div>
   </div>
-  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>1 / 14</span></div>
+  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>1 / 16</span></div>
 </section>
 
 <section class="page">
@@ -146,7 +150,7 @@ h1,h2,h3{margin:0;letter-spacing:-.03em}
   <div class="cases"><div class="case"><b>자동 배포가 사이트 일부를 지움</b><dl><dt>증상</dt><dd>데이터 프로젝트 사이트의 일부 페이지(/near/ · /tiles/ · /status/)가 404</dd><dt>원인</dt><dd>매시간 도는 API 관제 배포가 자기 섹션만으로 Pages 전체를 덮어씀 (Pages는 저장소당 하나)</dd><dt>수정</dt><dd>마지막 전체 배포본을 받아 자기 섹션만 교체하고, 받지 못하면 배포를 건너뛰게 함</dd><dt>재발 방지</dt><dd>새 섹션은 일일 전체 배포에만 추가한다는 규칙을 남김</dd></dl></div><div class="case"><b>AI 에이전트의 시험 실행이 실제 백업을 덮어씀</b><dl><dt>증상</dt><dd>11월, 개인 비서 앱 시험이 원격 백업 브랜치를 시험용 DB로 덮어씀. 12월에는 드라이브 백업에서 재발</dd><dt>원인</dt><dd>시험이 실제 백업 권한을 물려받음. 첫 수정은 데스크톱 앱의 브랜치 백업만 막음</dd><dt>수정</dt><dd>브랜치는 되돌리기(revert)로 복구, 시험⁠·​업데이트 검증에서는 드라이브 토큰을 뺌</dd><dt>재발 방지</dt><dd>토큰이 시험에 넘어가지 않는지 보는 테스트 2개 추가 (가짜 드라이브로 업로드 0번 확인)</dd></dl></div><div class="case"><b>LLM 답에 근거 없는 숫자가 섞임</b><dl><dt>증상</dt><dd>데이터 에이전트 실제 모델 평가(30문항)에서 Claude 답 1건이 조회 결과에 없는 숫자(&#39;2026&#39;)를 덧붙임</dd><dt>원인</dt><dd>질문(11월 28일까지)에 없던 연도를 모델이 스스로 붙여 문장을 씀</dd><dt>수정</dt><dd>답 속 숫자를 SQL 결과와 대조하는 검사가 막고 다시 쓰게 해 최종 답은 정답</dd><dt>재발 방지</dt><dd>숫자 대조를 모든 답의 기본 단계로 유지 (두 모델 모두 SQL 26/26)</dd></dl></div></div>
   <h3 class="sub-h">생산성 — 기록으로 센 숫자</h3>
   <div class="prod"><div><b>7주</b><span>포트폴리오 저장소 시작(2026.11.02)부터</span></div><div><b>84%</b><span>포트폴리오 커밋 279개 중 235개에 AI 공동 작성 표시</span></div><div><b>PR 27개</b><span>포트폴리오 저장소에서 검토 후 병합</span></div><p>같은 기간 혼자 만든 것: 국⁠·​영 사이트와 프로젝트 상세 22쪽, 이력서 PDF 6종, 공개 데이터 웨어하우스⁠·​예측⁠·​관제 프로젝트. 숫자는 git 기록 기준(2026-12-20)입니다.</p></div>
-  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>2 / 14</span></div>
+  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>2 / 16</span></div>
 </section>
 
 <section class="page">
@@ -168,7 +172,7 @@ h1,h2,h3{margin:0;letter-spacing:-.03em}
   <div class="ar-flow" style="--n:5">    <div class="ar-col"><div class="ar-h">사용자 화면</div>      <div class="ar-b"><b>웹 앱</b><span>모바일 하단 탭 · 데스크톱 사이드바</span></div>      <div class="ar-b"><b>Android 셸</b><span>WebView · 알림 · Health Connect 일일 합계</span><div class="ar-tech"><em>Android</em><em>WebView</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">API 서버</div>      <div class="ar-b"><b>REST API</b><span>웹⁠·​Android가 같은 API 사용 · 첫 요청 ID 재사용으로 재전송해도 기록 한 번(멱등성)</span><div class="ar-tech"><em>FastAPI</em><em>Pydantic</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">에이전트</div>      <div class="ar-b"><b>분석 → 계획</b><span>모델: 자연어 → 조건 · 규칙이 핵심 작업을 정하고 모델은 구조화 출력으로 보조 도구만 선택</span><div class="ar-tech"><em>LangGraph</em><em>LLM</em></div></div>      <div class="ar-b"><b>실행 → 판정 ⟲ 재계획</b><span>재고⁠·​소비기한⁠·​부족량(g)⁠·​조리 시간은 코드가 계산 · 재계획 최대 3회</span><div class="ar-tech"><em>Python</em></div></div>      <div class="ar-b"><b>검증 → 응답</b><span>확인된 값만으로 문장 작성 · 등록되지 않은 도구는 버림</span><div class="ar-tech"><em>LangChain</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">도구 · 데이터</div>      <div class="ar-b"><b>재고⁠·​레시피</b><span>1인분 레시피 110종 · 포장 단위 재고 · 소비기한</span><div class="ar-tech"><em>SQLite</em></div></div>      <div class="ar-b"><b>근거 검색 (RAG)</b><span>안내 문서 31편 · 근거가 없으면 &#39;찾지 못했어요&#39;</span><div class="ar-tech"><em>ChromaDB</em></div></div>      <div class="ar-b"><b>외부 API</b><span>레시피⁠·​쇼핑 검색 등 · 키가 없으면 MISSING_KEY로 구분</span><div class="ar-tech"><em>REST</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">기록 · 품질</div>      <div class="ar-b"><b>실행 기록</b><span>이벤트 버스 → 로깅 에이전트(모델 없음) → 중복⁠·​계획 밖 호출 판정</span><div class="ar-tech"><em>SQLite</em></div></div>      <div class="ar-b"><b>테스트⁠·​배포</b><span>가짜 LLM⁠·​고정 응답으로 키 없이 110개 · Docker 운영 모드 이미지</span><div class="ar-tech"><em>pytest</em><em>GitHub Actions</em><em>Docker</em></div></div>    </div>  </div>
 <p class="ar-leg">상자 아래 표시는 그 단계에 쓴 기술</p></figure>
 
-  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>3 / 14</span></div>
+  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>3 / 16</span></div>
 </section>
 <section class="page">
   <div class="ph"><div><div class="kick">Project 01 · 계속</div><h2 style="font-size:17px">한끼 에이전트 — 한 일, 결과와 회고</h2></div></div>
@@ -187,16 +191,57 @@ h1,h2,h3{margin:0;letter-spacing:-.03em}
 
   </div>
   <div class="retro"><div class="retro-h"><h3 style="font-size:12.5px">설계 판단과 트레이드오프</h3><small>무엇을 고르고 대신 무엇을 포기했는지</small></div>
-    <div class="trade" style="--n:3"><div>한끼: 핵심 작업은 규칙이 정하고 모델은 보조 도구만 고르게 함 — 모델에게 계획 전체를 맡기는 것보다 유연성은 줄지만, 모델이 틀리거나 실패해도 재고⁠·​분량 계산과 기본 추천은 그대로 동작</div><div>실행 기록: 로깅 에이전트는 모델을 쓰지 않고 이벤트 규칙(중복⁠·​계획 밖 호출⁠·​연속 실패⁠·​재계획 상한)으로 판정 — 미묘한 이상은 놓칠 수 있지만, 기록이 빠르고 매번 같은 결과가 나오며 비용이 들지 않음</div><div>테스트: 대역 모델과 고정된 API 응답으로 키 없이 돌게 함 — 매번 같은 결과를 얻는 대신 실제 모델의 해석 품질과 응답 시간은 이 테스트로 측정하지 않음</div></div></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>4 / 14</span></div>
+    <div class="trade" style="--n:3"><div>한끼: 핵심 작업은 규칙이 정하고 모델은 보조 도구만 고르게 함 — 모델에게 계획 전체를 맡기는 것보다 유연성은 줄지만, 모델이 틀리거나 실패해도 재고⁠·​분량 계산과 기본 추천은 그대로 동작</div><div>실행 기록: 로깅 에이전트는 모델을 쓰지 않고 이벤트 규칙(중복⁠·​계획 밖 호출⁠·​연속 실패⁠·​재계획 상한)으로 판정 — 미묘한 이상은 놓칠 수 있지만, 기록이 빠르고 매번 같은 결과가 나오며 비용이 들지 않음</div><div>테스트: 대역 모델과 고정된 API 응답으로 키 없이 돌게 함 — 매번 같은 결과를 얻는 대신 실제 모델의 해석 품질과 응답 시간은 이 테스트로 측정하지 않음</div></div></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>4 / 16</span></div>
 </section>
 <section class="page">
   <div class="ph">
     <div>
       <div class="kick">Project 02</div>
+      <h2>어른 연습장 — 처음 겪는 일 107가지를 미리 해 보는 시뮬레이션 (Django · FastAPI · Three.js)</h2>
+      <div class="meta">삼성 청년 SW⁠·​AI 아카데미 (SSAFY) 16기 · 최종 프로젝트 · 2026.12 · 팀장 · 설계와 개발</div>
+    </div>
+    <div class="no">02</div>
+  </div>
+<div class="tags"><b>기술셋</b><em>Python</em><em>Django</em><em>Django REST Framework</em><em>FastAPI</em><em>JavaScript</em><em>Three.js</em><em>JWT</em><em>SQLite</em><em>Docker Compose</em><em>Playwright</em></div>  <div class="pr">
+    <div><h3>문제</h3>근로계약서에 서명하거나 접촉 사고를 처리하는 일은 설명을 읽어도 처음 겪으면 무엇부터 해야 할지 막막합니다</div>
+    <div><h3>역할</h3>2인 팀의 팀장 · 설계와 개발 (화면⁠·​3D, Django 서버, AI 서버, 외부 API, 배포⁠·​테스트). 상황 기획⁠·​시나리오와 전체 점검은 팀원이 담당</div>
+    <div class="key"><h3>핵심</h3>AI는 설명과 힌트만 맡고 점수⁠·​금액⁠·​진행은 서버가 계산합니다. AI나 외부 API가 멈춰도 준비된 답으로 끝까지 이어 갑니다</div>
+  </div>
+  <figure class="ar" aria-label="시스템 구조 — 아리는 조언하고, 채점은 서버가">
+  <figcaption class="ar-t">시스템 구조 — 아리는 조언하고, 채점은 서버가</figcaption>
+  <div class="ar-flow" style="--n:5">    <div class="ar-col"><div class="ar-h">화면</div>      <div class="ar-b mine"><b>상황 연습 화면</b><span>손으로 긋고, 고르고, 말하는 3D 화면</span><div class="ar-tech"><em>JavaScript</em><em>Three.js</em></div></div>      <div class="ar-b mine"><b>할 일 목록 화면</b><span>3D가 느린 기기용 · 같은 채점</span><div class="ar-tech"><em>JavaScript</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">앱 서버</div>      <div class="ar-b mine"><b>출제⁠·​채점</b><span>점수⁠·​금액⁠·​진행을 규칙으로 계산 · 정답은 서버에만</span><div class="ar-tech"><em>Django</em><em>DRF</em></div></div>      <div class="ar-b mine"><b>로그인⁠·​기록</b><span>토큰 회전과 차단 · 연습 기록 저장</span><div class="ar-tech"><em>JWT</em><em>SQLite</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">상황 107가지</div>      <div class="ar-b mine"><b>공통 틀</b><span>행동 8가지 · 상황 하나가 JSON 파일 하나(82가지) · 직접 개발 25가지</span><div class="ar-tech"><em>Python</em><em>JSON</em></div></div>      <div class="ar-b"><b>기획⁠·​시나리오</b><span>다섯 분야의 상황과 대사, 전체 점검 (팀원)</span></div>    </div>    <div class="ar-col"><div class="ar-h">AI 서버</div>      <div class="ar-b mine"><b>AI 연결</b><span>모델 키 보관 · 답 형식 확인 · 늦거나 틀리면 준비된 답</span><div class="ar-tech"><em>FastAPI</em><em>GPT-6.1 Sol</em><em>Claude Opus 5.5</em></div></div>      <div class="ar-b mine"><b>근거 검색</b><span>법령⁠·​지원 정책⁠·​용어⁠·​레시피 1,250건 · 없으면 없다고 답함</span><div class="ar-tech"><em>BM25</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">외부 · 운영</div>      <div class="ar-b mine"><b>외부 API</b><span>장소⁠·​대중교통⁠·​날씨⁠·​영상⁠·​쇼핑 · 실패하면 예시나 검색 링크</span><div class="ar-tech"><em>REST</em></div></div>      <div class="ar-b mine"><b>배포⁠·​검사</b><span>테스트 365개 · 브라우저 시나리오 15개</span><div class="ar-tech"><em>Docker Compose</em><em>nginx</em><em>pytest</em><em>Playwright</em></div></div>    </div>  </div>
+<p class="ar-leg"><i></i>팀 프로젝트에서 내가 맡은 부분 · 상자 아래 표시는 그 단계에 쓴 기술</p></figure>
+
+<div class="blk did"><h3><i></i>한 일</h3><ul class="c2"><li>화면, Django 서버, AI 서버를 나누고 점수⁠·​금액⁠·​진행은 서버 규칙으로만 계산</li><li>사용자의 행동을 8가지로 묶어 상황 82가지를 JSON 파일 하나씩으로 추가할 수 있는 공통 틀 구현 (직접 개발한 25가지와 합쳐 107가지)</li><li>도우미 아리: 준비된 답 668개 → BM25 자료 검색 → AI 답변 순서로 찾고, 자료가 없으면 없다고 답함</li><li>외부 API 키가 없거나 응답이 늦어도 준비된 답⁠·​예시⁠·​검색 링크로 끝까지 진행</li></ul></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>5 / 16</span></div>
+</section>
+<section class="page">
+  <div class="ph"><div><div class="kick">Project 02 · 계속</div><h2 style="font-size:17px">어른 연습장 — 결과와 회고</h2></div></div>
+  <div class="two">
+    <div class="blk"><h3><i></i>결과</h3><ul><li>다섯 분야 107가지 상황을 로그인 없이 연습하는 웹 서비스 완성</li><li>자동 테스트 365개(Django 278 · AI 서버 87)와 브라우저 시나리오 15개 통과</li><li>JSON으로 추가한 82가지 상황은 컴퓨터⁠·​노트북⁠·​휴대폰 화면 크기에서 모두 끝까지 진행</li></ul></div>
+    <div class="links">상세 페이지: 0ju12.github.io/projects/adult-lab.html</div>
+  </div>
+  <div class="retro">
+    <div class="retro-h"><h3>프로젝트 회고</h3><small>팀 프로젝트 — 갈등⁠·​어려움과 해결</small></div>
+    <div class="rt">
+  <div style="--rc:#16a34a"><h3><i>1</i>결과 정리</h3><ul><li>다섯 분야 107가지 상황을 로그인 없이 연습하는 웹 서비스 완성</li><li>자동 테스트 365개와 브라우저 시나리오 15개 통과 · JSON 상황 82가지는 화면 크기 세 가지에서 끝까지 진행</li></ul></div>
+  <div style="--rc:#d97706"><h3><i>2</i>아쉬운 점</h3><ul><li>팀 밖 사용자가 써 본 결과가 없어, 연습이 실제로 도움이 되는지는 확인하지 못함</li><li>감정 분류기는 문장이 적은 감정(불안⁠·​상처)의 F1이 0.24와 0.14로 낮음</li></ul></div>
+  <div style="--rc:#db2777"><h3><i>3</i>갈등⁠·​어려움과 해결</h3><ul><li>기능이 늘어날수록 예상하지 못한 오류도 늘어남 → 상황을 끝까지 돌려 보는 브라우저 검사를 만들고, 고친 뒤 다시 실행</li><li>여러 외부 API를 한 서비스로 잇는 과정이 어려웠음 → API마다 시간 제한을 두고, 실패했을 때 보여 줄 화면까지 명세서로 정리</li></ul></div>
+  <div style="--rc:#4453e6"><h3><i>4</i>비슷한 프로젝트를 다시 하면</h3><ul><li>처음부터 기능 수를 줄이고, 안정적으로 동작하는지 확인한 다음에 늘리겠습니다</li><li>완성한 뒤가 아니라 첫 상황 몇 가지를 만들었을 때 사용자에게 먼저 보여 주겠습니다</li></ul></div>
+</div>
+
+  </div>
+  <div class="retro"><div class="retro-h"><h3 style="font-size:12.5px">설계 판단과 트레이드오프</h3><small>무엇을 고르고 대신 무엇을 포기했는지</small></div>
+    <div class="trade" style="--n:3"><div>채점: 점수⁠·​금액⁠·​진행은 AI에 맡기지 않고 서버 규칙으로만 계산 — 자유로운 답을 세밀하게 평가하지는 못하지만, 같은 행동에는 같은 점수가 나오고 AI가 멈춰도 결과지까지 볼 수 있음</div><div>상황 추가: 행동을 8가지로 묶고 상황 하나를 JSON 파일 하나로 만듦 — 틀에 없는 조작은 따로 개발해야 하지만, 82가지를 화면을 새로 만들지 않고 넣음</div><div>화면: 빌드 과정 없이 JavaScript와 Three.js로 만들고 할 일 목록 화면을 함께 둠 — 화면을 두 가지로 관리해야 하지만, 3D가 느린 기기에서도 같은 채점으로 끝낼 수 있음</div></div></div>  <div class="retro"><div class="retro-h"><h3 style="font-size:12.5px">실제 화면</h3></div>
+    <div class="shots" style="--n:4"><figure><img src="assets/thumbs/372dc37097543f.webp" alt=""><figcaption>근로계약서에서 안내문과 다른 조항에 형광펜 긋기</figcaption></figure><figure><img src="assets/thumbs/cf8ed45252e438.webp" alt=""><figcaption>결과지 서버가 매긴 점수와 항목별 이유</figcaption></figure><figure><img src="assets/thumbs/e6d24f5bc86e9c.webp" alt=""><figcaption>면접장 세 면접관 앞에서 답 고르기</figcaption></figure><figure><img src="assets/thumbs/58a0398d1f014e.webp" alt=""><figcaption>냉장고 털어 저녁 한 끼</figcaption></figure></div></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>6 / 16</span></div>
+</section>
+<section class="page">
+  <div class="ph">
+    <div>
+      <div class="kick">Project 03</div>
       <h2>국보 입문 가이드 — 인용을 검증하는 RAG</h2>
       <div class="meta">SSAFY 16기 AI 코어 프로젝트 2 · 2026.10 · 개인 · 데이터 수집부터 화면까지</div>
     </div>
-    <div class="no">02</div>
+    <div class="no">03</div>
   </div>
 <div class="tags"><b>기술셋</b><em>LangGraph</em><em>ChromaDB</em><em>FastAPI</em><em>Streamlit</em><em>pytest</em></div>  <div class="pr">
     <div><h3>문제</h3>근거를 인용하라고 프롬프트에 써도 LLM은 없는 근거 번호를 붙입니다. 사용자는 답변의 출처가 실제로 검색된 문서인지 확인할 수 없습니다</div>
@@ -208,10 +253,10 @@ h1,h2,h3{margin:0;letter-spacing:-.03em}
   <div class="ar-flow" style="--n:5">    <div class="ar-col"><div class="ar-h">수집</div>      <div class="ar-b"><b>국가유산청 오픈API</b><span>XML · EUC-KR 응답 처리</span><div class="ar-tech"><em>Python</em></div></div>      <div class="ar-b"><b>위키백과</b><span>국보명 → 문서 자동 연결 · 일반명사 오연결 방지</span><div class="ar-tech"><em>Python</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">색인</div>      <div class="ar-b"><b>벡터 색인</b><span>청크 ID 고정(국보ID:문서ID:순번) → 재실행해도 중복 없음</span><div class="ar-tech"><em>ChromaDB</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">검색 · 생성</div>      <div class="ar-b"><b>그래프</b><span>retrieve → generate · 모델은 근거 번호를 가리키기만</span><div class="ar-tech"><em>LangGraph</em><em>LLM</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">인용 검증</div>      <div class="ar-b"><b>근거 번호 검사</b><span>답변의 [근거 N] 파싱 → 없는 번호 제거 → 실제 인용한 근거만 표시</span><div class="ar-tech"><em>Python</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">서빙 · 테스트</div>      <div class="ar-b"><b>API · 화면</b><span>질문 → 답변 + 실제 인용 근거</span><div class="ar-tech"><em>FastAPI</em><em>Streamlit</em></div></div>      <div class="ar-b"><b>오프라인 테스트</b><span>가짜 LLM으로 전 과정 55개 · 고정 질문 9개 평가 도구</span><div class="ar-tech"><em>pytest</em></div></div>    </div>  </div>
 <p class="ar-leg">상자 아래 표시는 그 단계에 쓴 기술</p></figure>
 
-<div class="blk did"><h3><i></i>한 일</h3><ul><li>XML⁠·​EUC-KR 오픈API 수집, 국보명→위키 문서 자동 연결(일반명사 오연결 방지)</li><li>청크 ID 고정(국보ID:문서ID:순번)으로 재실행해도 중복 없는 색인</li><li>LangGraph retrieve→generate, 없는 근거 번호는 제거 · 가짜 LLM으로 전 과정 테스트</li></ul></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>5 / 14</span></div>
+<div class="blk did"><h3><i></i>한 일</h3><ul><li>XML⁠·​EUC-KR 오픈API 수집, 국보명→위키 문서 자동 연결(일반명사 오연결 방지)</li><li>청크 ID 고정(국보ID:문서ID:순번)으로 재실행해도 중복 없는 색인</li><li>LangGraph retrieve→generate, 없는 근거 번호는 제거 · 가짜 LLM으로 전 과정 테스트</li></ul></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>7 / 16</span></div>
 </section>
 <section class="page">
-  <div class="ph"><div><div class="kick">Project 02 · 계속</div><h2 style="font-size:17px">국보 RAG 가이드 — 결과와 회고</h2></div></div>
+  <div class="ph"><div><div class="kick">Project 03 · 계속</div><h2 style="font-size:17px">국보 RAG 가이드 — 결과와 회고</h2></div></div>
   <div class="two">
     <div class="blk"><h3><i></i>결과</h3><ul><li>오프라인 테스트 55개 통과</li></ul></div>
     <div class="links"><a href="https://github.com/0Ju12/heritage-rag-guide">GitHub ↗</a><br>상세 페이지: 0ju12.github.io/projects/heritage.html</div>
@@ -227,16 +272,16 @@ h1,h2,h3{margin:0;letter-spacing:-.03em}
 
   </div>
   <div class="retro"><div class="retro-h"><h3 style="font-size:12.5px">설계 판단과 트레이드오프</h3><small>무엇을 고르고 대신 무엇을 포기했는지</small></div>
-    <div class="trade" style="--n:2"><div>국보 가이드: 근거 번호를 검색 단계에서 고정하고 LLM은 가리키기만 하게 함 — 답변 표현의 자유는 줄지만 인용 검증이 단순한 집합 비교가 됨</div><div>테스트: 외부 API 대신 mock⁠·​가짜 LLM으로 결정적인 테스트를 만듦 — 빠르고 매번 같은 결과가 나오는 대신, 실제 모델의 답변 품질은 측정하지 않음</div></div></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>6 / 14</span></div>
+    <div class="trade" style="--n:2"><div>국보 가이드: 근거 번호를 검색 단계에서 고정하고 LLM은 가리키기만 하게 함 — 답변 표현의 자유는 줄지만 인용 검증이 단순한 집합 비교가 됨</div><div>테스트: 외부 API 대신 mock⁠·​가짜 LLM으로 결정적인 테스트를 만듦 — 빠르고 매번 같은 결과가 나오는 대신, 실제 모델의 답변 품질은 측정하지 않음</div></div></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>8 / 16</span></div>
 </section>
 <section class="page">
   <div class="ph">
     <div>
-      <div class="kick">Project 03</div>
+      <div class="kick">Project 04</div>
       <h2>VQA 챌린지 — 멀티모델 확률 앙상블</h2>
       <div class="meta">SSAFY 16기 AI 챌린지 · 2026.09 · 팀 · 모델 학습⁠·​정제 담당</div>
     </div>
-    <div class="no">03</div>
+    <div class="no">04</div>
   </div>
 <div class="tags"><b>기술셋</b><em>PyTorch</em><em>Hugging Face</em><em>QLoRA</em><em>Qwen</em><em>Gemma</em><em>OCR</em></div>  <div class="pr">
     <div><h3>문제</h3>앙상블 후보를 정확도만으로 선택하면, 집계 점수가 소폭 올라도 기존 정답 샘플이 오답으로 바뀌는 불안정한 교체(회귀)가 섞입니다</div>
@@ -248,10 +293,10 @@ h1,h2,h3{margin:0;letter-spacing:-.03em}
   <div class="ar-flow" style="--n:5">    <div class="ar-col"><div class="ar-h">입력</div>      <div class="ar-b"><b>이미지 + 질문</b><span>4지선다 VQA</span></div>    </div>    <div class="ar-col"><div class="ar-h">후보 모델</div>      <div class="ar-b"><b>Qwen</b><span>4B 베이스라인 → 27B QLoRA 파인튜닝</span><div class="ar-tech"><em>PyTorch</em><em>Hugging Face</em><em>QLoRA</em></div></div>      <div class="ar-b"><b>Gemma · OCR · 멀티뷰</b><span>이미지 속 글자와 여러 시점을 보완</span><div class="ar-tech"><em>Gemma</em><em>OCR</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">확률 앙상블</div>      <div class="ar-b"><b>확률 저장⁠·​결합</b><span>문항별 선택지 확률을 파일로 저장해 조합</span></div>    </div>    <div class="ar-col"><div class="ar-h">채택 게이트</div>      <div class="ar-b"><b>fixes − breaks</b><span>최고 제출을 보호 기준선으로 고정 · 유형별 회귀 확인 뒤에만 교체</span></div>    </div>    <div class="ar-col"><div class="ar-h">제출</div>      <div class="ar-b"><b>자동 검사⁠·​재현</b><span>6,714행⁠·​ID⁠·​확률 행합 검사 · SHA-256 매니페스트로 GPU 없이 재현</span><div class="ar-tech"><em>SHA-256</em></div></div>    </div>  </div>
 <p class="ar-leg">상자 아래 표시는 그 단계에 쓴 기술</p></figure>
 
-<div class="blk did"><h3><i></i>한 일</h3><ul><li>신규 모델은 단독 성능이 아닌, 기존 앙상블 대비 개선⁠·​악화 샘플 수(fixes−breaks)로 평가</li><li>최고 제출을 보호 기준선으로 고정하고 유형별 회귀를 확인한 뒤에만 교체</li><li>제출 전 자동 검사(6,714행⁠·​ID⁠·​확률 행합) + SHA-256 매니페스트로 GPU 없이 재현</li></ul></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>7 / 14</span></div>
+<div class="blk did"><h3><i></i>한 일</h3><ul><li>신규 모델은 단독 성능이 아닌, 기존 앙상블 대비 개선⁠·​악화 샘플 수(fixes−breaks)로 평가</li><li>최고 제출을 보호 기준선으로 고정하고 유형별 회귀를 확인한 뒤에만 교체</li><li>제출 전 자동 검사(6,714행⁠·​ID⁠·​확률 행합) + SHA-256 매니페스트로 GPU 없이 재현</li></ul></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>9 / 16</span></div>
 </section>
 <section class="page">
-  <div class="ph"><div><div class="kick">Project 03 · 계속</div><h2 style="font-size:17px">VQA 앙상블 — 결과와 회고</h2></div></div>
+  <div class="ph"><div><div class="kick">Project 04 · 계속</div><h2 style="font-size:17px">VQA 앙상블 — 결과와 회고</h2></div></div>
   <div class="two">
     <div class="blk"><h3><i></i>결과</h3><ul><li>Public Score 0.96961</li></ul></div>
     <div class="links"><a href="https://0ju12.github.io/posts/2026-11-vqa-ensemble-fixes-breaks.html">실험 기록 ↗</a><br>상세 페이지: 0ju12.github.io/projects/vqa.html</div>
@@ -267,16 +312,16 @@ h1,h2,h3{margin:0;letter-spacing:-.03em}
 
   </div>
   <div class="retro"><div class="retro-h"><h3 style="font-size:12.5px">설계 판단과 트레이드오프</h3><small>무엇을 고르고 대신 무엇을 포기했는지</small></div>
-    <div class="trade" style="--n:1"><div>VQA 챌린지: 새 후보를 정확도 대신 고친 문제와 새로 틀린 문제(fixes−breaks)⁠·​유형별 회귀로 채택 — 점수 상승 폭만 보는 것보다 느리지만 &#39;믿을 수 있게 오른&#39; 제출만 남김</div></div></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>8 / 14</span></div>
+    <div class="trade" style="--n:1"><div>VQA 챌린지: 새 후보를 정확도 대신 고친 문제와 새로 틀린 문제(fixes−breaks)⁠·​유형별 회귀로 채택 — 점수 상승 폭만 보는 것보다 느리지만 &#39;믿을 수 있게 오른&#39; 제출만 남김</div></div></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>10 / 16</span></div>
 </section>
 <section class="page">
   <div class="ph">
     <div>
-      <div class="kick">Project 04</div>
+      <div class="kick">Project 05</div>
       <h2>공개 데이터 프로젝트 — 지진 파이프라인 · 설비 이상 탐지 · 전력 수요 예측 · DART 데이터 마트 · dbt 웨어하우스</h2>
       <div class="meta">개인 · GitHub (data-projects) · 2026.11 – 진행 중 · 수집 · 정제 · 모델링 · 검증 · 자동화</div>
     </div>
-    <div class="no">04</div>
+    <div class="no">05</div>
   </div>
 <div class="tags"><b>기술셋</b><em>Python</em><em>SQL</em><em>dbt</em><em>DuckDB</em><em>Airflow</em><em>Docker</em><em>scikit-learn</em><em>GitHub Actions</em><em>시계열</em></div>  <div class="pr">
     <div><h3>문제</h3>지원하려는 에너지⁠·​자원⁠·​제조⁠·​금융 분야에서 공개 데이터로 수집부터 검증까지 직접 해 본 결과물이 필요했습니다</div>
@@ -288,10 +333,10 @@ h1,h2,h3{margin:0;letter-spacing:-.03em}
   <div class="ar-flow" style="--n:6">    <div class="ar-col"><div class="ar-h">출처</div>      <div class="ar-b"><b>공개 API⁠·​자료</b><span>USGS · 전력거래소 · Open-Meteo · OpenDART · NASA FIRMS · Ember⁠·​OWID · 채용 공고 피드</span><div class="ar-tech"><em>REST</em><em>XML</em><em>JSON</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">수집</div>      <div class="ar-b"><b>일일 배치</b><span>증분⁠·​멱등 수집 · 늦은 수정본만 교체 · 인증키는 Secrets에만</span><div class="ar-tech"><em>Python</em><em>GitHub Actions</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">저장</div>      <div class="ar-b"><b>원본 → 질의용</b><span>diff 가능한 원본 CSV(체크섬) · DB는 매번 다시 만듦</span><div class="ar-tech"><em>CSV</em><em>SQLite</em><em>DuckDB</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">변환 · 모델링</div>      <div class="ar-b"><b>웨어하우스</b><span>원본 → 정제 → 집계 → 분석 4단 · SCD 2형 · 모델 44개 · 테스트 129개</span><div class="ar-tech"><em>dbt</em><em>SQL</em></div></div>      <div class="ar-b"><b>오케스트레이션</b><span>DAG⁠·​명령줄⁠·​테스트가 같은 함수 사용 (DAG 1회 실행 확인)</span><div class="ar-tech"><em>Airflow</em><em>Docker Compose</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">분석 · ML</div>      <div class="ar-b"><b>예측⁠·​진단</b><span>시계열 교차검증 · 선형⁠·​GBM · LDA⁠·​RandomForest · 누수 검사 테스트</span><div class="ar-tech"><em>scikit-learn</em><em>pandas</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">서빙 · 관제</div>      <div class="ar-b"><b>대시보드⁠·​지도</b><span>매일 다시 계산해 정적 배포</span><div class="ar-tech"><em>D3</em><em>Leaflet</em><em>PMTiles</em><em>GitHub Pages</em></div></div>      <div class="ar-b"><b>데이터 에이전트</b><span>읽기 전용 SQL · 답의 숫자를 조회 결과와 대조</span><div class="ar-tech"><em>MCP</em><em>LLM</em></div></div>      <div class="ar-b"><b>API 관제</b><span>공개 API 22개 · 오래된 자료⁠·​형 변경 판정 · 연속 실패만 이슈</span><div class="ar-tech"><em>GitHub Issues</em><em>Django</em></div></div>    </div>  </div>
 <p class="ar-leg">상자 아래 표시는 그 단계에 쓴 기술</p></figure>
 
-  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>9 / 14</span></div>
+  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>11 / 16</span></div>
 </section>
 <section class="page">
-  <div class="ph"><div><div class="kick">Project 04 · 계속</div><h2 style="font-size:17px">공개 데이터 프로젝트 — 한 일, 결과와 회고</h2></div></div>
+  <div class="ph"><div><div class="kick">Project 05 · 계속</div><h2 style="font-size:17px">공개 데이터 프로젝트 — 한 일, 결과와 회고</h2></div></div>
   <div class="two" style="grid-template-columns:1fr 1fr">
     <div class="blk"><h3><i></i>한 일</h3><ul><li>USGS 지진 목록 증분 수집 → 수정본 교체⁠·​격리 집계 → CSV/SQLite → b값 분석 → 매일 자동 갱신 대시보드</li><li>UCI 유압 설비 센서로 부품별 이상 탐지⁠·​스트리밍 경보⁠·​지도학습 진단, 무작위 vs 시간 구간 분할 비교</li><li>전력거래소 2025 시간별 수요 + 기온으로 하루 전 수요 예측 (기준선⁠·​선형⁠·​GBM⁠·​앙상블)</li><li>OpenDART 데이터 마트: 피벗⁠·​LAG⁠·​RANK SQL 뷰와 사업보고서 근거 검색</li><li>전력 수요⁠·​일사량⁠·​채용 공고로 질문 8개를 세우고 dbt 분석 표로 답한 웨어하우스, Ember⁠·​OWID로 한국 발전 구성 25년을 분석한 전력 전환 대시보드</li></ul></div>
     <div class="col"><div class="blk"><h3><i></i>결과</h3><ul><li>전력 수요 MAPE: 지난주 같은 시각 기준선 6.17% → 롤링 CV로 고른 앙상블 3.23% · 기온 예보 없이 3.44% · 일 최대수요 2.64%</li><li>분석: 평일 기온 17.5℃ 위 1℃당 수요 +1,636 MW(R² 0.83) · 석탄 발전 비중 46.3%(2009) → 31.1%(2025)</li><li>센서 진단: 무작위 분할 0.99 → 시계열 CV 5겹 0.81(RF) — 검증 방식에 따라 결론과 모델 선택이 달라짐 (LDA 0.99 ± 0.02)</li><li>자동 테스트 142개(9개 폴더) CI 통과 · GitHub Actions로 매일 수집⁠·​배포</li></ul></div><div class="links"><a href="https://github.com/0Ju12/data-projects">GitHub 저장소 ↗</a><br><a href="https://0ju12.github.io/data-projects/">지진 대시보드 ↗</a><br><a href="https://0ju12.github.io/data-projects/power/">전력 수요 예측 탐색기 (직접 보기) ↗</a><br><a href="https://0ju12.github.io/data-projects/fire/">산불 위험 지도 (매일 갱신) ↗</a><br>상세 페이지: 0ju12.github.io/projects/data-projects.html</div></div>
@@ -307,16 +352,16 @@ h1,h2,h3{margin:0;letter-spacing:-.03em}
 
   </div>
   <div class="retro"><div class="retro-h"><h3 style="font-size:12.5px">설계 판단과 트레이드오프</h3><small>무엇을 고르고 대신 무엇을 포기했는지</small></div>
-    <div class="trade" style="--n:3"><div>평가 분할: 이웃한 시점이 거의 같은 시계열에서 무작위 분할은 성능을 부풀림 → 센서 진단과 수요 예측 모두 &#39;과거로 학습해 미래를 시험&#39;하는 시간 분할을 기본으로 하고, 무작위 분할 결과를 옆에 같이 보고</div><div>지진 파이프라인 저장: 사람이 읽고 diff 할 수 있는 CSV를 원본으로, SQLite는 매번 다시 만드는 질의용으로 — 파일은 조금 커지지만 변경 이력이 저장소에 그대로 남음</div><div>DART 근거 검색: 생성형 답변 대신 원문 문단과 출처만 돌려줌 — 문장이 매끄럽지 않은 대신 틀린 요약을 만들 위험이 없음</div></div></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>10 / 14</span></div>
+    <div class="trade" style="--n:3"><div>평가 분할: 이웃한 시점이 거의 같은 시계열에서 무작위 분할은 성능을 부풀림 → 센서 진단과 수요 예측 모두 &#39;과거로 학습해 미래를 시험&#39;하는 시간 분할을 기본으로 하고, 무작위 분할 결과를 옆에 같이 보고</div><div>지진 파이프라인 저장: 사람이 읽고 diff 할 수 있는 CSV를 원본으로, SQLite는 매번 다시 만드는 질의용으로 — 파일은 조금 커지지만 변경 이력이 저장소에 그대로 남음</div><div>DART 근거 검색: 생성형 답변 대신 원문 문단과 출처만 돌려줌 — 문장이 매끄럽지 않은 대신 틀린 요약을 만들 위험이 없음</div></div></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>12 / 16</span></div>
 </section>
 <section class="page">
   <div class="ph">
     <div>
-      <div class="kick">Project 05</div>
+      <div class="kick">Project 06</div>
       <h2>POSPEAK(KILL KONG) — 콩글리시 → 원어민 표현 교정 AI (FLAN-T5⁠·​Qwen + RAG)</h2>
       <div class="meta">포스코 청년 AI⁠·​BigData 아카데미 30기 (포스코인재창조원⁠·​POSTECH) · 팀 프로젝트 · 2025.06 – 2025.08 · 데이터 구축⁠·​모델 실험 담당</div>
     </div>
-    <div class="no">05</div>
+    <div class="no">06</div>
   </div>
 <div class="tags"><b>기술셋</b><em>Python</em><em>Hugging Face</em><em>FLAN-T5</em><em>LoRA</em><em>RAG</em><em>FAISS</em></div>  <div class="pr">
     <div><h3>문제</h3>콩글리시나 어색한 격식체 영어는 문법 교정기로는 잡히지 않습니다</div>
@@ -328,10 +373,10 @@ h1,h2,h3{margin:0;letter-spacing:-.03em}
   <div class="ar-flow" style="--n:4">    <div class="ar-col"><div class="ar-h">데이터</div>      <div class="ar-b mine"><b>교정 데이터셋</b><span>콩글리시⁠·​어색한 표현 → 원어민 표현 쌍 · 단어⁠·​문맥 단위 구축⁠·​정제</span><div class="ar-tech"><em>Python</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">학습 실험</div>      <div class="ar-b mine"><b>FLAN-T5 + LoRA</b><span>학습 전략 3가지(순차 2 · 통합 1)를 단계마다 BERTScore로 비교</span><div class="ar-tech"><em>Hugging Face</em><em>FLAN-T5</em><em>LoRA</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">예문 검색</div>      <div class="ar-b"><b>RAG</b><span>다국어 문장 임베딩으로 유사 교정 예문 top-5 검색</span><div class="ar-tech"><em>FAISS</em><em>MiniLM</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">최종 서비스 (팀)</div>      <div class="ar-b"><b>KILL KONG</b><span>Qwen-2.5(1.5B) 파인튜닝 + 콩글리시 RAG DB 630건 + 개인 오답노트</span><div class="ar-tech"><em>LangChain</em><em>Qwen</em></div></div>      <div class="ar-b"><b>모바일 앱</b><span>앱 화면과 API 서버</span><div class="ar-tech"><em>React Native</em><em>FastAPI</em></div></div>    </div>  </div>
 <p class="ar-leg"><i></i>팀 프로젝트에서 내가 맡은 부분 · 상자 아래 표시는 그 단계에 쓴 기술</p></figure>
 
-<div class="blk did"><h3><i></i>한 일</h3><ul><li>단어⁠·​문맥 단위 교정 데이터셋 구축⁠·​정제</li><li>FLAN-T5 LoRA로 학습 전략 3가지를 BERTScore로 비교</li><li>최종 앱 KILL KONG: Qwen-2.5 + RAG + 개인 오답노트</li></ul></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>11 / 14</span></div>
+<div class="blk did"><h3><i></i>한 일</h3><ul><li>단어⁠·​문맥 단위 교정 데이터셋 구축⁠·​정제</li><li>FLAN-T5 LoRA로 학습 전략 3가지를 BERTScore로 비교</li><li>최종 앱 KILL KONG: Qwen-2.5 + RAG + 개인 오답노트</li></ul></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>13 / 16</span></div>
 </section>
 <section class="page">
-  <div class="ph"><div><div class="kick">Project 05 · 계속</div><h2 style="font-size:17px">POSPEAK(KILL KONG) — 결과와 회고</h2></div></div>
+  <div class="ph"><div><div class="kick">Project 06 · 계속</div><h2 style="font-size:17px">POSPEAK(KILL KONG) — 결과와 회고</h2></div></div>
   <div class="two">
     <div class="blk"><h3><i></i>결과</h3><ul><li>순차 학습에서 앞서 배운 내용을 잊는 현상(catastrophic forgetting)을 확인하고 통합 학습으로 전환</li><li>BERTScore F1 0.32 → 0.74</li><li>팀 프로젝트 장려상</li></ul></div>
     <div class="links"><a href="https://github.com/POSCO-AI-BigData-30th/ai-pospeak/tree/db2-t5">팀 GitHub ↗</a><br>상세 페이지: 0ju12.github.io/projects/posco-pospeak.html</div>
@@ -347,16 +392,16 @@ h1,h2,h3{margin:0;letter-spacing:-.03em}
 
   </div>
   <div class="retro"><div class="retro-h"><h3 style="font-size:12.5px">설계 판단과 트레이드오프</h3><small>무엇을 고르고 대신 무엇을 포기했는지</small></div>
-    <div class="trade" style="--n:2"><div>&#39;쉬운 단어 교정부터 어려운 문맥 교정으로&#39; 순차 학습이 직관적이었지만, 같은 조건에서 3가지 전략을 비교해 보고 결정 — 실험 비용은 들었지만 catastrophic forgetting을 발견하고 통합 학습으로 전환</div><div>각 학습 단계 직후의 성능을 따로 기록 — 마지막 점수만 봤다면 &#39;그냥 성능이 낮다&#39;로 끝났을 원인을 찾을 수 있었음</div></div></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>12 / 14</span></div>
+    <div class="trade" style="--n:2"><div>&#39;쉬운 단어 교정부터 어려운 문맥 교정으로&#39; 순차 학습이 직관적이었지만, 같은 조건에서 3가지 전략을 비교해 보고 결정 — 실험 비용은 들었지만 catastrophic forgetting을 발견하고 통합 학습으로 전환</div><div>각 학습 단계 직후의 성능을 따로 기록 — 마지막 점수만 봤다면 &#39;그냥 성능이 낮다&#39;로 끝났을 원인을 찾을 수 있었음</div></div></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>14 / 16</span></div>
 </section>
 <section class="page">
   <div class="ph">
     <div>
-      <div class="kick">Project 06</div>
+      <div class="kick">Project 07</div>
       <h2>중력⁠·​자력 데이터 파수 상관 분석으로 지하 구조 규명 (석사 · SPE Journal 제1저자)</h2>
       <div class="meta">지구물리컴퓨팅연구실 · 환경에너지융합학과 · 2024.03 – 2026.08 · 석사과정 연구원</div>
     </div>
-    <div class="no">06</div>
+    <div class="no">07</div>
   </div>
 <div class="tags"><b>기술셋</b><em>신호처리(파수 영역)</em><em>상관 분석</em><em>지표 설계</em><em>중력⁠·​자력 데이터</em><em>국제공동연구</em></div>  <div class="pr">
     <div><h3>문제</h3>암염과 기반암 신호가 8~10 km 두께의 퇴적층 아래에서 겹쳐 있습니다. 기존 해석은 암염 깊이를 약 6,000 m로 보아 실제(약 9,300 m)보다 3 km 넘게 얕게 추정했습니다</div>
@@ -368,10 +413,10 @@ h1,h2,h3{margin:0;letter-spacing:-.03em}
   <div class="ar-flow" style="--n:5">    <div class="ar-col"><div class="ar-h">자료</div>      <div class="ar-b"><b>항공 중력⁠·​자력 격자</b><span>아부다비 해상 가샤 · 8~10 km 퇴적층 아래 신호가 겹침</span></div>    </div>    <div class="ar-col"><div class="ar-h">전처리</div>      <div class="ar-b"><b>상향 연속 · 정규화</b><span>상관계수 변화 곡선이 꺾이는 1,500 m · 단위가 다른 두 자료를 같은 척도로</span><div class="ar-tech"><em>Python</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">파수 상관</div>      <div class="ar-b"><b>WCF</b><span>같은 파수 성분끼리 상관계수 CC(k) 계산</span><div class="ar-tech"><em>Python</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">지표</div>      <div class="ar-b"><b>SLFI · DLFI</b><span>CC 0.5~1.0 → 기반암 · −1.0~−0.5 → 암염 (상관 vs 남는 에너지 균형점)</span></div>    </div>    <div class="ar-col"><div class="ar-h">검증 · 공개</div>      <div class="ar-b"><b>독립 검증</b><span>해석법이 다른 모델 3개 · 측선 4개 · 3D 밀도 단면 · r ≥ 0.94</span></div>      <div class="ar-b"><b>코드 공개</b><span>합성 데이터로 같은 흐름을 재현하는 패키지⁠·​테스트 (gravmag-wcf)</span><div class="ar-tech"><em>Python</em></div></div>    </div>  </div>
 <p class="ar-leg">상자 아래 표시는 그 단계에 쓴 기술</p></figure>
 
-<div class="blk did"><h3><i></i>한 일</h3><ul class="c2"><li>파수 영역에서 중력⁠·​자력 상관계수 CC(k)를 계산하는 WCF 파이프라인 구축</li><li>기반암을 드러내는 SLFI, 암염을 드러내는 DLFI 두 지표 설계</li><li>기존 독립 모델 3개⁠·​측선 비교⁠·​3D 밀도 모델로 교차 검증</li><li>캘거리대 파견 · 칼리파대 포함 3개 기관 공동연구</li></ul></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>13 / 14</span></div>
+<div class="blk did"><h3><i></i>한 일</h3><ul class="c2"><li>파수 영역에서 중력⁠·​자력 상관계수 CC(k)를 계산하는 WCF 파이프라인 구축</li><li>기반암을 드러내는 SLFI, 암염을 드러내는 DLFI 두 지표 설계</li><li>기존 독립 모델 3개⁠·​측선 비교⁠·​3D 밀도 모델로 교차 검증</li><li>캘거리대 파견 · 칼리파대 포함 3개 기관 공동연구</li></ul></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>15 / 16</span></div>
 </section>
 <section class="page">
-  <div class="ph"><div><div class="kick">Project 06 · 계속</div><h2 style="font-size:17px">석사 학위논문 연구 — 결과와 회고</h2></div></div>
+  <div class="ph"><div><div class="kick">Project 07 · 계속</div><h2 style="font-size:17px">석사 학위논문 연구 — 결과와 회고</h2></div></div>
   <div class="two">
     <div class="blk"><h3><i></i>결과</h3><ul><li>SLFI 기반암 구조가 기존 모델 3개와 상관계수 0.94 이상 일치</li><li>가샤 서쪽 추가 암염 융기 가능성 제시</li><li>SPE Journal(SCIE) 제1저자 논문 · 석사 학위논문 (2026)</li></ul></div>
     <div class="links"><a href="https://doi.org/10.2118/236968-PA">SPE Journal 논문 ↗</a><br><a href="https://github.com/0Ju12/gravmag-wcf">GitHub 코드 (WCF⁠·​SLFI⁠·​DLFI) ↗</a><br><a href="https://0ju12.github.io/data-projects/wcf/">WCF 실험실 (브라우저에서 직접 해 보기) ↗</a><br><a href="https://www.geoverselab.com/ko/research-history/13/">연구 이력 ↗</a><br>상세 페이지: 0ju12.github.io/projects/masters.html</div>
@@ -387,7 +432,7 @@ h1,h2,h3{margin:0;letter-spacing:-.03em}
 
   </div>
   <div class="retro"><div class="retro-h"><h3 style="font-size:12.5px">설계 판단과 트레이드오프</h3><small>무엇을 고르고 대신 무엇을 포기했는지</small></div>
-    <div class="trade" style="--n:3"><div>상관계수 구간: 구간을 좁히면 두 데이터의 상관은 높아지지만 남는 신호 에너지가 줄어듦 → &#39;상관계수&#39;와 &#39;남는 에너지 비율&#39;을 함께 그려 균형점(SLFI는 CC 0.5~1.0, 신호 에너지 약 절반 유지)을 고름. 임계값을 감으로 정하지 않고 그래프로 설명할 수 있게 함</div><div>상향 연속 높이: 높일수록 얕은 잡음은 줄지만 해상도가 떨어짐 → 상관계수 변화 곡선이 꺾이는 지점(1,500 m)을 계산해 선택</div><div>검증 기준: 같은 데이터로 만든 기준은 검증이 될 수 없다고 보고, 해석법이 다른 독립 모델 3개와 공간⁠·​측선⁠·​3D 밀도 단면으로 비교 — 기준을 구하기 어려운 대신 순환 검증을 피함</div></div></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>14 / 14</span></div>
+    <div class="trade" style="--n:3"><div>상관계수 구간: 구간을 좁히면 두 데이터의 상관은 높아지지만 남는 신호 에너지가 줄어듦 → &#39;상관계수&#39;와 &#39;남는 에너지 비율&#39;을 함께 그려 균형점(SLFI는 CC 0.5~1.0, 신호 에너지 약 절반 유지)을 고름. 임계값을 감으로 정하지 않고 그래프로 설명할 수 있게 함</div><div>상향 연속 높이: 높일수록 얕은 잡음은 줄지만 해상도가 떨어짐 → 상관계수 변화 곡선이 꺾이는 지점(1,500 m)을 계산해 선택</div><div>검증 기준: 같은 데이터로 만든 기준은 검증이 될 수 없다고 보고, 해석법이 다른 독립 모델 3개와 공간⁠·​측선⁠·​3D 밀도 단면으로 비교 — 기준을 구하기 어려운 대신 순환 검증을 피함</div></div></div>  <div class="foot"><span>이영주 · AI · 데이터 엔지니어 · 0ju12.github.io</span><span>16 / 16</span></div>
 </section>
 <style>.ar{margin:0;padding:22px 22px 18px;border-radius:22px;border:1px solid var(--line);background:var(--card)}
 .ar-t{margin:0 0 16px;font-size:14px;font-weight:800;letter-spacing:-.01em;color:var(--text)}

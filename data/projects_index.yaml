@@ -1,5 +1,20 @@
 # 디자인 시안(report · gallery · pipeline)용 프로젝트 단위 목록 — portfolio.yaml에 있는 사실만 사용
 # cat: llm | dl | data | research   (gallery 시안의 필터)
+- id: adult-lab
+  title: "어른 연습장 — 처음 겪는 일 107가지 연습"
+  org: "SSAFY 16기 최종 프로젝트"
+  period: "2026.12"
+  team: "2인 팀 · 팀장, 설계와 개발"
+  cat: [llm]
+  metric: { value: "107가지", label: "연습 상황" }
+  flow: ["상황 고르기", "직접 말하고 고르기", "서버 채점", "근거와 함께 결과 확인"]
+  oneliner: "처음 겪는 일을 직접 말하고 고르며 연습하는 웹 서비스. 점수는 서버가 계산하고 AI는 설명과 힌트만 맡음"
+  points:
+    - "점수·금액·진행은 서버 규칙으로만 계산"
+    - "상황 82가지는 JSON 파일 하나씩으로 추가"
+    - "AI나 외부 API가 멈춰도 준비된 답으로 끝까지 진행"
+  stack: [Python, Django, Django REST Framework, FastAPI, JavaScript, Three.js, SQLite, Docker, Playwright]
+  activity: adult-lab
 - id: vqa
   title: "VQA 챌린지 — 멀티모델 확률 앙상블"
   org: "SSAFY 16기 AI 챌린지"

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adulting Practice Book — a simulation of 107 first-time situations (Django · FastAPI · Three.js) — Young-Ju Lee</title>
+<meta name="description" content="A Korean web service where people practise 107 situations in job interviews, living alone, accidents, contracts and work life, then see a server-graded result with reasons. I designed and developed it in a team of two">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Young-Ju Lee — Portfolio">
+<meta property="og:title" content="Adulting Practice Book — a simulation of 107 first-time situations (Django · FastAPI · Three.js) — Young-Ju Lee">
+<meta property="og:description" content="A Korean web service where people practise 107 situations in job interviews, living alone, accidents, contracts and work life, then see a server-graded result with reasons. I designed and developed it in a team of two">
+<meta property="og:url" content="https://0ju12.github.io/projects/adult-lab-en.html">
+<link rel="canonical" href="https://0ju12.github.io/projects/adult-lab-en.html">
+<meta property="og:image" content="https://0ju12.github.io/og/adult-lab-en.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#18181b">
+<script>/* 방문 수 집계 (가입 없는 공개 카운터, 쿠키 없음, 숫자만 올림). 본인 기기 제외: 주소 뒤에 ?nostat=1 을 한 번 붙여 열기 */
+(function(){try{var L=localStorage,S=sessionStorage;if(location.search.indexOf('nostat=1')>-1)L.setItem('nostat','1');if(location.search.indexOf('nostat=0')>-1)L.removeItem('nostat');
+if(L.getItem('nostat')||navigator.webdriver||!/github\.io$/.test(location.hostname)||/bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent))return;
+var B='https://abacus.jasoncameron.dev/hit/pf-3c8cffe9/',h=function(k){try{fetch(B+encodeURIComponent(k.slice(0,60)),{keepalive:true}).catch(function(){})}catch(e){}};
+var p=location.pathname.replace(/^\/+|\/+$/g,'').replace(/\.html$/,'').replace(/\//g,'.')||'home';if(p==='index')p='home';
+var d=new Date().toISOString().slice(0,10).replace(/-/g,'');
+if(!S.getItem('st:'+p)){S.setItem('st:'+p,'1');h('p.'+p);h('d.'+d);if(!S.getItem('st:v')){S.setItem('st:v','1');h('v.'+d);h('v.all')}}
+window.stat=function(e){if(!S.getItem('se:'+e)){S.setItem('se:'+e,'1');h('e.'+e)}};
+document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a[href]');if(!a)return;var u=a.getAttribute('href');
+if(/resume|cv[./]/.test(u))stat('resume');else if(/github\.com/.test(u))stat('github');else if(/doi\.org|koreascience/.test(u))stat('paper');else if(/^mailto:/.test(u))stat('mail');else if(/linkedin/.test(u))stat('linkedin');else if(/data-projects|\/demo/.test(u))stat('demo')},true);
+}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/vendor/pretendard/pretendardvariable-dynamic-subset.css">
+<style>
+:root{--bg:#f7f7f8;--text:#18181b;--muted:#5f5f68;--faint:#6a6a74;--line:#e4e4e8;--card:#fff;--ink:#18181b;--on-ink:#fafafa;--accent:#4453e6;--on-accent:#fff;--chip:#f1f1f4;--soft:#eef1ff;--pos:#16a34a;--neg:#db2777;--shadow:0 1px 2px rgba(0,0,0,.04),0 18px 48px -18px rgba(0,0,0,.16)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0d0d10;--text:#f4f4f5;--muted:#a1a1aa;--faint:#8e8e98;--line:#27272a;--card:#17171a;--ink:#f4f4f5;--on-ink:#0d0d10;--accent:#8b97ff;--on-accent:#0d0d10;--chip:#202024;--soft:#1a1e2e;--pos:#4ade80;--neg:#f472b6;--shadow:0 18px 48px -18px rgba(0,0,0,.6)}}
+:root[data-theme="dark"]{--bg:#0d0d10;--text:#f4f4f5;--muted:#a1a1aa;--faint:#8e8e98;--line:#27272a;--card:#17171a;--ink:#f4f4f5;--on-ink:#0d0d10;--accent:#8b97ff;--on-accent:#0d0d10;--chip:#202024;--soft:#1a1e2e;--pos:#4ade80;--neg:#f472b6;--shadow:0 18px 48px -18px rgba(0,0,0,.6)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 "Pretendard Variable",Pretendard,system-ui,sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}
+.w{max-width:960px;margin:0 auto;padding:0 24px}
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar .w{display:flex;align-items:center;gap:14px;height:58px;font-size:14px;font-weight:600}
+.bar .back{margin-right:auto;text-decoration:none;display:flex;align-items:center;gap:10px;min-height:40px}
+.bar .back .avatar{width:26px;height:26px;border-radius:50%;object-fit:cover;font-size:10px}
+.bar a.l,.bar button{color:var(--muted);text-decoration:none;background:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.bar a.l:hover,.bar button:hover{color:var(--text)}
+header{padding:56px 0 28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.chips span{font-size:12.5px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--soft);color:var(--accent)}
+.chips span+span{background:var(--chip);color:var(--muted)}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.22;letter-spacing:-.045em;margin:0 0 16px}
+.lead{font-size:18.5px;color:var(--muted);margin:0 0 18px;max-width:780px}
+.meta{font-size:14px;color:var(--faint);margin-bottom:22px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts a{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 16px;border-radius:999px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--line);background:var(--card)}
+.acts a:first-child{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.acts a:hover{border-color:var(--text)}
+.keyline{display:flex;gap:10px;align-items:flex-start;font-size:16px;font-weight:700;margin:0 0 18px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);max-width:780px}
+.keyline i{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:6px;background:var(--ink);color:var(--on-ink);flex:none;margin-top:1px}
+.toc{position:sticky;top:58px;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0;margin:6px 0 0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--muted)}
+.toc a:hover{color:var(--text);border-color:var(--text)}
+.toc a.st b{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--line);color:var(--text);font-size:10.5px;margin-right:6px;vertical-align:1px}
+.toc a.on{color:var(--on-ink,#fff);background:var(--ink,#111);border-color:var(--ink,#111)}.toc a.on b{background:color-mix(in srgb,var(--bg) 30%,transparent);color:inherit}
+section,.two{scroll-margin-top:110px}
+.study .cs-top{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:12px;margin-bottom:12px}@media (max-width:720px){.study .cs-top{grid-template-columns:1fr}}.cs-big,.cs-chart,.cs-steps{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:0}.cs-big b{display:block;font-size:clamp(34px,5vw,46px);line-height:1.1;letter-spacing:-.03em;color:var(--accent);font-variant-numeric:tabular-nums}.cs-big span{display:block;margin-top:10px;font-size:14px;color:var(--muted);line-height:1.6}.cs-chart figcaption{font-size:13px;color:var(--muted);margin-bottom:10px;font-weight:600}.cs-row{display:grid;grid-template-columns:var(--lbw,84px) 1fr;align-items:center;gap:10px;font-size:13.5px;min-height:28px}.cs-row.sep{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}.cs-lb{color:var(--muted);font-weight:600}.cs-tr{position:relative;height:18px}.cs-tr:before{content:'';position:absolute;left:82%;top:-5px;bottom:-5px;border-left:1px solid var(--faint)}.cs-tr i{position:absolute;top:2px;height:14px;border-radius:4px;min-width:2px;background:var(--accent)}.cs-chart:not(.up) .cs-tr i.pos{background:var(--faint)}.cs-chart.up .cs-tr:before{left:0}.cs-row.ref .cs-tr i{background:var(--faint)}.cs-tr em{position:absolute;top:0;font-style:normal;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:18px}.cs-steps{list-style:none;display:grid;gap:0;padding:6px 20px}.cs-steps li{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.65}.cs-steps li:first-child{border-top:0}.cs-steps b{color:var(--accent);font-size:14px}.cs-link{margin:12px 0 0;font-weight:700;font-size:15px}.glance .gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.glance .gl div{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:15px;line-height:1.55}
+.glance .gl i{flex:none;font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--soft);color:var(--accent);margin-top:1px}
+details.full{margin:44px 0 0;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0 20px}
+details.full summary{cursor:pointer;font-weight:700;font-size:15px;padding:16px 0;list-style:none}
+details.full summary::-webkit-details-marker{display:none}
+details.full summary::before{content:'+ ';color:var(--muted)}
+details.full[open] summary::before{content:'– '}
+details.full h3{font-size:15px;margin:18px 0 6px}
+details.full p{margin:0;color:var(--muted);font-size:14.5px}
+details.full[open]{padding-bottom:20px}
+.media{margin:24px 0 8px}
+.media figure{margin:0;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.media img{width:100%;display:block;background:#fff}
+.media figcaption{font-size:13px;color:var(--muted);padding:12px 18px;border-top:1px solid var(--line)}
+section{padding:48px 0 0}
+section>h2{font-size:clamp(22px,2.8vw,28px);letter-spacing:-.035em;margin:0 0 4px}
+section>.sub{color:var(--faint);font-size:14px;margin:0 0 18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 24px}
+.card h3{margin:0 0 6px;font-size:13px;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
+.card p{margin:0}
+.list{list-style:none;margin:0;padding:0;counter-reset:n}
+.list li{position:relative;padding:14px 0 14px 44px;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list li::before{counter-increment:n;content:counter(n);position:absolute;left:0;top:14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;background:var(--chip);color:var(--muted)}
+.list.res li::before{content:"✓";background:var(--soft);color:var(--accent)}
+.boxed{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:6px 24px}
+.trade{display:grid;gap:12px}
+.trade div{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:16px;padding:16px 20px}
+.trade.next div{border-left-color:var(--faint)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.gallery a{text-decoration:none;color:var(--muted);font-size:12.5px}
+.gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;display:block;margin-bottom:6px;border:1px solid var(--line);background:#fff}
+/* 다크 모드: 흰 배경 그림이 튀지 않게 살짝 낮추고 테두리로 감쌈 */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.gallery img,.shot img,figure img){filter:brightness(.86) contrast(1.04);background:#e9e9ec}}
+:root[data-theme="dark"] :is(.gallery img,.shot img,figure img){filter:brightness(.86) contrast(1.04);background:#e9e9ec}
+
+.posts a{display:flex;justify-content:space-between;gap:16px;padding:16px 20px;border:1px solid var(--line);border-radius:18px;background:var(--card);text-decoration:none;margin-bottom:10px;font-weight:600}
+.posts a small{display:block;color:var(--faint);font-weight:500}
+.posts a:hover{border-color:var(--text)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:64px 0 0}
+.pn a{display:block;padding:18px 22px;border:1px solid var(--line);border-radius:20px;background:var(--card);text-decoration:none;font-weight:700;line-height:1.45}
+.pn a small{display:block;color:var(--faint);font-weight:600;font-size:12.5px;margin-bottom:4px}
+.pn a.r{text-align:right}
+.pn a:hover{border-color:var(--text)}
+footer{padding:40px 0 48px;color:var(--faint);font-size:13px;text-align:center}
+/* 구조도 */
+.diagram{margin:0;padding:24px;border-radius:22px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.dg-row{display:grid;grid-template-columns:200px 28px 1fr 28px 210px;align-items:center;gap:0}
+.dg-col{display:grid;gap:8px}
+.dg-tag{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.dg-box{padding:10px 12px;border-radius:12px;background:var(--chip);font-size:13.5px;font-weight:700;line-height:1.45}
+.dg-box.p{background:color-mix(in srgb,var(--pos) 14%,transparent)}
+.dg-box.n{background:color-mix(in srgb,var(--neg) 14%,transparent)}
+.dg-col small{font-size:12px;color:var(--muted);line-height:1.5}
+.dg-arrow{height:2px;background:var(--line);position:relative;margin:0 4px}
+.dg-arrow::after{content:"";position:absolute;right:-2px;top:-4px;border:5px solid transparent;border-left:7px solid var(--faint)}
+.dg-steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dg-steps li{display:grid;grid-template-columns:26px 1fr;column-gap:10px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.dg-steps li i{grid-row:span 3;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;background:var(--accent);color:var(--on-accent)}
+.dg-steps b{font-size:14px;line-height:1.4}
+.dg-steps small{font-size:12px;color:var(--muted);line-height:1.5}
+.dg-pair{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.dg-pair em{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px}
+.dg-pair .p{background:color-mix(in srgb,var(--pos) 16%,transparent)}
+.dg-pair .n{background:color-mix(in srgb,var(--neg) 16%,transparent)}
+.diagram figcaption{margin-top:14px;font-size:12.5px;color:var(--faint)}
+.ar{margin:0;padding:22px 22px 18px;border-radius:22px;border:1px solid var(--line);background:var(--card)}
+.ar-t{margin:0 0 16px;font-size:14px;font-weight:800;letter-spacing:-.01em;color:var(--text)}
+.ar-flow{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:22px;align-items:stretch}
+.ar-col{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ar-col:not(:last-child)::after{content:"";position:absolute;right:-17px;top:50%;border:6px solid transparent;border-left:8px solid var(--faint)}
+.ar-h{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding-bottom:6px;border-bottom:2px solid var(--line)}
+.ar-b{flex:0 0 auto;padding:10px 11px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;gap:4px}
+.ar-b b{font-size:13.5px;line-height:1.35}
+.ar-b span{font-size:11.5px;line-height:1.5;color:var(--muted)}
+.ar-b.mine{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--bg))}
+.ar-tech{display:flex;flex-wrap:wrap;gap:4px;padding-top:4px}
+.ar-tech em{font-style:normal;font-size:10.5px;font-weight:700;line-height:1.3;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--text)}
+.ar-leg{margin:12px 0 0;font-size:11.5px;color:var(--faint)}
+.ar-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--bg));vertical-align:-1px;margin-right:4px}
+.rt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rt>div{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--rc,var(--accent));border-radius:16px;padding:14px 18px}
+.rt h3{margin:0 0 6px;font-size:14px;font-weight:800;display:flex;gap:8px;align-items:center}
+.rt h3 i{font-style:normal;font-size:11px;font-weight:800;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--rc,var(--accent));color:#fff}
+.rt ul{margin:0;padding:0 0 0 16px}
+.rt li{font-size:14px;line-height:1.6;margin:4px 0}
+@media (max-width:760px){
+  .ar-flow{grid-template-columns:1fr;gap:20px}
+  .ar-col:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-17px;border:6px solid transparent;border-top:8px solid var(--faint)}
+  .rt{grid-template-columns:1fr}
+}
+
+@media (max-width:760px){
+  header{padding-top:32px}
+  .boxed{padding:2px 16px;border-radius:18px}
+  .list li{padding:12px 0 12px 36px}
+  .list li::before{top:13px;width:24px;height:24px;font-size:11.5px}
+  .acts a{height:36px;padding:0 13px;font-size:13px}
+  .lead{font-size:17px}
+  .two,.pn{grid-template-columns:1fr}
+  .pn a.r{text-align:left}
+  .dg-row{grid-template-columns:1fr;gap:8px}
+  .dg-arrow{width:2px;height:18px;margin:0 auto}
+  .dg-arrow::after{right:-4px;top:auto;bottom:-6px;border:5px solid transparent;border-top:7px solid var(--faint)}
+}
+</style>
+<style data-wrapfix>:where(html:lang(ko)) :where(body){word-break:keep-all;overflow-wrap:anywhere}:where(body){text-wrap-style:pretty}:where(h1,h2,h3,h4,h5,h6,figcaption,summary,dt,th,caption){text-wrap-style:balance}:where(pre,code,kbd,samp,textarea,input){word-break:normal;text-wrap-style:auto}:where(td,th){overflow-wrap:break-word}</style></head>
+<body>
+<nav class="bar"><div class="w"><a class="back" href="../en.html#work"><img class="avatar" src="../assets/photos/profile.jpg" alt="Young-Ju Lee Profile photo">
+← Portfolio</a><a class="l" href="adult-lab.html" hreflang="ko">한국어</a><button id="theme" type="button">Theme</button></div></nav>
+<main class="w">
+  <header>
+    <div class="chips"><span>AI project</span><span>2026.12</span><span>Team of two</span></div>
+    <h1>Adulting Practice Book — a simulation of 107 first-time situations (Django · FastAPI · Three.js)</h1>
+<p class="lead">A Korean web service where people practise 107 situations in job interviews, living alone, accidents, contracts and work life, then see a server-graded result with reasons. I designed and developed it in a team of two</p>    <div class="meta">Samsung SSAFY 16th cohort · final project · Team lead · design and development</div>
+<p class="keyline"><i>KEY</i><span>AI only explains and hints; the server computes scores, amounts and progress. If the AI or an external API stops, prepared answers carry the session to the end</span></p>  </header>
+
+  <nav class="toc" aria-label="On this page"><a href="#glance">At a glance</a><a class="st" href="#story"><b>1</b>Problem · My role</a><a class="st" href="#did"><b>2</b>What I did</a><a class="st" href="#result"><b>3</b>Results</a><a href="#tradeoffs">Decisions I made &amp; trade-offs</a><a class="st" href="#retro"><b>4</b>Retrospective</a><a href="#media">Photos &amp; figures</a></nav>
+  <div class="media" id="arch"><figure class="ar" aria-label="System architecture — Ari advises; the server grades">
+  <figcaption class="ar-t">System architecture — Ari advises; the server grades</figcaption>
+  <div class="ar-flow" style="--n:5">    <div class="ar-col"><div class="ar-h">Client</div>      <div class="ar-b mine"><b>Practice screens</b><span>3D screens for marking, choosing and speaking</span><div class="ar-tech"><em>JavaScript</em><em>Three.js</em></div></div>      <div class="ar-b mine"><b>To-do list view</b><span>For devices where 3D is slow · same grading</span><div class="ar-tech"><em>JavaScript</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">App server</div>      <div class="ar-b mine"><b>Questions &amp; grading</b><span>Rules compute scores, amounts and progress · answers stay on the server</span><div class="ar-tech"><em>Django</em><em>DRF</em></div></div>      <div class="ar-b mine"><b>Sign-in &amp; records</b><span>Token rotation and blocking · practice records</span><div class="ar-tech"><em>JWT</em><em>SQLite</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">107 situations</div>      <div class="ar-b mine"><b>Shared framework</b><span>8 action types · one JSON file per situation (82) · 25 developed individually</span><div class="ar-tech"><em>Python</em><em>JSON</em></div></div>      <div class="ar-b"><b>Planning &amp; scenarios</b><span>Situations and lines in five areas, full check (teammate)</span></div>    </div>    <div class="ar-col"><div class="ar-h">AI server</div>      <div class="ar-b mine"><b>AI gateway</b><span>Holds model keys · checks answer format · prepared answers on delay or error</span><div class="ar-tech"><em>FastAPI</em><em>GPT-6.1 Sol</em><em>Claude Opus 5.5</em></div></div>      <div class="ar-b mine"><b>Evidence search</b><span>1,250 entries on laws, support, terms and recipes · says when nothing is found</span><div class="ar-tech"><em>BM25</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">External &amp; operations</div>      <div class="ar-b mine"><b>External APIs</b><span>Places, transit, weather, video, shopping · samples or search links on failure</span><div class="ar-tech"><em>REST</em></div></div>      <div class="ar-b mine"><b>Delivery &amp; tests</b><span>365 tests · 15 browser scenarios</span><div class="ar-tech"><em>Docker Compose</em><em>nginx</em><em>pytest</em><em>Playwright</em></div></div>    </div>  </div>
+<p class="ar-leg"><i></i>My part in the team project · the pills under each box are the technologies used</p></figure>
+</div>
+
+  <section class="glance" id="glance"><h2>At a glance</h2>
+    <div class="gl"><div><i>1</i><span>A working web service with 107 situations in five areas, playable without signing in</span></div><div><i>2</i><span>365 automated tests (Django 278 · AI server 87) and 15 browser scenarios pass</span></div><div><i>3</i><span>All 82 JSON situations were played to the end at desktop, laptop and phone screen sizes</span></div></div>
+  </section>
+  <div class="two" id="story" style="margin-top:28px">
+<div class="card"><h3>Problem</h3><p>A first job and a first home bring contracts, rent transfers and team dinners all at once. Reading advice online doesn&#39;t prepare you for what to ask when the contract is in front of you. For the SSAFY final project we built a place to go through these situations beforehand.</p></div><div class="card"><h3>My role</h3><p>As lead of a two-person team I did the design and development: UI and 3D interaction, Django sign-in, storage and grading, the helper Ari and the AI server, external APIs, and delivery and test automation. My teammate planned the 107 situations, wrote the scenarios and checked every situation.</p></div>  </div>
+
+<section id="measurement"><h2>Measurement conditions</h2><div class="boxed"><b>365</b><p>Automated tests (Django 278 · AI server and models 87)</p><p>Final code of 2026-12-23, run without external API keys on prepared answers; the 15 browser scenarios are counted separately. Verifies grading rules and screen flows, not real-model answer quality, latency or learning effect. The repository is private, so the report is not linked.</p></div></section><section id="did"><h2>What I did</h2><div class="boxed"><ol class="list"><li>Separation of roles: browser → Django (questions, grading, storage) → internal AI server (FastAPI). Scores, amounts and progress come only from server rules, so the same actions always get the same score. Model keys stay on the AI server, whose port is not exposed in the Docker setup</li><li>Content apart from screens: actions are grouped into 8 types (talk, pick, sort, order, mark, fill, look, split), so a new situation is one JSON file. 82 situations were added this way; 25 that need 3D handling have their own screens and grading</li><li>Protected answers: answers and points stay on the server, and automated tests check that no score, reason or answer is mixed into what the screen receives. Situation files are checked for missing fields and points before the tests pass</li><li>Helper Ari: looks through 668 prepared answers first, then searches 1,250 entries (laws, youth support, workplace terms, recipes) with BM25 and passes them to the AI (GPT-6.1 Sol, Claude Opus 5.5). It says so when the material has no answer, and does not store what was asked</li><li>External APIs: Kakao places, ODsay transit, weather, YouTube, shopping search and others, with a written spec of timeouts, caching and what the screen shows on failure. Every situation can be finished with no key at all, using prepared answers and samples</li><li>3D interaction: Three.js screens where you highlight a contract, cut ingredients or set up a warning triangle by hand. Slower devices get a to-do list view that uses the same grading</li><li>Fixed defects: moving between screens quickly signed users out → only a just-rotated refresh token gets a 30-second grace period, while signed-out tokens are blocked at once · Ari answered from unrelated documents that shared common words → only documents covering more than half of the question count as evidence</li><li>Emotion classifier for interview answers: trained on 36,537 sentences of the public KOTE corpus and evaluated on 4,061 held-out sentences</li><li>Use of AI: I used generative AI coding tools for the implementation and marked the AI author in commits; changes were checked with automated tests and browser runs</li></ol></div></section><section id="result"><h2>Results</h2><div class="boxed"><ul class="list res"><li>A working web service with 107 situations in five areas (interviews 20 · living alone 20 · accidents 19 · contracts 21 · work life 27), a ten-day story mode and four everyday tools</li><li>365 automated tests (Django 278 · AI server and models 87) and 15 browser scenarios pass (2026-12-23) · all 82 JSON situations played to the end at desktop, laptop and phone screen sizes</li><li>After the evidence rule changed, MRR on 6 check questions went from 0.72 to 0.89 (a small set, for reference only) · emotion classifier accuracy 0.70, macro F1 0.47</li><li>Still to verify: use by people outside the team, 3D speed across devices, and answer quality and latency with real model keys</li></ul></div></section>
+<section id="tradeoffs"><h2>Decisions I made &amp; trade-offs</h2><p class="sub">What I chose, and what I gave up for it</p><div class="trade"><div>Grading: server rules, not AI, compute scores, amounts and progress — free-form answers cannot be judged in fine detail, but the same actions always score the same and the result sheet appears even when the AI is down.</div><div>Adding situations: 8 action types and one JSON file per situation — anything outside the framework needs its own development, but 82 situations went in without building new screens.</div><div>Screens: plain JavaScript and Three.js with no build step, plus a to-do list view — two views to maintain, but slower devices can finish with the same grading.</div></div></section><section id="retro"><h2>Retrospective</h2><p class="sub">Results, what fell short, the hard parts, and what I will do better on a similar project</p><div class="rt">
+  <div style="--rc:#16a34a"><h3><i>1</i>Results</h3><ul><li>A working web service with 107 situations in five areas, playable without signing in</li><li>365 automated tests and 15 browser scenarios pass · all 82 JSON situations finished at three screen sizes</li></ul></div>
+  <div style="--rc:#d97706"><h3><i>2</i>What fell short</h3><ul><li>Nobody outside the team has tried it yet, so whether practising really helps is not confirmed</li><li>The emotion classifier is weak on emotions with few sentences (F1 0.24 for anxiety, 0.14 for hurt)</li></ul></div>
+  <div style="--rc:#db2777"><h3><i>3</i>Conflicts, obstacles &amp; how they were resolved</h3><ul><li>More features brought more unexpected errors → built browser checks that play situations to the end and re-ran them after fixes</li><li>Connecting many external APIs into one service was hard → set a timeout for each API and documented what the screen shows on failure</li></ul></div>
+  <div style="--rc:#4453e6"><h3><i>4</i>On a similar project next time</h3><ul><li>Start with fewer features and add more only after confirming they run reliably</li><li>Show the first few situations to users early instead of waiting for the finished service</li></ul></div>
+</div>
+</section>
+
+<section id="media"><h2>Photos &amp; figures</h2><div class="gallery"><a href="../assets/photos/adult-lab/결과지_서버가_매긴_점수와_항목별_이유.jpg" target="_blank" rel="noopener"><img src="../assets/photos/adult-lab/결과지_서버가_매긴_점수와_항목별_이유.jpg" alt="" loading="lazy">Result sheet — server grading with a reason for each item<small style="display:block;color:var(--faint);font-size:11.5px;margin-top:2px">People, companies and documents are fictional · character models: Microsoft Rocketbox (MIT)</small></a><a href="../assets/photos/adult-lab/근로계약서에서_안내문과_다른_조항에_형광펜_긋기.jpg" target="_blank" rel="noopener"><img src="../assets/photos/adult-lab/근로계약서에서_안내문과_다른_조항에_형광펜_긋기.jpg" alt="" loading="lazy">Employment contract — highlighting clauses that differ from the offer<small style="display:block;color:var(--faint);font-size:11.5px;margin-top:2px">People, companies and documents are fictional · character models: Microsoft Rocketbox (MIT)</small></a><a href="../assets/photos/adult-lab/냉장고_털어_저녁_한_끼.jpg" target="_blank" rel="noopener"><img src="../assets/photos/adult-lab/냉장고_털어_저녁_한_끼.jpg" alt="" loading="lazy">Dinner from the fridge — cooking the chosen ingredients<small style="display:block;color:var(--faint);font-size:11.5px;margin-top:2px">People, companies and documents are fictional · character models: Microsoft Rocketbox (MIT)</small></a><a href="../assets/photos/adult-lab/면접장_세_면접관_앞에서_답_고르기.jpg" target="_blank" rel="noopener"><img src="../assets/photos/adult-lab/면접장_세_면접관_앞에서_답_고르기.jpg" alt="" loading="lazy">Job interview — choosing an answer in front of three interviewers<small style="display:block;color:var(--faint);font-size:11.5px;margin-top:2px">People, companies and documents are fictional · character models: Microsoft Rocketbox (MIT)</small></a><a href="../assets/photos/adult-lab/아리에게_물어보기_(로그인_전_준비된_답).jpg" target="_blank" rel="noopener"><img src="../assets/photos/adult-lab/아리에게_물어보기_(로그인_전_준비된_답).jpg" alt="" loading="lazy">Asking Ari in the middle of a situation (prepared answer, not signed in)<small style="display:block;color:var(--faint);font-size:11.5px;margin-top:2px">People, companies and documents are fictional · character models: Microsoft Rocketbox (MIT)</small></a><a href="../assets/photos/adult-lab/어른_연습장_메인_화면_다섯_분야_107가지_상황.jpg" target="_blank" rel="noopener"><img src="../assets/photos/adult-lab/어른_연습장_메인_화면_다섯_분야_107가지_상황.jpg" alt="" loading="lazy">Adulting Practice Book — main screen with 107 situations in five areas<small style="display:block;color:var(--faint);font-size:11.5px;margin-top:2px">People, companies and documents are fictional · character models: Microsoft Rocketbox (MIT)</small></a><a href="../assets/photos/adult-lab/접촉_사고_현장_사진_남기기.jpg" target="_blank" rel="noopener"><img src="../assets/photos/adult-lab/접촉_사고_현장_사진_남기기.jpg" alt="" loading="lazy">After a fender-bender — photographing the scene<small style="display:block;color:var(--faint);font-size:11.5px;margin-top:2px">People, companies and documents are fictional · character models: Microsoft Rocketbox (MIT)</small></a><a href="../assets/photos/adult-lab/판교어_사전_메시지에서_할_일과_기한_정리(규칙).jpg" target="_blank" rel="noopener"><img src="../assets/photos/adult-lab/판교어_사전_메시지에서_할_일과_기한_정리(규칙).jpg" alt="" loading="lazy">Workplace-jargon dictionary — tasks and deadline pulled from a message by rules<small style="display:block;color:var(--faint);font-size:11.5px;margin-top:2px">Company and message are fictional</small></a></div></section>
+
+
+  <nav class="pn" aria-label="projects">
+<a href="hankki-en.html"><small>← Previous</small>Hankki — a fridge-inventory meal and workout coach agent (LangGraph · FastAPI · Android)</a><a class="r" href="posco-pospeak-en.html"><small>Next →</small>POSPEAK (KILL KONG) — Konglish → natural English correction AI (FLAN-T5 · Qwen + RAG)</a>  </nav>
+  <footer>© Young-Ju Lee · generated from data/portfolio.en.yaml</footer>
+</main>
+<script>
+(function(){var r=document.documentElement,K='theme';
+try{var s=localStorage.getItem(K);if(s)r.setAttribute('data-theme',s)}catch(e){}
+var b=document.getElementById('theme');if(b)b.addEventListener('click',function(){
+var c=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+var n=c==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}});
+document.querySelectorAll('[data-expand]').forEach(function(btn){btn.addEventListener('click',function(){
+var t=document.getElementById(btn.dataset.expand);var open=t.hasAttribute('hidden');
+if(open){t.removeAttribute('hidden')}else{t.setAttribute('hidden','')}
+btn.setAttribute('aria-expanded',open);btn.querySelector('span').textContent=open?'Close':'Details';});});
+})();
+</script>
+<script>(function(){var ls=[].slice.call(document.querySelectorAll('.toc a[href^="#"]'));if(!('IntersectionObserver' in window)||!ls.length)return;var cur=null;var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var id='#'+e.target.id;ls.forEach(function(a){var on=a.getAttribute('href')===id;a.classList.toggle('on',on);if(on&&cur!==a){cur=a;a.scrollIntoView({block:'nearest',inline:'center'})}})}})},{rootMargin:'-30% 0px -60% 0px'});ls.forEach(function(a){var s=document.querySelector(a.getAttribute('href'));if(s)io.observe(s)})})();</script>
+<script id="wrapfix-js">(function(){var R=[[/ \u00b7 /g,'\u00a0\u00b7 '],[/ \u2014 /g,'\u00a0\u2014 '],[/ \u2192 /g,'\u00a0\u2192 '],[/ \u2013 /g,'\u00a0\u2013\u00a0'],[/([^\s\u00a0\u2060])\u00b7(?=[^\s\u00a0\u200b])/g,'$1\u2060\u00b7\u200b']];
+var SKIP=/^(SCRIPT|STYLE|PRE|CODE|TEXTAREA|INPUT|SVG|MATH|KBD|SAMP|OPTION)$/;
+function fix(root){if(!root)return;if(root.nodeType===3){one(root);return}if(root.nodeType!==1||SKIP.test(root.nodeName)||root.isContentEditable)return;
+var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){for(var p=n.parentNode;p&&p!==root.parentNode;p=p.parentNode){if(p.nodeType===1&&(SKIP.test(p.nodeName)||p.isContentEditable))return 2}return 1}}),n;while((n=w.nextNode()))one(n)}
+function one(n){var v=n.nodeValue,o=v;if(!v||v.length<3)return;for(var i=0;i<R.length;i++)v=v.replace(R[i][0],R[i][1]);if(v!==o)n.nodeValue=v}
+var q=[],t=0;function flush(){t=0;var a=q;q=[];for(var i=0;i<a.length;i++)fix(a[i])}
+function start(){fix(document.body);new MutationObserver(function(ms){for(var i=0;i<ms.length;i++)for(var j=0;j<ms[i].addedNodes.length;j++)q.push(ms[i].addedNodes[j]);if(!t)t=requestAnimationFrame(flush)}).observe(document.body,{childList:true,subtree:true})}
+if(document.body)start();else document.addEventListener('DOMContentLoaded',start)})();</script></body>
+</html>

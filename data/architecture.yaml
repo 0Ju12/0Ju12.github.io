@@ -35,6 +35,36 @@ hankki:
         - { t: "실행 기록", t_en: "Run log", d: "이벤트 버스 → 로깅 에이전트(모델 없음) → 중복·계획 밖 호출 판정", d_en: "Event bus → rule-based logging agent → flags duplicate and off-plan calls", tech: [SQLite] }
         - { t: "테스트·배포", t_en: "Tests & delivery", d: "가짜 LLM·고정 응답으로 키 없이 110개 · Docker 운영 모드 이미지", d_en: "110 tests without keys (fake LLM, fixed responses) · Docker production image", tech: [pytest, GitHub Actions, Docker] }
 
+adult-lab:
+  title: "시스템 구조 — 아리는 조언하고, 채점은 서버가"
+  title_en: "System architecture — Ari advises; the server grades"
+  cols:
+    - h: "화면"
+      h_en: "Client"
+      boxes:
+        - { t: "상황 연습 화면", t_en: "Practice screens", d: "손으로 긋고, 고르고, 말하는 3D 화면", d_en: "3D screens for marking, choosing and speaking", tech: [JavaScript, Three.js], mine: true }
+        - { t: "할 일 목록 화면", t_en: "To-do list view", d: "3D가 느린 기기용 · 같은 채점", d_en: "For devices where 3D is slow · same grading", tech: [JavaScript], mine: true }
+    - h: "앱 서버"
+      h_en: "App server"
+      boxes:
+        - { t: "출제·채점", t_en: "Questions & grading", d: "점수·금액·진행을 규칙으로 계산 · 정답은 서버에만", d_en: "Rules compute scores, amounts and progress · answers stay on the server", tech: [Django, DRF], mine: true }
+        - { t: "로그인·기록", t_en: "Sign-in & records", d: "토큰 회전과 차단 · 연습 기록 저장", d_en: "Token rotation and blocking · practice records", tech: [JWT, SQLite], mine: true }
+    - h: "상황 107가지"
+      h_en: "107 situations"
+      boxes:
+        - { t: "공통 틀", t_en: "Shared framework", d: "행동 8가지 · 상황 하나가 JSON 파일 하나(82가지) · 직접 개발 25가지", d_en: "8 action types · one JSON file per situation (82) · 25 developed individually", tech: [Python, JSON], mine: true }
+        - { t: "기획·시나리오", t_en: "Planning & scenarios", d: "다섯 분야의 상황과 대사, 전체 점검 (팀원)", d_en: "Situations and lines in five areas, full check (teammate)", tech: [] }
+    - h: "AI 서버"
+      h_en: "AI server"
+      boxes:
+        - { t: "AI 연결", t_en: "AI gateway", d: "모델 키 보관 · 답 형식 확인 · 늦거나 틀리면 준비된 답", d_en: "Holds model keys · checks answer format · prepared answers on delay or error", tech: [FastAPI, GPT-6.1 Sol, Claude Opus 5.5], mine: true }
+        - { t: "근거 검색", t_en: "Evidence search", d: "법령·지원 정책·용어·레시피 1,250건 · 없으면 없다고 답함", d_en: "1,250 entries on laws, support, terms and recipes · says when nothing is found", tech: [BM25], mine: true }
+    - h: "외부 · 운영"
+      h_en: "External & operations"
+      boxes:
+        - { t: "외부 API", t_en: "External APIs", d: "장소·대중교통·날씨·영상·쇼핑 · 실패하면 예시나 검색 링크", d_en: "Places, transit, weather, video, shopping · samples or search links on failure", tech: [REST], mine: true }
+        - { t: "배포·검사", t_en: "Delivery & tests", d: "테스트 365개 · 브라우저 시나리오 15개", d_en: "365 tests · 15 browser scenarios", tech: [Docker Compose, nginx, pytest, Playwright], mine: true }
+
 data-projects:
   title: "데이터 플랫폼 구조 — 매일 수집 → 웨어하우스 → 분석·서빙 → 관제"
   title_en: "Data platform — daily ingest → warehouse → analysis & serving → monitoring"

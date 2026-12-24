@@ -20,7 +20,7 @@ class LearningTest(unittest.TestCase):
   self.assertIn('heritage',data['project_lookup']);self.assertIn('vqa',data['project_lookup'])
   self.assertNotIn('ssafy-16',data['project_lookup'])   # 관통 프로젝트는 비공개
   env=Environment(loader=FileSystemLoader(ROOT/'templates'))
-  for i in ['heritage','vqa','hankki']:
+  for i in ['heritage','vqa','hankki','adult-lab']:
    html=env.get_template('project.html.j2').render(sp=data['project_lookup'][i],group={},prev=None,next=None,related=[],en=False,**data)
    self.assertIn('성과 수치의 의미',html)
   for t in ['learning-demo.html.j2','evaluation.html.j2']:
