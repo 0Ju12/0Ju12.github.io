@@ -1,10 +1,10 @@
 /* Storage and portable backups. Legacy v1 files remain readable. */
 var KEY='interview-app-v1',S,storageNeedsRecovery=false,storageMessage='',storageSavedAt=0;
 function objectMap(x){return !!x&&typeof x==='object'&&!Array.isArray(x)}
-function blank(){return {v:1,q:{},memo:{},mt:{},star:{},starAt:{},deleted:{board:{},algo:{},opicExams:{},experiences:{},submissions:{}},days:{},mocks:[],role:'',goals:{},week:{},essay:{},answers:{},deckEdits:{},importedQuestions:{},board:[],experiences:[],submissions:[],algo:[],algoDrafts:{},sqlPractice:{},defense:{},portfolioDrafts:{},projectProof:{},reviewPlans:{},sqlExams:{},algoHide:[],ncs:[],opic:[],opicExams:[],speak:[],updatedAt:0,resetAt:0}}
+function blank(){return {v:1,q:{},memo:{},mt:{},star:{},starAt:{},deleted:{board:{},algo:{},opicExams:{},experiences:{},submissions:{}},days:{},mocks:[],role:'',goals:{},week:{},essay:{},answers:{},deckEdits:{},importedQuestions:{},board:[],experiences:[],submissions:[],algo:[],algoDrafts:{},sqlPractice:{},defense:{},portfolioDrafts:{},projectProof:{},reviewPlans:{},sqlExams:{},cs:{},algoHide:[],ncs:[],opic:[],opicExams:[],speak:[],updatedAt:0,resetAt:0}}
 function normalizeState(s){
   if(!objectMap(s))s=blank();
-  ['q','memo','mt','star','starAt','days','goals','week','essay','answers','deckEdits','importedQuestions','algoDrafts','sqlPractice','defense','portfolioDrafts','projectProof','reviewPlans','sqlExams'].forEach(function(k){if(!objectMap(s[k]))s[k]={}});
+  ['q','memo','mt','star','starAt','days','goals','week','essay','answers','deckEdits','importedQuestions','algoDrafts','sqlPractice','defense','portfolioDrafts','projectProof','reviewPlans','sqlExams','cs'].forEach(function(k){if(!objectMap(s[k]))s[k]={}});
   ['mocks','board','submissions','experiences','algo','algoHide','ncs','opic','opicExams','speak'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[]});
   if(!objectMap(s.deleted))s.deleted={};['board','algo','opicExams','experiences','submissions'].forEach(function(k){if(!objectMap(s.deleted[k]))s.deleted[k]={}});s.v=1;return s;
 }
@@ -24,10 +24,26 @@ function downloadLocalBackup(){var backup=JSON.parse(JSON.stringify(S));if(typeo
 
 function seedAlgo(){var sd=D.algo_seed||{},v=Date.parse(sd.updated||'')||1,ix={},ch=0;S.algo.forEach(function(a,i){ix[a.id]=i});(sd.items||[]).forEach(function(it){if(S.algoHide.indexOf(it.id)>=0||S.deleted.algo[it.id])return;var x=JSON.parse(JSON.stringify(it));x.ts=v;x.sv=v;if(!(it.id in ix)){ix[it.id]=S.algo.length;S.algo.push(x);ch++}else{var o=S.algo[ix[it.id]];if(o.src==='drive'&&(o.sv||o.ts||0)<v){if(o.re)x.re=o.re;['code','input','output','cases','versions','lastTests','metrics','mistakes','reviewAt','reviewCount','reviewHistory','githubSync','githubSourceSha','githubLoadedCode','githubPath'].forEach(function(k){if(o[k]!==undefined)x[k]=o[k]});x.ts=Math.max(v,o.ts||0);S.algo[ix[it.id]]=x;ch++}}});if(ch)save()}
 seedAlgo();
+/* CS 기초 루틴 기록(S.cs): 개념 id → {ts, text, diag, rating, b, started, first, last, due, spoke, n, quiz, hist} */
+function validateCS(cs){
+  var CS_DAY=/^\d{4}-\d{2}-\d{2}$/;   /* 이 파일 맨 위의 첫 읽기가 이 함수를 부르므로, 바깥 var 로 두면 아직 비어 있어 저장된 기록 전체를 읽지 못함 */
+  Object.keys(cs||{}).forEach(function(k){var v=cs[k];
+    if(!/^[a-z0-9-]{1,60}$/.test(k)||!objectMap(v)||typeof v.ts!=='number'||!Number.isFinite(v.ts)||v.ts<0)throw new Error('fmt');
+    if(v.text!=null&&(typeof v.text!=='string'||v.text.length>20000))throw new Error('fmt');
+    if(v.diag!=null&&['','weak','mid','ok'].indexOf(v.diag)<0)throw new Error('fmt');
+    if(v.rating!=null&&['again','mid','ok'].indexOf(v.rating)<0)throw new Error('fmt');
+    if(v.b!=null&&(!Number.isInteger(v.b)||v.b<0||v.b>5))throw new Error('fmt');
+    if(v.n!=null&&(!Number.isInteger(v.n)||v.n<0))throw new Error('fmt');
+    if(v.quiz!=null&&v.quiz!==0&&v.quiz!==1)throw new Error('fmt');
+    ['started','first','last','due','spoke'].forEach(function(f){if(v[f]!=null&&v[f]!==''&&(typeof v[f]!=='string'||!CS_DAY.test(v[f])))throw new Error('fmt')});
+    if(v.hist!=null&&(!Array.isArray(v.hist)||v.hist.length>60||v.hist.some(function(d){return typeof d!=='string'||!CS_DAY.test(d)})))throw new Error('fmt');
+  });
+}
 function validateState(s){
   if(!objectMap(s)||s.v!==1||!objectMap(s.q))throw new Error('fmt');
   function walk(x,depth){if(depth>30)throw new Error('fmt');if(x&&typeof x==='object')Object.keys(x).forEach(function(k){if(k==='__proto__'||k==='constructor'||k==='prototype')throw new Error('fmt');walk(x[k],depth+1)})}walk(s,0);
-  ['q','memo','mt','star','starAt','days','goals','week','essay','answers','deckEdits','importedQuestions','algoDrafts','sqlPractice','defense','portfolioDrafts','projectProof','reviewPlans','sqlExams','deleted'].forEach(function(k){if(s[k]!=null&&!objectMap(s[k]))throw new Error('fmt')});
+  ['q','memo','mt','star','starAt','days','goals','week','essay','answers','deckEdits','importedQuestions','algoDrafts','sqlPractice','defense','portfolioDrafts','projectProof','reviewPlans','sqlExams','cs','deleted'].forEach(function(k){if(s[k]!=null&&!objectMap(s[k]))throw new Error('fmt')});
+  validateCS(s.cs);
   ['mocks','board','submissions','experiences','algo','algoHide','ncs','opic','opicExams','speak'].forEach(function(k){if(s[k]!=null&&!Array.isArray(s[k]))throw new Error('fmt')});
   ['board','algo','opicExams','experiences','submissions'].forEach(function(k){(s[k]||[]).forEach(function(x){if(!objectMap(x)||typeof x.id!=='string')throw new Error('fmt')});if(s.deleted&&s.deleted[k]!=null&&!objectMap(s.deleted[k]))throw new Error('fmt')});
   ['mocks','ncs','opic','opicExams','speak'].forEach(function(k){(s[k]||[]).forEach(function(x){if(!objectMap(x))throw new Error('fmt')})});
@@ -71,7 +87,7 @@ function mergeState(target,input){
   var stars=new Set(Object.keys(b.star).concat(Object.keys(b.starAt)));stars.forEach(function(k){var ta=a.starAt[k]||0,tb=b.starAt[k]||0;if(tb>ta||(!(k in a.starAt)&&!(k in a.star))){var on=!!b.star[k];if(!!a.star[k]!==on)n++;if(on)a.star[k]=1;else delete a.star[k];a.starAt[k]=tb}});
   Object.keys(b.days).forEach(function(k){a.days[k]=Math.max(a.days[k]||0,b.days[k])});
   n+=mergeArr(a.mocks,b.mocks,function(x){return JSON.stringify(x)});a.mocks.sort(function(x,y){return String(x.d).localeCompare(String(y.d))});
-  ['goals','essay','answers','deckEdits','importedQuestions','algoDrafts','sqlPractice','defense','portfolioDrafts','projectProof','reviewPlans','sqlExams'].forEach(function(kind){Object.keys(b[kind]).forEach(function(k){var x=a[kind][k],y=b[kind][k];if(!x||(y.ts||0)>(x.ts||0)){a[kind][k]=y;n++}})});
+  ['goals','essay','answers','deckEdits','importedQuestions','algoDrafts','sqlPractice','defense','portfolioDrafts','projectProof','reviewPlans','sqlExams','cs'].forEach(function(kind){Object.keys(b[kind]).forEach(function(k){var x=a[kind][k],y=b[kind][k];if(!x||(y.ts||0)>(x.ts||0)){a[kind][k]=y;n++}})});
   Object.keys(b.week).forEach(function(w){var x=a.week[w]||(a.week[w]={});Object.keys(b.week[w]).forEach(function(k){x[k]=Math.max(x[k]||0,b.week[w][k])})});
   a.resetAt=Math.max(a.resetAt||0,b.resetAt||0);a.updatedAt=Math.max(a.updatedAt||0,b.updatedAt||0);
   Object.keys(target).forEach(function(k){delete target[k]});Object.assign(target,a);return n;

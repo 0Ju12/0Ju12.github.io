@@ -1,0 +1,120 @@
+/* ---------- CS 기초 루틴 (#/cs) ----------
+   하루 1개: 떠올려 쓰기 → 기준 정리와 비교 → 60초 소리 내어 설명 → 꼬리 질문 → 확인 문제·자기평가(간격 복습)
+   자료: data/cs_routine.yaml (D.cs) · 기록: S.cs (이 브라우저, 기존 백업·기기 옮기기에 함께 담김) */
+var CS_ROUTINE=(function(){
+ var C=D.cs||{},CON=C.concepts||[],AREAS=C.areas||[],AREA={},BY={},TARGET=(C.routine&&C.routine.week_target)||5;
+ AREAS.forEach(function(a){AREA[a.id]=a});CON.forEach(function(c){BY[c.id]=c});
+ var tick=null,rec=null,nav=0,recSeq=0,audioURL=null,reviewAt=0;
+ var STATUS={new:['시작 전','st-new'],doing:['쓰는 중','st-doing'],learning:['익히는 중','st-learn'],due:['복습 차례','st-due'],strong:['익힘','st-strong']};
+ var DIAG=[['weak','모름'],['mid','애매'],['ok','앎']];
+ function R(id){return S.cs[id]||{}}
+ function put(id,patch){var o=S.cs[id]||{};S.cs[id]=Object.assign({},o,patch,{ts:stamp(o.ts)});return save()}
+ function stop(){nav++;recSeq++;if(tick){clearInterval(tick);tick=null}if(rec){var r=rec;rec=null;try{r.stop()}catch(_){}}if(audioURL){URL.revokeObjectURL(audioURL);audioURL=null}}
+ function areaTag(c){var a=AREA[c.area]||{};return '<span class="cs-area" style="--ac:'+esc(a.color||'var(--ink)')+'">'+esc(a.name||c.area)+'</span>'}
+ function stChip(r){var s=STATUS[CS_CORE.status(r,today())]||STATUS.new;return '<span class="cs-st '+s[1]+'">'+s[0]+'</span>'}
+ function dueList(){return CS_CORE.due(CON,S.cs,today())}
+ function tabs(cur){var n=dueList().length;return '<div class="cs-tabs" role="navigation" aria-label="CS 루틴 메뉴">'+[['','오늘'],['diag','진단'],['list','전체 개념'],['review','복습'+(n?' <span class="n">'+n+'</span>':'')]].map(function(t){return '<a href="#/cs'+(t[0]?'/'+t[0]:'')+'"'+(t[0]===cur?' class="on" aria-current="page"':'')+'>'+t[1]+'</a>'}).join('')+'</div>'}
+ function stats(){
+  var day=today(),done=CON.filter(function(c){return R(c.id).first}).length,wk=CS_CORE.weekDone(S.cs,wkey()),st=CS_CORE.streak(S.cs,day),due=dueList().length;
+  var k='<div class="cs-kpis"><div class="card kpi"><b>'+st+'<span class="small">일</span></b><span>연속 루틴</span></div><div class="card kpi"><b>'+wk+'<span class="small"> / '+TARGET+'</span></b><span>이번 주 새 개념</span></div><div class="card kpi"><b>'+done+'<span class="small"> / '+CON.length+'</span></b><span>한 번 이상 끝낸 개념</span></div><div class="card kpi"><b>'+due+'</b><span>오늘 복습 차례</span></div></div>';
+  k+='<div class="cs-areas">'+CS_CORE.areaStats(AREAS,CON,S.cs).map(function(a){return '<div class="cs-ab"><span>'+esc(a.name)+'</span><div class="bar" title="끝냄 '+a.done+' / '+a.total+'"><i style="width:'+(a.total?Math.round(a.done/a.total*100):0)+'%;background:'+esc(a.color||'var(--ink)')+'"></i></div><small>'+a.done+'/'+a.total+(a.weak?' · 모름 '+a.weak:'')+'</small></div>'}).join('')+'</div>';
+  return k;
+ }
+ function head(cur,title,sub){return '<div class="cs-ui"><span class="eyebrow">CS 기초 루틴</span><h1>'+title+'</h1><p class="sub">'+sub+'</p>'+tabs(cur)}
+
+ /* ---------- 오늘 ---------- */
+ function todayView(){
+  if(!CON.length){$('#app').innerHTML=head('','CS 기초 루틴','개념 자료(data/cs_routine.yaml)가 없습니다.')+'</div>';return}
+  var p=CS_CORE.pick(CON,S.cs,today()),h=head('','오늘의 CS 개념','하루 1개, 약 '+((C.routine&&C.routine.minutes)||15)+'분. 정답을 보기 전에 먼저 내 말로 쓰고, 소리 내어 설명해 봅니다.')+stats();
+  var diagN=CON.filter(function(c){return R(c.id).diag}).length;
+  if(!diagN)h+='<div class="guide cs-tip"><b>처음이라면</b> · <a href="#/cs/diag">진단</a>에서 '+CON.length+'개를 1분 안에 모름·애매·앎으로 표시하세요. 모르는 개념부터 차례로 나옵니다.</div>';
+  if(p.state==='all'){h+='<div class="card cs-done"><h2>'+CON.length+'개를 모두 한 번씩 끝냈습니다</h2><p class="muted">이제는 복습 차례가 된 개념과 모름·애매로 평가한 개념을 다시 봅니다.</p><div class="row"><a class="btn" href="#/cs/review">복습하기</a><a class="btn ghost" href="#/cs/list">전체 개념</a></div></div></div>';$('#app').innerHTML=h;return}
+  if(p.state==='done'){var r=R(p.concept.id),nx=CS_CORE.queue(CON,S.cs)[0];
+   h+='<div class="card cs-done"><span class="eyebrow">오늘 루틴 완료</span><h2>'+esc(p.concept.title)+'</h2><p class="muted">자기평가 '+esc(CS_CORE.RATING_LABEL[r.rating]||'')+' · 다음 복습 '+esc(r.due||'')+(r.spoke===today()?' · 소리 내어 설명함':'')+'</p><div class="row">'+(nx?'<a class="btn" href="#/cs/c/'+esc(nx.id)+'">하나 더: '+esc(nx.title)+'</a>':'')+(dueList().length?'<a class="btn ghost" href="#/cs/review">복습 '+dueList().length+'개</a>':'')+'<a class="btn ghost" href="#/cs/c/'+esc(p.concept.id)+'">오늘 개념 다시 보기</a></div></div></div>';
+   $('#app').innerHTML=h;return}
+  h+=conceptHTML(p.concept,true)+'</div>';$('#app').innerHTML=h;bindConcept(p.concept,true);
+ }
+
+ /* ---------- 개념 하나: 5단계 ---------- */
+ function conceptHTML(c,routine){
+  var r=R(c.id),done=!!r.first,chk=c.check||{};
+  var h='<article class="card cs-card" data-cs="'+esc(c.id)+'"><div class="cs-ch">'+areaTag(c)+stChip(r)+(routine?'<span class="cs-today">오늘의 개념</span>':'')+'</div><h2 class="cs-title">'+esc(c.title)+'</h2>';
+  h+='<section class="cs-step"><div class="cs-sh"><span class="cs-n">1</span><b>떠올려 쓰기</b><small>정답을 보기 전에, 정의 → 왜 필요한지 → 예시 순서로 3~5문장</small></div><textarea class="field cs-text" id="cs-text" rows="6" maxlength="20000" placeholder="예: 멱등성은 같은 요청을 여러 번 보내도 결과가 한 번 보낸 것과 같은 성질입니다. 재시도할 수 있는 요청에서 필요하고…" aria-label="'+esc(c.title)+' 내 정리">'+esc(r.text||'')+'</textarea><div class="cs-meta"><output id="cs-count">'+(r.text||'').length+'자</output><span id="cs-saved" role="status"></span></div></section>';
+  h+='<section class="cs-step"><div class="cs-sh"><span class="cs-n">2</span><b>기준 정리와 비교</b><small>빠진 내용이 있으면 위 문단에 보태세요</small></div><button class="btn ghost sm" id="cs-reveal"'+(done?' hidden':'')+'>기준 정리 보기</button><div class="cs-ref" id="cs-ref"'+(done?'':' hidden')+'><p class="cs-one">'+esc(c.one)+'</p><ul class="cs-points">'+(c.points||[]).map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>'+(c.link?'<div class="cs-link"><b>내 경험과 연결</b> · '+esc(c.link)+'</div>':'')+'</div></section>';
+  h+='<section class="cs-step"><div class="cs-sh"><span class="cs-n">3</span><b>60초 소리 내어 설명</b><small>면접관에게 말하듯 결론부터. 녹음은 선택이며 백업에 담기지 않습니다</small></div><div class="row"><button class="btn ghost sm" id="cs-timer">60초 시작</button><output class="cs-clock" id="cs-clock">60</output><button class="btn ghost sm" id="cs-rec">녹음 시작</button><button class="btn ghost sm" id="cs-rec-stop" disabled>녹음 종료</button><label class="cs-spoke"><input type="checkbox" id="cs-spoke"'+(r.spoke===today()?' checked':'')+'> 소리 내어 설명했어요</label></div><p class="small muted" id="cs-rec-state" role="status"></p><div id="cs-audio"></div></section>';
+  h+='<section class="cs-step"><div class="cs-sh"><span class="cs-n">4</span><b>꼬리 질문</b><small>먼저 답해 보고 답할 방향을 펼쳐 확인하세요</small></div><ol class="cs-tails">'+(c.tails||[]).map(function(t){var i=t.indexOf('→'),q=i>0?t.slice(0,i).trim():t,a=i>0?t.slice(i+1).trim():'';return '<li><b>'+esc(q)+'</b>'+(a?'<details><summary>답할 방향</summary><p>'+esc(a)+'</p></details>':'')+'</li>'}).join('')+'</ol></section>';
+  h+='<section class="cs-step"><div class="cs-sh"><span class="cs-n">5</span><b>확인 문제와 자기평가</b><small>평가에 따라 1·3·7·14·30일 간격으로 다시 나옵니다</small></div>';
+  if(chk.q)h+='<fieldset class="cs-quiz"><legend>'+esc(chk.q)+'</legend>'+(chk.o||[]).map(function(o,i){return '<label><input type="radio" name="cs-q" value="'+i+'"> '+esc(o)+'</label>'}).join('')+'<button class="btn ghost sm" id="cs-check" type="button">정답 확인</button><p class="cs-qr" id="cs-qr" role="status"></p></fieldset>';
+  h+='<div class="cs-rate" role="group" aria-label="자기평가"><button class="btn ghost" data-rate="again">모름 · 내일 다시</button><button class="btn ghost" data-rate="mid">애매 · 내일 다시</button><button class="btn" data-rate="ok">설명할 수 있어요</button></div>'+(done?'<p class="small muted" style="margin-top:8px">'+esc(r.first)+'에 처음 끝냄 · 최근 평가 '+esc(CS_CORE.RATING_LABEL[r.rating]||'')+' · 다음 복습 '+esc(r.due||'')+'</p>':'')+'</section>';
+  h+='<div class="cs-foot"><a href="#/questions/'+encodeURIComponent('전문지식')+'">면접 질문 은행 · 전문지식 →</a><a href="#/speak">말하기 분석 →</a><a href="#/cs/list">전체 개념 →</a></div></article>';
+  return h;
+ }
+ function bindConcept(c,routine){
+  var id=c.id,ta=$('#cs-text'),here=nav;
+  ta.oninput=function(){var o=R(id),patch={text:ta.value};if(!o.first&&!o.started)patch.started=today();$('#cs-count').textContent=ta.value.length+'자';$('#cs-saved').textContent=put(id,patch)?'저장됨':'저장 실패 · 내용을 복사해 두세요'};
+  $('#cs-reveal').onclick=function(){if(!ta.value.trim()&&!confirm('아직 아무것도 쓰지 않았습니다. 먼저 떠올려 쓰면 훨씬 오래 기억합니다. 그래도 볼까요?'))return;$('#cs-ref').hidden=false;this.hidden=true;var o=R(id);if(!o.first&&!o.started)put(id,{started:today()})};
+  $('#cs-spoke').onchange=function(){put(id,{spoke:this.checked?today():''})};
+  $('#cs-timer').onclick=function(){var b=this;if(tick){clearInterval(tick);tick=null;b.textContent='60초 다시';return}var end=Date.now()+60000;b.textContent='멈추기';
+   tick=setInterval(function(){if(here!==nav){clearInterval(tick);tick=null;return}var left=Math.max(0,Math.ceil((end-Date.now())/1000));$('#cs-clock').textContent=left;if(!left){clearInterval(tick);tick=null;b.textContent='60초 다시';$('#cs-spoke').checked=true;put(id,{spoke:today()});toast('60초 설명 끝. 빠뜨린 내용을 1번 문단에 보태세요.')}},250)};
+  $('#cs-rec').onclick=async function(){var t=++recSeq;rec=createInterviewRecorder(window);this.disabled=true;$('#cs-rec-state').textContent='마이크 권한 확인 중…';
+   try{var ok=await rec.start();if(t!==recSeq||here!==nav)return;$('#cs-rec-stop').disabled=!ok;$('#cs-rec').disabled=ok;$('#cs-rec-state').textContent=ok?'녹음 중 · 종료하면 바로 들을 수 있습니다':'녹음을 사용할 수 없습니다. 소리 내어 말하는 것만으로 충분합니다.'}
+   catch(_){if(t===recSeq&&here===nav){$('#cs-rec').disabled=false;$('#cs-rec-state').textContent='마이크 권한을 확인하세요. 녹음 없이도 계속할 수 있습니다.'}}};
+  $('#cs-rec-stop').onclick=async function(){var t=recSeq;this.disabled=true;var r=rec;rec=null;var blob=r?await r.stop():null;if(t!==recSeq||here!==nav)return;$('#cs-rec').disabled=false;if(!blob){$('#cs-rec-state').textContent='녹음 데이터가 없습니다.';return}
+   if(audioURL)URL.revokeObjectURL(audioURL);audioURL=URL.createObjectURL(blob);var box=$('#cs-audio');box.replaceChildren();var pl=document.createElement('audio');pl.controls=true;pl.src=audioURL;pl.style.maxWidth='100%';box.append(pl);$('#cs-rec-state').textContent='녹음 완료. 다시 들어 보고 막힌 부분을 1번 문단에 적으세요.';$('#cs-spoke').checked=true;put(id,{spoke:today()})};
+  var chkBtn=$('#cs-check');if(chkBtn)chkBtn.onclick=function(){var sel=$('input[name="cs-q"]:checked');if(!sel){toast('보기를 하나 고르세요.');return}var ch=c.check,ok=Number(sel.value)===ch.a;$('#cs-qr').innerHTML=(ok?'<b class="ok">정답</b>':'<b class="bad">오답</b> · 정답: '+esc(ch.o[ch.a]))+(ch.why?' — '+esc(ch.why):'');put(id,{quiz:ok?1:0})};
+  $$('[data-rate]').forEach(function(b){b.onclick=function(){
+   var o=R(id),first=!o.first,next=CS_CORE.schedule(o,b.dataset.rate,today());next.text=ta.value;delete next.started;
+   S.cs[id]=Object.assign(next,{ts:stamp(o.ts)});if(!save()){toast('저장하지 못했습니다. 백업을 확인하세요.');return}
+   if(first)wadd('cs',1);
+   toast(first?'오늘 개념 완료. 다음 복습: '+next.due:'다시 평가했습니다. 다음 복습: '+next.due);
+   if(location.hash==='#/cs'||location.hash==='#/cs/')view(['cs']);else location.hash='#/cs'}});
+ }
+ function conceptView(id){var c=BY[id];if(!c){location.hash='#/cs';return}$('#app').innerHTML=head('list',esc(c.title),'아무 개념이나 골라 같은 다섯 단계로 연습할 수 있습니다.')+conceptHTML(c,false)+'</div>';bindConcept(c,false)}
+
+ /* ---------- 진단: 전체 개념을 빠르게 모름·애매·앎으로 ---------- */
+ function diagView(){
+  var marked=CON.filter(function(c){return R(c.id).diag}).length,weak=CON.filter(function(c){return R(c.id).diag==='weak'}).length;
+  var h=head('diag','CS 기초 진단','제목만 보고 1~2초 안에 고르세요. 모름 → 애매 → 진단 안 함 → 앎 순서로 오늘의 개념이 나옵니다. 언제든 바꿀 수 있습니다.')+'<p class="small"><b>'+marked+'</b> / '+CON.length+' 표시 · 모름 '+weak+'개</p>';
+  h+=AREAS.map(function(a){return '<section class="card cs-diag"><h2 style="margin-top:0"><span class="cs-dot" style="background:'+esc(a.color||'var(--ink)')+'"></span>'+esc(a.name)+'</h2>'+CON.filter(function(c){return c.area===a.id}).map(function(c){var d=R(c.id).diag||'';
+   return '<div class="cs-dr"><span>'+esc(c.title)+(R(c.id).first?' <small class="muted">· 끝냄</small>':'')+'</span><span class="cs-seg" role="group" aria-label="'+esc(c.title)+' 진단">'+DIAG.map(function(x){return '<button type="button" data-diag="'+esc(c.id)+'" data-v="'+x[0]+'" aria-pressed="'+(d===x[0])+'" class="'+(d===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</span></div>'}).join('')+'</section>'}).join('');
+  $('#app').innerHTML=h+'<div class="row" style="margin-top:14px"><a class="btn" href="#/cs">오늘의 개념 시작</a></div></div>';
+  $$('[data-diag]').forEach(function(b){b.onclick=function(){var cur=R(b.dataset.diag).diag||'',v=b.dataset.v===cur?'':b.dataset.v;put(b.dataset.diag,{diag:v});var y=window.scrollY;diagView();window.scrollTo(0,y)}});
+ }
+
+ /* ---------- 전체 개념 ---------- */
+ function listView(){
+  var h=head('list','전체 개념 '+CON.length+'개','영역별로 상태와 내가 쓴 정리를 봅니다. 개념을 누르면 같은 다섯 단계로 연습합니다.')+'<div class="row" style="margin:0 0 14px"><button class="btn ghost sm" id="cs-export">내 CS 노트 내려받기 (Markdown)</button></div>';
+  h+=AREAS.map(function(a){return '<section class="cs-sec"><h2><span class="cs-dot" style="background:'+esc(a.color||'var(--ink)')+'"></span>'+esc(a.name)+'</h2><div class="grid g2">'+CON.filter(function(c){return c.area===a.id}).map(function(c){var r=R(c.id);
+   return '<a class="card cs-li" href="#/cs/c/'+esc(c.id)+'"><div class="cs-ch">'+stChip(r)+(r.diag?'<span class="tag">진단 '+esc({weak:'모름',mid:'애매',ok:'앎'}[r.diag])+'</span>':'')+(r.due?'<span class="tag">복습 '+esc(r.due)+'</span>':'')+'</div><b>'+esc(c.title)+'</b>'+(r.text?'<p>'+esc(r.text.slice(0,90)+(r.text.length>90?'…':''))+'</p>':'<p class="faint">아직 쓰지 않음 · 정의를 미리 보지 말고 떠올려 쓰기부터</p>')+'</a>'}).join('')+'</div></section>'}).join('');
+  $('#app').innerHTML=h+'</div>';
+  $('#cs-export').onclick=function(){SYNC.save('CS노트_'+today()+'.md',CS_CORE.toMarkdown(AREAS,CON,S.cs,today()),'text/markdown')};
+ }
+
+ /* ---------- 복습: 차례가 된 개념을 떠올려 말한 뒤 정리를 보고 다시 평가 ---------- */
+ function reviewView(){
+  var list=dueList();
+  if(!list.length){$('#app').innerHTML=head('review','복습','복습 차례가 된 개념이 없습니다.')+'<div class="card"><p class="muted" style="margin-top:0">끝낸 개념은 자기평가에 따라 1·3·7·14·30일 뒤에 여기로 돌아옵니다.</p><a class="btn" href="#/cs">오늘의 개념으로</a></div></div>';return}
+  if(reviewAt>=list.length)reviewAt=0;var c=list[reviewAt],r=R(c.id);
+  var h=head('review','복습 '+(reviewAt+1)+' / '+list.length,'먼저 제목만 보고 30초 동안 소리 내어 설명한 뒤 정리를 펼쳐 비교하세요.')+'<article class="card cs-card"><div class="cs-ch">'+areaTag(c)+stChip(r)+'</div><h2 class="cs-title">'+esc(c.title)+'</h2><button class="btn ghost sm" id="cs-rv-show">정리 펼치기</button><div id="cs-rv" hidden><div class="lbl">내가 쓴 정리</div><div class="ans">'+esc(r.text||'(쓴 내용 없음)')+'</div><div class="lbl">기준 정리</div><p class="cs-one">'+esc(c.one)+'</p><ul class="cs-points">'+(c.points||[]).map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul></div><div class="cs-rate" role="group" aria-label="복습 평가"><button class="btn ghost" data-rv="again">모름</button><button class="btn ghost" data-rv="mid">애매</button><button class="btn" data-rv="ok">설명할 수 있어요</button></div><div class="cs-foot"><a href="#/cs/c/'+esc(c.id)+'">다섯 단계로 다시 연습 →</a></div></article>';
+  $('#app').innerHTML=h+'</div>';
+  $('#cs-rv-show').onclick=function(){$('#cs-rv').hidden=false;this.hidden=true};
+  $$('[data-rv]').forEach(function(b){b.onclick=function(){var o=R(c.id),next=CS_CORE.schedule(o,b.dataset.rv,today());S.cs[c.id]=Object.assign(next,{ts:stamp(o.ts)});if(!save()){toast('저장하지 못했습니다.');return}toast('다음 복습: '+next.due);reviewView()}});
+ }
+
+ function view(p){stop();var sub=p[1]||'';if(sub==='c')return conceptView(decodeURIComponent(p[2]||''));if(sub==='diag')return diagView();if(sub==='list')return listView();if(sub==='review')return reviewView();return todayView()}
+
+ /* ---------- '오늘의 준비' 카드 ---------- */
+ function todayCard(){
+  if(!CON.length)return '';
+  var day=today(),p=CS_CORE.pick(CON,S.cs,day),due=dueList().length,st=CS_CORE.streak(S.cs,day),wk=CS_CORE.weekDone(S.cs,wkey()),nx=CS_CORE.queue(CON,S.cs)[0];
+  var title,desc,btns;
+  if(p.state==='all'){title=CON.length+'개 모두 한 번씩 끝냈습니다';desc='이제는 복습 차례가 된 개념을 다시 말해 보세요.';btns=due?'<a class="btn" href="#/cs/review">복습 '+due+'개</a>':'<a class="btn" href="#/cs/list">전체 개념</a>'}
+  else if(p.state==='done'){title='오늘 완료 · '+p.concept.title;desc=(due?'복습 차례인 개념이 '+due+'개 있습니다.':'내일 다시 볼 개념은 자동으로 복습에 올라옵니다.')+(nx?' 더 하고 싶다면 다음 개념을 이어서 할 수 있습니다.':'');btns=(due?'<a class="btn" href="#/cs/review">복습 '+due+'개</a>':'')+(nx?'<a class="btn'+(due?' ghost':'')+'" href="#/cs/c/'+esc(nx.id)+'">하나 더: '+esc(nx.title)+'</a>':'')}
+  else{title=p.concept.title;desc=esc((AREA[p.concept.area]||{}).name||'')+' · 떠올려 쓰기 → 비교 → 60초 말하기 → 꼬리 질문 → 자기평가';btns='<a class="btn" href="#/cs">'+(p.state==='doing'?'이어서 하기':'오늘 개념 시작')+'</a>'+(due?'<a class="btn ghost" href="#/cs/review">복습 '+due+'개</a>':'')}
+  return '<div class="card cs-home"><span class="eyebrow">CS 기초 루틴 · 하루 1개</span><h2>'+esc(title)+'</h2><p class="muted small">'+desc+'</p><div class="cs-hk"><span><b>'+st+'</b>일 연속</span><span>이번 주 <b>'+wk+'</b>/'+TARGET+'</span><span>복습 <b>'+due+'</b></span></div><div class="row">'+btns+'</div></div>';
+ }
+ /* '오늘의 준비'는 기존 카드를 접힌 '더 보기'로 옮기므로, CS 카드는 보이는 추천 목록 바로 아래로 꺼냄 */
+ function placeHome(){var card=document.querySelector('#app .cs-home'),anchor=document.getElementById('next-actions');if(card&&anchor){anchor.after(card);card.classList.add('cs-home-main')}}
+ window.addEventListener('pagehide',stop);
+ return {view:view,todayCard:todayCard,placeHome:placeHome,stop:stop,core:CS_CORE};
+})();
