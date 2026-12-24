@@ -39,6 +39,7 @@ export function hub(key, fetcher = (...a) => fetch(...a)) {
       if (!repo.permissions?.push) throw new HubError(1, '이 키로는 요청을 보낼 수 없어요. Contents를 Read and write로 주세요.');
     },
     state: () => call('/contents/state.json?ref=state', { raw: true, none: null }),
+    search: () => call('/contents/search.json?ref=state', { raw: true, none: null }),
     desk: () => call('/contents/desk.json?ref=state', { raw: true, none: null }),
     job: id => isId(id) ? call(`/contents/jobs/${id}.json?ref=state`, { raw: true, none: null }) : Promise.resolve(null),
     async waiting() {
@@ -77,11 +78,81 @@ export function pcStatus(state, now = Date.now()) {
   return { on: false, text: `PC 꺼짐 · ${when(seen)}부터` };
 }
 
+// ---- notes: each change is one small file that the PC writes into its inbox ----
+export const isNote = id => id.startsWith('note-');
+export const MAX_NOTE = 1000;
+const two = n => String(n).padStart(2, '0');
+export const oneLine = text => String(text).replace(/\s+/g, ' ').trim().slice(0, MAX_NOTE);
+export function newNote(act, note, changed = '', now = new Date(), id = 'note-' + crypto.randomUUID()) {
+  const at = act === 'add' ? `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())} ${two(now.getHours())}:${two(now.getMinutes())}` : `${note.day} ${note.time}`;
+  return { v: 1, id, act, at, text: act === 'add' ? oneLine(note.text) : note.text, new: oneLine(changed) };
+}
+// The PC's notes with this phone's changes that the PC has not taken yet. A change is over when the PC names its number.
+export function noteView(state, waiting, mine, now = Date.now()) {
+  const answers = new Map((state?.requests || []).map(r => [r.id, r])), open = [...(state?.notes?.open || [])], done = [...(state?.notes?.done || [])], refused = [], left = [];
+  const take = (list, day, time, text) => { const i = list.findIndex(n => n.day === day && n.time === time && n.text === text); return i < 0 ? null : list.splice(i, 1)[0]; };
+  for (const m of mine) {
+    const answer = answers.get(m.id), [day, time] = m.at.split(' ');
+    if (answer?.error) { refused.push({ id: m.id, text: m.act === 'edit' ? m.new : m.text, why: answer.error }); left.push(m); continue; }
+    if (answer || (!m.unsent && !waiting.includes(m.id) && now - (m.sent || 0) > 864e5)) continue;
+    left.push(m);
+    const note = { day, time, text: m.text, pending: true, unsent: Boolean(m.unsent) };
+    if (m.act === 'add') open.unshift(note);
+    else if (m.act === 'done') { if (take(open, day, time, m.text)) done.unshift(note); }
+    else if (m.act === 'open') { if (take(done, day, time, m.text)) open.unshift(note); }
+    else { const n = open.findIndex(x => x.day === day && x.time === time && x.text === m.text); if (n >= 0) open[n] = { ...note, text: m.new }; }
+  }
+  return { open, done, refused, left };
+}
+
+// ---- search: every word must be there, in the title or the text. Runs on the phone, so the PC may be off ----
+const plain = text => text.normalize('NFC').toLowerCase();
+export function find(items, query) {
+  const look = terms => items.map((item, n) => {
+    item.low ??= { t: plain(item.t), x: plain(item.x) };
+    let score = 0;
+    for (const term of terms) {
+      const title = item.low.t.includes(term), at = item.low.x.indexOf(term);
+      if (!title && at < 0) return null;
+      score += (title ? 5 : 0) + (at >= 0 ? 1 : 0);
+    }
+    return { n, item, score };
+  }).filter(Boolean).sort((a, b) => b.score - a.score || (b.item.d || '').localeCompare(a.item.d || ''));
+  const terms = [...new Set(plain(query).split(/\s+/).filter(Boolean))].slice(0, 8);
+  if (!terms.length) return { terms, hits: [] };
+  const hits = look(terms);
+  if (hits.length) return { terms, hits };
+  const shorter = terms.map(t => /[가-힣]$/.test(t) && t.length > 2 ? t.slice(0, -1) : t);     // "백업을" also finds "백업"
+  return { terms: shorter, hits: shorter.join() === terms.join() ? [] : look(shorter) };
+}
+export function marked(text, terms) {
+  const low = plain(text), out = [];
+  if (low.length !== text.length) return [{ text }];
+  for (let at = 0; at < text.length;) {
+    const next = terms.map(t => [low.indexOf(t, at), t.length]).filter(([i]) => i >= 0).sort((a, b) => a[0] - b[0] || b[1] - a[1])[0];
+    if (!next) { out.push({ text: text.slice(at) }); break; }
+    if (next[0] > at) out.push({ text: text.slice(at, next[0]) });
+    out.push({ text: text.slice(next[0], next[0] + next[1]), on: true }); at = next[0] + next[1];
+  }
+  return out;
+}
+export function snippet(text, terms, size = 110) {
+  const flat = text.replace(/[*`#]+/g, '').replace(/^\s*(?:[-•]|>)\s+/gm, '').replace(/[|\s]+/g, ' ').trim(), low = plain(flat);
+  const first = Math.min(...terms.map(t => low.indexOf(t)).filter(i => i >= 0), Infinity), from = first === Infinity || first < 30 ? 0 : first - 24;
+  return (from ? '… ' : '') + flat.slice(from, from + size).trim() + (flat.length > from + size ? ' …' : '');
+}
+// How many finds each of the last twelve months holds.
+export function monthsOf(hits, today) {
+  const [y, m] = today.split('-').map(Number), count = new Map();
+  for (const h of hits) { const key = (h.item.d || '').slice(0, 7); if (key) count.set(key, (count.get(key) || 0) + 1); }
+  return Array.from({ length: 12 }, (_, i) => { const d = new Date(Date.UTC(y, m - 12 + i, 1)), key = d.toISOString().slice(0, 7); return { key, label: `${d.getUTCMonth() + 1}월`, n: count.get(key) || 0 }; });
+}
+
 // What NEO is doing, for its look and the line under it. A record that the PC left behind when it went off is not "working".
 const ENDED = ['완료', '중단', '서버 재시작으로 중단', '취소됨'];
 export const MODELS = ['ChatGPT', 'Claude', 'Gemini'];
 export function doing(state, waiting = [], now = Date.now()) {
-  const taken = new Set((state?.requests || []).map(r => r.id)), left = waiting.filter(id => !taken.has(id)).length;
+  const taken = new Set((state?.requests || []).map(r => r.id)), left = waiting.filter(id => !isNote(id) && !taken.has(id)).length;
   if (!pcStatus(state, now).on) return { phase: 'offline', lit: [], line: left ? `요청 ${left}개가 PC를 기다려요` : state ? '요청을 남기면 PC를 켤 때 시작해요' : 'PC의 네오를 켜면 시작돼요' };
   const run = (state.jobs || []).filter(j => j.status && j.status !== '대기' && !ENDED.includes(j.status));
   if (run.length) return { phase: 'working', lit: MODELS.map((_, i) => i).filter(i => run.some(j => j.status.includes(MODELS[i]))), line: `${run[0].status}${run.length > 1 ? ` 외 ${run.length - 1}건` : ''}` };
@@ -93,7 +164,7 @@ export function doing(state, waiting = [], now = Date.now()) {
 export function requestList(state, waiting, sent) {
   const known = new Map((state?.requests || []).map(r => [r.id, r]));
   const jobs = new Map((state?.jobs || []).map(j => [j.id, j]));
-  const ids = [...new Set([...sent.map(s => s.id), ...waiting, ...known.keys()])];
+  const ids = [...new Set([...sent.map(s => s.id), ...waiting, ...known.keys()])].filter(id => !isNote(id));
   const titles = new Map(sent.map(s => [s.id, s.title]));
   return ids.map(id => {
     const r = known.get(id), job = r && jobs.get(r.job);
