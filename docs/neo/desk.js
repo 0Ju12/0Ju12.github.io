@@ -1,0 +1,190 @@
+// The 소식 and 준비 screens and the saved skills, drawn from desk.json (phone_desk.py on the PC writes it).
+import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR } from './core.js';
+import { $, node, item, fill, shape } from './dom.js';
+
+const EMPTY = 'PC에서 새 버전의 네오를 켜면 여기에 보여요.';
+const out = { target: '_blank', rel: 'noopener noreferrer' };
+const safe = url => /^https:\/\//.test(url || '') ? url : '';
+const share = (el, name, value) => { el.style.setProperty(name, value); return el; };
+
+// ---- 소식 ------------------------------------------------------------------------------------------------------
+let field = '', picked = -1, span = 'today', tab = 'radar', swept = false;
+const news = { desk: null, state: null };
+
+export function drawNews(desk, state) {
+  news.desk = desk; news.state = state;
+  const has = desk?.[tab];
+  for (const name of ['radar', 'github']) {
+    const on = name === tab, button = $('#tab-' + name);
+    button.setAttribute('aria-selected', on); button.tabIndex = on ? 0 : -1; $('#' + name).hidden = !on || !has;
+  }
+  $('#news-empty').hidden = Boolean(has); $('#news-empty').textContent = desk && tab === 'github' ? '아직 모은 GitHub 순위가 없어요. PC의 네오가 하루에 한 번 모아요.' : EMPTY;
+  if (has) (tab === 'radar' ? drawRadar : drawGithub)(has);
+}
+const again = () => drawNews(news.desk, news.state);
+for (const name of ['radar', 'github']) {
+  $('#tab-' + name).onclick = () => { tab = name; again(); };
+  $('#tab-' + name).onkeydown = e => { if (/^Arrow(Left|Right)$/.test(e.key)) { tab = tab === 'radar' ? 'github' : 'radar'; again(); $('#tab-' + tab).focus(); } };
+}
+
+function chips(target, list, on, choose) {
+  $(target).replaceChildren(...list.map(([key, label]) => {
+    const b = node('button', label, { type: 'button', 'aria-pressed': key === on });
+    b.onclick = () => choose(key);
+    return b;
+  }));
+}
+const videoLine = v => [v.channel, dayText(v.day)].filter(Boolean).join(', ');
+function pips(score) {
+  const el = node('span', null, { class: 'pips', role: 'img', 'aria-label': `관련도 5점 중 ${score}점` });
+  for (let i = 1; i <= 5; i++) el.append(node('i', null, i <= score ? { class: 'on' } : {}));
+  return el;
+}
+
+function drawRadar(radar) {
+  const today = news.state?.home?.today || new Date().toISOString().slice(0, 10), map = scope(radar.items, today), svg = $('#scope');
+  const C = [180, 150], R = 116, at = (angle, far) => [C[0] + Math.cos(angle * Math.PI / 180) * R * far, C[1] + Math.sin(angle * Math.PI / 180) * R * far].map(v => +v.toFixed(1));
+  if (!map.fields.some(f => f.name === field)) field = '';
+  const parts = [];
+  if (field) {                                                         // the chosen direction is lit
+    const f = map.fields.find(x => x.name === field), a = at(f.angle - map.wide / 2, 1), b = at(f.angle + map.wide / 2, 1);
+    parts.push(map.fields.length > 1 ? shape('path', { class: 'beam', d: `M${C}L${a}A${R} ${R} 0 ${map.wide > 180 ? 1 : 0} 1 ${b}Z` }) : shape('circle', { class: 'beam', cx: C[0], cy: C[1], r: R }));
+  }
+  for (const [age, label] of [[0, ''], [7, '1주'], [RIM, '2주']]) {
+    const r = R * (NEAR + (1 - NEAR) * age / RIM), corner = map.fields.length > 1 ? map.wide / 2 - 90 : -90, [tx, ty] = at(corner, r / R);
+    parts.push(shape('circle', { class: 'ring', cx: C[0], cy: C[1], r: r.toFixed(1) }));
+    if (label) parts.push(shape('text', { class: 'age', x: tx - 4, y: ty + 11, 'text-anchor': 'end' }, label));
+  }
+  parts.push(shape('text', { class: 'age now', x: C[0], y: C[1] + 4 }, '오늘'));
+  map.fields.forEach((f, i) => {
+    if (map.fields.length > 1) { const [x, y] = at(f.angle + map.wide / 2, 1), [u, v] = at(f.angle + map.wide / 2, NEAR); parts.push(shape('line', { class: 'ring', x1: u, y1: v, x2: x, y2: y })); }
+    const [x, y] = at(f.angle, 1.11), side = Math.cos(f.angle * Math.PI / 180), words = f.name.length > 6 ? f.name.split(/(?<=[·])|\s/) : [f.name];
+    const lines = words.length > 2 ? [words[0], words.slice(1).join(' ')] : words, up = Math.sin(f.angle * Math.PI / 180) < -0.5 ? (lines.length - 1) * 14 : 0;
+    const label = shape('text', { class: 'field' + (f.name === field ? ' on' : ''), 'text-anchor': side > 0.3 ? 'start' : side < -0.3 ? 'end' : 'middle' });
+    lines.forEach((l, n) => label.append(shape('tspan', { x, y: (y + 4 - up + n * 14 - (Math.abs(side) > 0.3 && !up ? (lines.length - 1) * 7 : 0)).toFixed(1) }, l)));
+    parts.push(label);
+  });
+  for (const m of [...map.marks].sort((a, b) => (a.n === picked) - (b.n === picked))) {   // the chosen mark lies on top
+    const v = radar.items[m.n], [x, y] = at(m.angle, m.far), g = shape('g', { class: ['mark', v.fresh ? 'fresh' : '', field && map.fields[m.sector].name !== field ? 'dim' : '', m.n === picked ? 'on' : ''].join(' ').trim(), tabindex: 0, role: 'button', 'aria-label': v.title });
+    share(g, '--wait', ((m.angle + 450) % 360 / 360 * 1.5).toFixed(2) + 's');
+    g.append(shape('circle', { class: 'touch', cx: x, cy: y, r: 13 }), shape('circle', { class: 'dot', cx: x, cy: y, r: m.size.toFixed(1) }));
+    g.onclick = () => { picked = m.n; again(); };
+    g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); picked = m.n; again(); $('#scope .mark.on')?.focus(); } };
+    parts.push(g);
+  }
+  if (!swept) { swept = true; svg.classList.add('sweep'); parts.push(shape('path', { class: 'arm', d: `M${C}L${C[0]} ${C[1] - R}A${R} ${R} 0 0 1 ${at(-50, 1)}Z` })); setTimeout(() => { svg.classList.remove('sweep'); svg.querySelector('.arm')?.remove(); }, 2300); }
+  svg.replaceChildren(...parts);
+
+  const v = radar.items[picked], pick = $('#scope-pick');
+  pick.replaceChildren(...(v ? [video(v, 'b')] : [node('p', radar.items.length ? '점을 누르면 어떤 영상인지 보여요. 안쪽일수록 새 영상이에요.' : '아직 찾은 영상이 없어요.')]));
+  const k = radar.kpi;
+  $('#radar-line').textContent = `채널 ${number(k.channels)}개에서 영상 ${number(k.found)}개를 찾아 ${number(k.analysed)}개를 분석했어요.` + (radar.checked ? ` 마지막 확인은 ${when(radar.checked)}이에요.` : '');
+  chips('#fields', [['', '전체'], ...map.fields.map(f => [f.name, `${f.name} ${f.n}`])], field, key => { field = key; picked = -1; again(); });
+  const list = radar.items.map((x, n) => [x, map.marks[n].sector]).filter(([, s]) => !field || map.fields[s].name === field).map(([x]) => x);
+  fill('#videos', list.sort((a, b) => (b.score || 0) - (a.score || 0) || b.day.localeCompare(a.day)).slice(0, 40).map(x => { const li = node('li'); li.append(video(x, 'span')); return li; }), '이 분야에는 아직 영상이 없어요.');
+}
+function video(v, tag) {
+  const box = node('div', null, { class: 'video' }), head = node(tag, v.title, { class: 'title' });
+  box.append(head, node('small', videoLine(v)));
+  if (v.score) box.append(pips(v.score));
+  if (v.summary) box.append(node('p', v.summary));
+  const acts = node('p', null, { class: 'acts' });
+  if (v.job) acts.append(node('a', '분석 읽기', { href: '#job/' + v.job }));
+  if (safe(v.url)) acts.append(node('a', '영상 보기', { href: v.url, ...out }));
+  if (!v.score && !v.summary) box.append(node('p', '아직 분석하지 않았어요.', { class: 'muted' }));
+  box.append(acts);
+  return box;
+}
+
+const SPANS = [['today', '오늘'], ['week', '이번 주'], ['new', '새로 나온 것']];
+function bar(label, value, part, tail, extra = 0) {
+  const row = node('div', null, { class: 'bar' }), track = node('i', null, { 'aria-hidden': 'true' });
+  if (extra) track.append(share(node('b', null, { class: 'soft' }), '--w', (extra * 100).toFixed(1) + '%'));
+  track.append(share(node('b'), '--w', (part * 100).toFixed(1) + '%'));
+  row.append(node('span', label), node('strong', value), track);
+  if (tail) row.append(node('small', tail));
+  return row;
+}
+function drawGithub(gh) {
+  $('#github-brief').hidden = !gh.lines.length; $('#github-brief').replaceChildren(...gh.lines.map(l => node('li', l)));
+  chips('#spans', SPANS, span, key => { span = key; again(); });
+  const rows = gh[span] || [], top = Math.max(1, ...rows.map(r => r.gain || 0));
+  $('#repos').replaceChildren(...rows.map((r, i) => {
+    const li = node('li'), a = node('a', null, { href: 'https://github.com/' + r.name.split('/').map(encodeURIComponent).join('/'), ...out }), [owner, repo] = r.name.split('/');
+    const name = node('span', null, { class: 'repo' }); name.append(node('span', owner + '/'), node('b', repo));
+    if (gh.mine.includes(r.name)) name.append(node('em', '관심사'));
+    a.append(node('span', i + 1, { class: 'rank' }), name, node('strong', (span === 'new' ? '★ ' : '+') + number(r.gain)), share(node('i', null, { 'aria-hidden': 'true' }), '--w', (100 * (r.gain || 0) / top).toFixed(1) + '%'));
+    if (r.text) a.append(node('p', r.text));
+    a.append(node('small', [r.language, span !== 'new' && `전체 별 ${number(r.stars)}`, r.age != null && `${r.age}일 전 공개`, span === 'today' && moveText(r.move), r.check && '별이 갑자기 늘어 확인이 필요해요'].filter(Boolean).join(', ')));
+    li.append(a); return li;
+  }));
+  const most = Math.max(1, ...gh.languages.map(l => l[1]));
+  $('#languages').replaceChildren(...gh.languages.map(([name, n]) => bar(name, '+' + number(n), n / most)));
+  $('#github-day').textContent = `${gh.day}에 모은 숫자예요.`;
+}
+
+// ---- 준비 ------------------------------------------------------------------------------------------------------
+let back = 0, chosen = '';
+const prep = { desk: null, state: null };
+export function drawPrep(desk, state) {
+  prep.desk = desk; prep.state = state;
+  const home = state?.home || {}, p = desk?.prep || {}, today = home.today || new Date().toISOString().slice(0, 10);
+  const shown = month(today, back, p.calendar, state?.applications || []);
+  $('#month-title').textContent = shown.title; $('#month-back').disabled = back >= 2; $('#month-next').disabled = back <= -1;
+  if (!shown.cells.some(c => c.key === chosen)) chosen = shown.cells.find(c => c.today)?.key || '';
+  const cells = shown.cells.map((c, i) => {
+    const b = node('button', c.day, { type: 'button', 'data-heat': c.heat, 'aria-label': dayLine(c), 'aria-pressed': c.key === chosen });
+    if (!i) share(b, '--col', shown.lead + 1);
+    if (c.today) b.classList.add('today');
+    if (c.due.length) b.classList.add('due'); else if (c.posts) b.classList.add('posting');
+    b.onclick = () => { chosen = c.key; drawPrep(prep.desk, prep.state); $('#month [aria-pressed=true]')?.focus(); };
+    return b;
+  });
+  $('#month').replaceChildren(...['월', '화', '수', '목', '금', '토', '일'].map(d => node('span', d, { 'aria-hidden': 'true' })), ...cells);
+  const day = shown.cells.find(c => c.key === chosen);
+  $('#month-day').textContent = day ? dayLine(day) : '날짜를 누르면 그날의 마감과 기록이 보여요.';
+
+  const lanes = pipeline(state?.applications || []);
+  $('#apply').replaceChildren(...(lanes.length ? [lane(lanes, today)] : [node('p', '적어 둔 지원 현황이 없어요.', { class: 'muted' })]));
+  $('#prep-note').hidden = Boolean(desk); $('#prep-note').textContent = '맞춤 공고, 연습, 익힘은 ' + EMPTY; $('#prep-desk').hidden = !desk;
+  if (!desk) return;
+  fill('#posts', (p.posts || []).map(x => post(x, today)), '지금은 맞는 공고가 없어요.');
+  fill('#picks', (p.picks || []).map(x => item(x.q, [x.why, x.c].filter(Boolean).join(', '))), '오늘 복습할 질문이 없어요.');
+  $('#weak').replaceChildren(...((p.weakness || []).length ? p.weakness.map(w => bar(w.c, `${w.solid}/${w.total}`, w.solid / w.total, w.due ? `복습할 질문 ${w.due}개` : '', w.tried / w.total)) : [node('p', '아직 연습한 질문이 없어요.', { class: 'muted' })]));
+  fill('#goals', (p.goals || home.goals || []).map(g => node('li', g)), '적어 둔 목표가 없어요.');
+}
+$('#month-back').onclick = () => { back++; drawPrep(prep.desk, prep.state); };
+$('#month-next').onclick = () => { back--; drawPrep(prep.desk, prep.state); };
+
+function lane(lanes, today) {
+  const ol = node('ol', null, { class: 'lane' });
+  for (const { stage, list } of lanes) {
+    const li = node('li'), ul = node('ul');
+    ul.append(...list.map(a => {
+      const left = a.due ? dday(a.due, today) : '', row = node('li');
+      row.append(node('b', a.name), node('span', a.role || ''), ...(left ? [node('em', left, /^D-(day|[0-3])$/.test(left) ? { class: 'soon' } : {})] : []));
+      return row;
+    }));
+    li.append(node('h3', `${stage} ${list.length}`), ul); ol.append(li);
+  }
+  return ol;
+}
+function post(x, today) {
+  const li = node('li'), box = node(safe(x.url) ? 'a' : 'div', null, { class: 'post', ...(safe(x.url) ? { href: x.url, ...out } : {}) });
+  const fit = share(node('span', x.score, { class: 'fit', role: 'img', 'aria-label': `맞는 정도 ${x.score}점` }), '--fit', x.score + '%'), text = node('span');
+  text.append(node('b', x.title), node('small', [x.co, x.end ? `${dday(x.end, today)} 마감` : '상시 모집', x.new && '오늘 올라옴'].filter(Boolean).join(', ')));
+  if (x.missing?.length) text.append(node('small', '더 필요한 것: ' + x.missing.join(', ')));
+  box.append(fit, text); li.append(box); return li;
+}
+
+// ---- saved skills ----------------------------------------------------------------------------------------------
+export function drawSkills(desk, use) {
+  const list = desk?.skills || [], routines = list.filter(s => s.routine);
+  $('#skill-box').hidden = !list.length; $('#routine-box').hidden = !routines.length;
+  if ($('#skills').childElementCount !== list.length) $('#skills').replaceChildren(...list.map(s => {
+    const b = node('button', null, { type: 'button' });
+    b.append(node('b', s.name), node('span', s.task)); b.onclick = () => use(s);
+    return b;
+  }));
+  fill('#routines', routines.map(s => item(s.name, s.routine.enabled ? s.routine.label + (s.routine.next_run ? `, 다음 실행 ${when(s.routine.next_run)}` : '') : '꺼 둔 루틴이에요')), '');
+}
