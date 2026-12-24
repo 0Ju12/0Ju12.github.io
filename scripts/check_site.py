@@ -45,7 +45,7 @@ except ImportError:
 # 3) 꼭 있어야 하는 파일
 for rel in ["index.html", "en.html", "resume.pdf", "portfolio.pdf", "resume-en.pdf", "og.png", "og-en.png", "favicon.svg",
             "apple-touch-icon.png", "study/index.html", "private/index.html", "search.json", "search-en.json",
-            "control/content.json", "control/app.js"]:
+            "control/content.json", "control/app.js", "control/still.webp", "control/still_dim.webp"]:
     if not (DOCS / rel).exists():
         errors.append(f"필수 파일 없음: {rel}")
 if not list((DOCS / "projects").glob("*.html")):

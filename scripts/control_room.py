@@ -1,7 +1,8 @@
 """관제실 버전 — 같은 포트폴리오를 3D 관제실 화면으로 보여 주는 두 번째 페이지 (docs/control/)
 
 build.py 가 부릅니다. 글과 수치는 새로 쓰지 않고 data/*.yaml 에서 뽑아 docs/control/content.json 으로 냅니다.
-그림(day·glow·aux·scr/*.webp)은 미리 만들어 둔 파일이라, 벽 화면 속 그래프는 yaml 을 고쳐도 바뀌지 않습니다.
+3D를 못 그리는 기기에는 still·still_dim.webp 를 대신 보여 줍니다.
+그림(day·glow·aux·still·scr/*.webp)은 미리 만들어 둔 파일이라, 벽 화면 속 그래프는 yaml 을 고쳐도 바뀌지 않습니다.
 """
 import json
 from pathlib import Path
@@ -70,7 +71,7 @@ def content():
              place="강릉 · 울진 · 군위 · 밀양", line=fire["tagline"] + ".", metrics=[metric("experiments", "F1 0.85")],
              groups=[dict(h="산불 네 건", items=[place(i) for i in ("gangneung", "uljin", "gunwi", "miryang")]),
                      dict(h="자세한 과정", items=[project("wildfire-capstone")])]),
-        dict(id="hankki", nav="SSAFY", when="2026.07 – 지금", title=SH["llm"]["tab"], place="SSAFY 16기 · 한국",
+        dict(id="ssafy", nav="SSAFY", when="2026.07 – 지금", title=SH["llm"]["tab"], place="SSAFY 16기 · 한국",
              line=acts["bootcamp"]["tagline"] + ".", **dict(llm, metrics=llm["metrics"] + [metric("experiments", "0.96961")]),
              groups=[dict(h="SSAFY AI 챌린지", items=rows(r for r in SH["experiments"]["rows"] if r.get("project") == "vqa"))]),
         dict(id="pospeak", nav="POSPEAK", when="2025.06 – 08", title="POSPEAK", place="포스코인재창조원 · POSTECH",

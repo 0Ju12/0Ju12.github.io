@@ -64,11 +64,14 @@ void main(){
  float n=fract(sin(dot(g,vec2(12.9898,78.233))+t)*43758.5453);o=vec4(mix(vec3(.039,.051,.063),y+(n-.5)*.012,1.),1.);
 }`;
 let gl, U = {}, W = 1, H = 1, S = 1, cur, from, to, k = 1, dur = 1, lit = 1, litTo = 1, born = 0, pan = 0, drag = null, mx = 0, my = 0, px = 0, py = 0;
-const IDS = ['quake', 'power', 'sensor', 'research', 'fire', 'hankki', 'pospeak'], inv = [];
-/* 네 꼭짓점 → 화면 좌표로 바꾸는 행렬 */
-function homography(q) {
+const IDS = ['quake', 'power', 'sensor', 'research', 'fire', 'ssafy', 'pospeak'], inv = [];
+/* 네모(0~1) → 네 꼭짓점 행렬, 그리고 그 반대 */
+function corners(q) {
   const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q, a = x1 - x2, b = x3 - x2, c = x0 - x1 + x2 - x3, d = y1 - y2, e = y3 - y2, f = y0 - y1 + y2 - y3, D = a * e - b * d, g = (c * e - b * f) / D, h = (a * f - c * d) / D;
-  const m = [x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h, 1], [A, B, C, E, F, G, I, J, K] = m;
+  const m = [x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h, 1]; return m;
+}
+function homography(q) {
+  const [A, B, C, E, F, G, I, J, K] = corners(q);
   return [F * K - G * J, C * J - B * K, B * G - C * F, G * I - E * K, A * K - C * I, C * E - A * G, E * J - F * I, B * I - A * J, A * F - B * E];
 }
 const at2 = (m, x, y) => { const w = m[6] * x + m[7] * y + m[8]; return [(m[0] * x + m[1] * y + m[2]) / w, (m[3] * x + m[4] * y + m[5]) / w]; };
@@ -83,10 +86,10 @@ function go(i) { if (i !== 'home' && !stop(i) || at === i) return; from = { ...c
 const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); return x; };
 function tex(n, im) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x) gl.texParameterf(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 8); }
 let raf = 0, last = 0;
-function wake() { if (!raf && gl && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+function wake() { if (still) return place(); if (!raf && gl && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
 document.addEventListener('visibilitychange', wake);
 function frame(ms) {
-  raf = 0; const dt = Math.min(.05, (ms - last) / 1000 || .016), t = calm ? 3 : ms / 1000; last = ms;
+  raf = 0; if (!gl) return; const dt = Math.min(.05, (ms - last) / 1000 || .016), t = calm ? 3 : ms / 1000; last = ms;
   if (k < 1) { k = Math.min(1, k + dt / dur); const e = ease(k); cur = { s: Math.exp(mix(Math.log(from.s), Math.log(to.s), e)) }; for (const n of ['cx', 'cy', 'ax', 'ay']) cur[n] = mix(from[n], to[n], e); }
   lit += (litTo - lit) * (calm ? 1 : 1 - Math.exp(-dt * 5)); px += (mx - px) * (1 - Math.exp(-dt * 4)); py += (my - py) * (1 - Math.exp(-dt * 4));
   const home = at === 'home' || at === 'me', sway = calm || !home ? 0 : 1, wide = tall() && home ? Math.max(0, .5 - W / cur.s / 2) : 0; if (wide && !drag && !calm && k >= 1) pan += dt * .012 * Math.cos(t * .16); pan = clamp(pan, -wide, wide);
@@ -97,6 +100,21 @@ function frame(ms) {
   gl.drawArrays(gl.TRIANGLES, 0, 3); if (!calm || k < 1 || Math.abs(litTo - lit) > .004) wake();
 }
 function size() { W = innerWidth; H = innerHeight; S = Math.min(devicePixelRatio, 2); const c = $('#gl'); c.width = W * S; c.height = H * S; gl.viewport(0, 0, c.width, c.height); cur = to = view(at); k = 1; wake(); }
+/* ── 3D를 못 그리는 기기 ── 미리 그려 둔 방 그림(가로세로 15%씩 여유)을 같은 시점으로 옮기고, 고른 화면만 원본을 덧댐 */
+let still = null, dim = null; const SW = 1600, SH = 1000;
+function pic(src, cls) { const i = el('img', cls); i.alt = ''; i.draggable = false; i.src = src; still.append(i); return i; }
+function plain() {
+  gl = null; still = el('div'); still.id = 'still'; const i = pic('still.webp', 'room'); $('#gl').classList.remove('on'); $('#gl').before(still); place(true);
+  return new Promise((ok, no) => { i.onload = ok; i.onerror = no; });
+}
+function place(now) {
+  cur = to = view(at); k = 1; const wide = tall() && (at === 'home' || at === 'me') ? Math.max(0, .5 - W / cur.s / 2) : 0; pan = clamp(pan, -wide, wide);
+  still.style.transition = now === true || drag ? 'none' : ''; still.style.transform = `translate(${cur.ax - (cur.cx + pan) * cur.s}px,${cur.ay - cur.cy * cur.s / 1.6}px) scale(${cur.s / SW})`;
+  if (!litTo && !dim) dim = pic('still_dim.webp', 'room dim'); if (dim) dim.style.opacity = litTo ? 0 : 1;
+  for (const i of IDS) { let s = still.querySelector('.' + i); if (i === at && !s) { s = pic(`scr/${i}.webp`, 'scr ' + i); const m = corners(D.quads[i]); s.style.transform = `matrix3d(${[m[0] * SW / 1600, m[3] * SH / 1600, 0, m[6] / 1600, m[1] * SW / 900, m[4] * SH / 900, 0, m[7] / 900, 0, 0, 1, 0, m[2] * SW, m[5] * SH, 0, 1]})`; s.onload = () => { s.style.opacity = at === i ? 1 : 0; }; } else if (s) s.style.opacity = i === at ? 1 : 0; }
+}
+addEventListener('resize', () => { if (still) { W = innerWidth; H = innerHeight; place(true); } });
+
 /* ── 손 ── */
 const cvs = $('#gl');
 function hit(e) { const x = cur.cx + pan + (e.clientX - cur.ax) / cur.s, y = cur.cy + (e.clientY - cur.ay) / (cur.s / 1.6); return IDS.find((n, i) => { const [a, b] = at2(inv[i], x, y); return a >= 0 && a <= 1 && b >= 0 && b <= 1; }); }
@@ -109,11 +127,16 @@ $('#lamp').onclick = () => { litTo = litTo > .5 ? 0 : 1; $('#lamp').textContent 
 try {
   D = await (await fetch('content.json')).json(); $('#name').textContent = D.name; $('#role').textContent = D.role; $('#pitch').textContent = D.h1.join(' '); $('#go').onclick = () => go('quake');
   for (const i of order()) { const b = el('button', '', i === 'home' ? '관제실' : i === 'me' ? '소개' : stop(i).nav); b.onclick = () => go(i); $('#gauge').append(b); } show('home');
-  gl = cvs.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!gl) throw Error('webgl2');
+  for (const n of IDS) inv.push(homography(D.quads[n])); W = innerWidth; H = innerHeight;
+  gl = cvs.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true }); if (!gl) throw Error('webgl2');
   const q = lite ? '_s' : '', im = await Promise.all([`day${q}.webp`, `glow${q}.webp`, 'aux.webp', ...IDS.map(n => `scr/${n}.webp`)].map(u => bmp(u, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })));
   const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); gl.useProgram(p);
   for (const n of ['px', 'c', 'a', 'par', 's', 'kd', 'kg', 't', 'foc', 'pw', 'pulse', 'h']) U[n] = gl.getUniformLocation(p, n); ['day', 'glow', 'aux', 's0', 's1', 's2', 's3', 's4', 's5', 's6'].forEach((n, i) => { gl.uniform1i(gl.getUniformLocation(p, n), i); tex(i, im[i]); });
-  for (const n of IDS) inv.push(homography(D.quads[n])); gl.uniformMatrix3fv(U.h, true, inv.flat());
+  gl.uniformMatrix3fv(U.h, true, inv.flat());
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const l = gl.getAttribLocation(p, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
   addEventListener('resize', size); born = performance.now() / 1000; size(); cvs.classList.add('on'); $('#load').style.opacity = 0; setTimeout(() => $('#load').remove(), 600);
-} catch (e) { console.error(e); gl = null; $('#load span').textContent = '이 기기에서는 화면을 띄우지 못했어요. 글은 그대로 읽을 수 있어요.'; $('#load div').remove(); setTimeout(() => $('#load').remove(), 5000); }
+  cvs.addEventListener('webglcontextlost', () => plain().catch(console.error));
+} catch (e) {
+  console.warn('3D 대신 그림으로 보여 줌:', e.message);
+  try { await plain(); $('#load').remove(); } catch { $('#load').classList.add('err'); $('#load span').textContent = '방 그림을 불러오지 못했어요. 글은 그대로 읽을 수 있어요.'; $('#load div').remove(); setTimeout(() => $('#load').remove(), 5000); }
+}
