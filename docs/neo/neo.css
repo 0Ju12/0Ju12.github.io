@@ -108,6 +108,7 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line)}
 /* 검색 */
 #search-form{margin-top:14px}#q{min-height:50px;padding-left:18px;border-radius:25px;font-size:17px}#search-line{margin:10px 0 0}
 .stage.when{--live:102 220 245;padding:12px 12px 8px;background:radial-gradient(90% 90% at 50% 100%,rgb(var(--live)/.13),transparent 75%),#03070c}
+#when-rest{margin:6px 2px 0;color:#9bb8c5;font-size:13px}
 #when-bars{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}#when-bars button{display:grid;grid-template-rows:16px 44px 16px;gap:3px;min-height:0;padding:0;border-radius:4px;background:none;color:#9bb8c5;font-size:11px;font-weight:600;opacity:1;text-align:center;line-height:16px;white-space:nowrap}
 #when-bars b{font-weight:600;color:#e8f6fa}#when-bars i{align-self:end;height:max(2px,var(--h));border-radius:3px 3px 0 0;background:rgb(var(--live)/.62)}#when-bars :disabled{color:#5f7a87}#when-bars :disabled i{background:rgb(var(--live)/.2)}
 #when-bars [aria-pressed=true] i{background:#ffc777}#when-bars [aria-pressed=true] span{color:#ffc777}

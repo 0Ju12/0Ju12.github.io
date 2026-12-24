@@ -26,6 +26,8 @@ export function drawSearch() {
       : list.length ? `${number(list.length)}개 찾았어요` : '찾은 기록이 없어요. 더 짧은 말로 찾아 보세요.';
 
   $('#when').hidden = !some;
+  const rest = hits.length - months.reduce((n, m) => n + m.n, 0);
+  $('#when-rest').hidden = !rest; $('#when-rest').textContent = `날짜가 없거나 1년이 넘은 ${number(rest)}개는 막대에 없어요.`;
   const top = Math.max(1, ...months.map(m => m.n));
   $('#when-bars').replaceChildren(...months.map(m => {
     const b = node('button', null, { type: 'button', 'aria-pressed': m.key === month, 'aria-label': `${m.label} ${m.n}개` }), bar = node('i');
