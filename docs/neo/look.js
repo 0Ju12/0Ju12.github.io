@@ -36,8 +36,8 @@ void main(){
 }`;
 const FRAG = `precision highp float;varying vec3 vC;uniform float uGain;void main(){gl_FragColor=vec4(vC*uGain,max(vC.r,max(vC.g,vC.b))*uGain);}`;
 
-// Draws on `canvas` and copies itself to the small round `copies`. Returns null when the browser has no WebGL.
-export function presence(canvas, copies = []) {
+// Draws on `canvas`. Returns null when the browser has no WebGL.
+export function presence(canvas) {
   const still = matchMedia('(prefers-reduced-motion:reduce)');
   const m = { t: 5, turn: 1.4, form: .2, c: [...COLORS.offline], lit: [0, 0, 0], w: Object.fromEntries(PHASES.map(p => [p, p === 'offline' ? 1 : 0])) };
   let phase = 'offline', want = [0, 0, 0], at = null, n = 0, last = 0, frame = 0;
@@ -68,20 +68,19 @@ export function presence(canvas, copies = []) {
     m.form += (1 - m.form) * (1 - Math.exp(-dt * 2));
   }
   function draw() {
-    if (!at) return;
-    const size = Math.round((canvas.clientWidth || 96) * Math.min(2, devicePixelRatio || 1));
+    if (!at || !canvas.clientWidth) return;
+    const size = Math.round(canvas.clientWidth * Math.min(2, devicePixelRatio || 1));
     if (canvas.width !== size) canvas.width = canvas.height = size;
     gl.viewport(0, 0, size, size); gl.clear(gl.COLOR_BUFFER_BIT);
-    const f = { uT: m.t, uTurn: m.turn, uVoice: 0, uForm: m.form, uListen: 0, uSpeak: 0, uThink: m.w.thinking, uWork: m.w.working, uDone: m.w.done, uFail: 0, uOff: m.w.offline, uGain: canvas.clientWidth ? .6 : .8 };
+    const f = { uT: m.t, uTurn: m.turn, uVoice: 0, uForm: m.form, uListen: 0, uSpeak: 0, uThink: m.w.thinking, uWork: m.w.working, uDone: m.w.done, uFail: 0, uOff: m.w.offline, uGain: .6 };
     for (const k in f) gl.uniform1f(at(k), f[k]);
     gl.uniform2f(at('uGaze'), 0, 0); gl.uniform3fv(at('uK'), m.c.map(v => v / 255)); gl.uniform3fv(at('uLit'), m.lit);
     gl.drawArrays(gl.LINES, 0, n);
-    for (const c of copies) { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.drawImage(canvas, 0, 0, c.width, c.height); }
   }
   function tick(now) {
     frame = 0;
-    if (document.hidden) { last = 0; return; }
-    if (now - last >= (canvas.clientWidth ? 30 : 90)) { const dt = last ? Math.min(.1, (now - last) / 1000) : .033; last = now; advance(dt); draw(); }
+    if (document.hidden || !canvas.clientWidth) { last = 0; return; }
+    if (now - last >= 30) { const dt = last ? Math.min(.1, (now - last) / 1000) : .033; last = now; advance(dt); draw(); }
     frame = requestAnimationFrame(tick);
   }
   function wake() {

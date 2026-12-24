@@ -7,7 +7,7 @@ body{margin:0;padding:0 0 calc(76px + env(safe-area-inset-bottom));background:va
 main,.top{max-width:720px;margin:0 auto;padding:0 16px}
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:none;padding-block:calc(8px + env(safe-area-inset-top)) 8px;background:#070f16;color:#e6f4f8;border-bottom:1px solid #1a3442}
 h1{display:flex;align-items:center;gap:10px;font-size:17px;margin:0}h2{font-size:16px;margin:26px 0 6px}h3{font-size:15px;margin:16px 0 6px}
-.face{width:38px;height:38px;border-radius:50%;background:#071722;box-shadow:0 0 0 1.5px rgb(var(--live));transition:box-shadow .5s}
+.face{width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 1.5px rgb(var(--live));transition:box-shadow .5s}
 a{color:var(--accent)}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .pc{margin:0;font-size:14px;color:#ffb37a;text-align:right}.pc[data-on="1"]{color:#7fdcae}
 .muted{color:var(--muted);font-size:14px}.note{color:var(--bad);min-height:1.6em}.note[data-ok="1"]{color:var(--on)}
@@ -22,7 +22,7 @@ a{color:var(--accent)}:focus-visible{outline:3px solid var(--accent);outline-off
 .turn{transform-origin:120px 120px;animation:turn 46s linear infinite}.turn.back{animation-duration:90s;animation-direction:reverse}
 @keyframes turn{to{transform:rotate(1turn)}}
 #neo{position:absolute;left:14.75%;top:15%;width:47.4%;aspect-ratio:1}
-.still{display:none}.still ellipse{fill:none;stroke:rgb(var(--live));stroke-opacity:.45}[data-still] .still{display:block}[data-still] #neo{display:none}[data-still] .face{background:radial-gradient(closest-side,#071722 26%,rgb(var(--live)) 34%,#071722 46%,rgb(var(--live)/.6) 62%,#071722 72%)}
+.still{display:none}.still ellipse{fill:none;stroke:rgb(var(--live));stroke-opacity:.45}[data-still] .still{display:block}[data-still] #neo{display:none}
 .seat{--who:#4fd6a0}.seat.claude{--who:#ff9a7a}.seat.gemini{--who:#7fb0ff}
 .dial .seat circle{fill:var(--who);stroke:var(--who);stroke-width:7;stroke-opacity:.12;opacity:.55}.seat text{fill:#9bb8c5;font-size:12.5px;font-weight:600}
 .dial .seat.on circle{opacity:1;stroke-opacity:.4;stroke-width:11}.seat.on text{fill:var(--who)}

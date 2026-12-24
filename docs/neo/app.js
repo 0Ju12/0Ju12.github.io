@@ -64,7 +64,7 @@ function rich(el, text) {
   return el;
 }
 // ---- NEO itself: the look, one line on what it is doing, and the models at work ---------------------------------
-const neo = presence($('#neo'), [document.querySelector('.face')]);
+const neo = presence($('#neo'));
 document.documentElement.toggleAttribute('data-still', !neo);
 const WORDS = { idle: '대기 중', thinking: '확인하는 중', working: '처리하는 중', done: '보냈어요', offline: 'PC 꺼짐' };
 function drawNeo() {
@@ -151,7 +151,7 @@ function setup(message = '') {
 function enter(key) {
   gate = hub(key);
   $('#setup').hidden = true; $('#app').hidden = $('#tabs').hidden = false;
-  drawNeo(); show(); look();
+  show(); drawNeo(); look();
 }
 
 $('#key-form').onsubmit = async e => {
