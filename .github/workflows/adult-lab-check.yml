@@ -1,0 +1,30 @@
+# 임시: 이 브랜치에서만 도는 화면·쪽 넘침 확인. main 에 합치지 않음
+name: adult-lab check
+on: { push: { branches: [claude/adult-lab-check] } }
+permissions: { contents: read }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: pip install pyyaml jinja2 markdown cryptography pypdf pillow
+      - run: python -m unittest discover -s tests -p 'test_*.py'
+      - run: python scripts/build.py --strict
+      - run: npm install playwright@1.47.2 && npx playwright install --with-deps chromium
+      - run: node scripts/pdf.js
+      - run: python scripts/check_site.py
+        if: always()
+      - run: node scripts/check_layout.js
+        if: always()
+      - name: pictures
+        if: always()
+        run: |
+          sudo apt-get install -y poppler-utils >/dev/null 2>&1
+          node .github/look.cjs
+          pdftoppm -r 90 -f 1 -l 1 -jpeg docs/portfolio.pdf /tmp/look/pdf || true
+          pdftoppm -r 90 -f 5 -l 6 -jpeg docs/portfolio.pdf /tmp/look/pdf || true
+          for f in /tmp/look/*; do echo "@@FILE $(basename $f)"; base64 -w 3000 $f; echo "@@END"; done
