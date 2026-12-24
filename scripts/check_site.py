@@ -44,14 +44,15 @@ except ImportError:
 
 # 3) 꼭 있어야 하는 파일
 for rel in ["index.html", "en.html", "resume.pdf", "portfolio.pdf", "resume-en.pdf", "og.png", "og-en.png", "favicon.svg",
-            "apple-touch-icon.png", "study/index.html", "private/index.html", "search.json", "search-en.json"]:
+            "apple-touch-icon.png", "study/index.html", "private/index.html", "search.json", "search-en.json",
+            "control/content.json", "control/app.js"]:
     if not (DOCS / rel).exists():
         errors.append(f"필수 파일 없음: {rel}")
 if not list((DOCS / "projects").glob("*.html")):
     errors.append("프로젝트 상세 페이지(docs/projects/*.html)가 없습니다")
 
 # 4) 링크 미리보기(Open Graph) 태그
-for rel in ["index.html", "en.html"] + [f"projects/{p.name}" for p in (DOCS / "projects").glob("*.html")]:
+for rel in ["index.html", "en.html", "control/index.html"] + [f"projects/{p.name}" for p in (DOCS / "projects").glob("*.html")]:
     html = (DOCS / rel).read_text(encoding="utf-8") if (DOCS / rel).exists() else ""
     for prop in ["og:title", "og:description", "og:image"]:
         if f'property="{prop}"' not in html:

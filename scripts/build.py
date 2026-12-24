@@ -445,11 +445,11 @@ def sitemap(data):
     urls += [f"posts/{w['slug']}.html" for w in (data.get("posts") or []) + (data.get("trend_posts") or [])]
     if data.get("trend_posts"):
         urls.append("posts/ai-trend.html")
-    urls += [d for d in ("demo.html", "demo-en.html", "brief.html", "brief-en.html") if (DOCS / d).exists()]
+    urls += [d for d in ("demo.html", "demo-en.html", "brief.html", "brief-en.html") if (DOCS / d).exists()] + ["control/"]
     xml = "\n".join(f"  <url><loc>{base}{u}</loc></url>" for u in urls)
     an = analytics()
     if an.get("counter"):   # 방문 통계 보기 페이지 (검색 제외) — 집계 대상 페이지 목록을 넣어 둠
-        keys = [(re.sub(r"\.html$", "", u).replace("/", ".") or "home", u or "index.html") for u in urls]
+        keys = [(re.sub(r"\.html$", "", u).strip("/").replace("/", ".") or "home", u or "index.html") for u in urls]
         tpl = (ROOT / "templates" / "stats.html").read_text(encoding="utf-8")
         (DOCS / "stats.html").write_text(tpl.replace("__NS__", an["counter"]).replace("__PAGES__", json.dumps(keys, ensure_ascii=False)), encoding="utf-8")
     (DOCS / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{xml}\n</urlset>\n', encoding="utf-8")
@@ -591,6 +591,8 @@ def main():
                   highlights=v.get("highlights") or data["highlights"], skills=v.get("skills") or data["skills"],
                   variant_label=v.get("label"))
         (DOCS / f"resume-{key}.html").write_text(env.get_template("resume-1page.html.j2").render(**vd), encoding="utf-8")
+    import control_room   # 같은 내용을 3D 관제실로 보여 주는 두 번째 버전 → docs/control/
+    control_room.build(env, data)
     import build_en
     build_en.main()
     import lock_resumes
