@@ -36,6 +36,15 @@
   "image": "assets/photos/hankki/card/한끼_오늘_대시보드.jpg"
  },
  {
+  "id": "adult-lab",
+  "title": "어른 연습장 — 처음 겪는 일 107가지를 미리 해 보는 시뮬레이션 (Django · FastAPI · Three.js)",
+  "tagline": "사회초년생이 처음 겪는 일 107가지를 직접 말하고 고르며 연습하는 웹 서비스",
+  "key": "AI는 설명과 힌트만 맡고 점수·금액·진행은 서버가 계산합니다. AI나 외부 API가 멈춰도 준비된 답으로 끝까지 이어 갑니다",
+  "period": "2026.12",
+  "group": "부트캠프 — SSAFY 16기 · 포스코 AI 아카데미",
+  "image": "assets/photos/adult-lab/card/어른_연습장_메인_화면.jpg"
+ },
+ {
   "id": "posco-pospeak",
   "title": "POSPEAK(KILL KONG) — 콩글리시 → 원어민 표현 교정 AI (FLAN-T5·Qwen + RAG)",
   "tagline": "콩글리시를 원어민 표현으로 바꾸는 생성 모델 + RAG",

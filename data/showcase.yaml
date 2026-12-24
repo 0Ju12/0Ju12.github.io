@@ -50,9 +50,9 @@ themes:
 
   - id: llm
     color: "#16a34a"
-    image_from: hankki
-    eyebrow: "SSAFY 16기 · 개인 프로젝트 · 2026.10 – 진행 중"
-    eyebrow_en: "SSAFY 16th · personal · Oct 2026 – present"
+    image_from: adult-lab
+    eyebrow: "SSAFY 16기 · 개인·팀 프로젝트 · 2026.10 – 진행 중"
+    eyebrow_en: "SSAFY 16th · personal & team · Oct 2026 – present"
     tab: "LLM 에이전트 · RAG"
     tab_en: "LLM agents · RAG"
     title: "결정론적 검증 계층을 갖춘 LLM 서비스"
@@ -60,9 +60,15 @@ themes:
     lead: "LLM은 자연어 이해와 응답 생성만 담당하고, 수치 계산과 근거 검증은 규칙 기반 코드가 수행합니다. 환각 인용(hallucinated citation)이나 모델 호출 실패가 발생해도 폴백(fallback) 경로로 서비스가 계속 동작하도록 설계했습니다."
     lead_en: "The LLM handles only language understanding and response generation; arithmetic and evidence checks run in rule-based code. Hallucinated citations or failed model calls fall back to a deterministic path, so the service keeps running."
     metrics:
+      - { v: "상황 107가지", v_en: "107 situations", k: "어른 연습장 · 자동 테스트 365개", k_en: "Adulting Practice Book · 365 automated tests" }
       - { v: "테스트 110개", v_en: "110 tests", k: "한끼 에이전트 자동화 테스트", k_en: "Automated tests, Hankki agent" }
       - { v: "테스트 55개", v_en: "55 tests", k: "국보 RAG 가이드 E2E 테스트 (Mock LLM)", k_en: "Heritage RAG guide, end-to-end with a mock LLM" }
     rows:
+      - project: adult-lab
+        name: "어른 연습장 — 처음 겪는 일 107가지 시뮬레이션 (SSAFY 최종 프로젝트)"
+        name_en: "Adulting Practice Book — 107 first-time situations (SSAFY final project)"
+        text: "2인 팀의 팀장으로 설계와 개발을 맡았습니다. 채점은 Django 서버가 규칙으로 하고 AI는 설명과 힌트만 맡습니다. 상황 82가지는 JSON 파일 하나씩으로 추가했습니다."
+        text_en: "I led a team of two and did the design and development. The Django server grades by rule while AI only explains and hints; 82 situations were each added as one JSON file."
       - project: hankki
         name: "한끼 — 냉장고 재고 기반 식단·운동 코치 에이전트"
         name_en: "Hankki — fridge-aware meal & exercise coach agent"
@@ -74,6 +80,7 @@ themes:
         text: "국가유산청 오픈API와 위키백과를 색인하고, 생성 답변의 [근거 N] 인용을 후처리 단계에서 검증해 실제 검색 결과와 일치하는 출처만 노출합니다."
         text_en: "Indexes the national heritage API and Wikipedia, then verifies every [source N] citation in post-processing and shows only sources that match the retrieved documents."
     links:
+      - { label: "어른 연습장 자세히", label_en: "Adulting Practice Book", project: adult-lab }
       - { label: "인용 검증 데모", label_en: "Citation-check demo", url: "demo.html", url_en: "demo-en.html" }
       - { label: "한끼 GitHub", label_en: "Hankki on GitHub", url: "https://github.com/0Ju12/ai-agents" }
 

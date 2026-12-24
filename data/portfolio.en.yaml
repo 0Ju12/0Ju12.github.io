@@ -15,6 +15,7 @@ profile:
     across both degrees: 3 papers, 6 conference presentations and an outstanding student paper award.
     At the POSCO Youth AI & Big Data Academy (with POSTECH) I built the training data and ran model experiments for an English expression correction system (FLAN-T5 + RAG) that won an Encouragement Award,
     and at the Samsung Software & AI Academy for Youth (SSAFY) I build personal projects: a RAG guide that verifies its citation numbers in code, and a fridge-life coach agent (Hankki) whose stock and portion decisions stay in code.
+    For the SSAFY final project I led a team of two and did the design and development of a web service for practising 107 first-time adult situations.
     Two research stays at the University of Calgary; ADsP (Advanced Data Analytics Semi-Professional) and SQLD (SQL Developer) certified.
   email: "iyju990312@naver.com"
   phone: ""
@@ -282,13 +283,14 @@ activities:
       - "POSPEAK: correction data and LoRA experiments; BERTScore F1 0.32 → 0.74; team award."
     brief:
       - "Hankki (solo, SSAFY AI core project 3): a fridge-inventory meal, shopping and workout coach agent — LangGraph analyse → plan → execute → judge ⟲ replan (max 3) → respond; the model interprets, picks helper tools and words the answer, while stock and portion decisions stay in code · FastAPI · SQLite · Chroma RAG (31 guide documents) · Android shell · 110 automated tests"
+      - "Adulting Practice Book (team lead of two, SSAFY final project): designed and developed a web service for practising 107 first-time situations — the Django server grades while AI only explains and hints · 82 situations added as JSON files on a shared framework · FastAPI AI server, Three.js, Docker Compose · 365 automated tests and 15 browser scenarios"
       - "SSAFY AI Challenge (VQA): Qwen/Gemma QLoRA, OCR, multi-view probability ensemble → public 0.96961"
       - "Heritage RAG guide (solo): public-API & Wikipedia collection → LangGraph RAG that shows only citations verified in code · 55 offline tests · an answer-quality evaluation harness (citation precision, refusal accuracy)"
       - "POSPEAK: correction datasets, FLAN-T5 LoRA strategy comparison (BERTScore F1 0.32 → 0.74) + RAG · award"
     tags: [Python, LangGraph, FastAPI, LLM fine-tuning, QLoRA, RAG, ChromaDB, FAISS]
     image: "assets/photos/posco-pospeak/2025-08-29_프로젝트_장려상·수료증.jpg"
     image_caption: "POSCO Youth AI & Big Data Academy — project Encouragement Award (left) and certificate of completion (right), 2025.08.29"
-    summary: A fridge-life coach agent (Hankki), a RAG guide that verifies its citations and a VQA model ensemble at SSAFY; a Konglish-correction generator with RAG at the POSCO academy
+    summary: A web service for practising first-time adult situations (Adulting Practice Book), a fridge-life coach agent (Hankki), a RAG guide that verifies its citations and a VQA model ensemble at SSAFY; a Konglish-correction generator with RAG at the POSCO academy
     projects:
       - id: hankki
         digest: {"problem": "Having tofu in the fridge doesn't tell you whether it's enough for two, whether it must be used this week, or whether there's time left to work out after cooking — each has to be checked separately", "role": "Solo · from planning and design to the agent, backend, UI and Android shell", "did": ["LangGraph flow: analyse → plan → execute → judge ⟲ replan (max 3) → verify → respond", "The model only interprets the request, picks helper tools and words the answer; code decides stock, portions, missing grams and timing", "Unregistered tools are dropped in code, and if the model fails the rule-based plan carries on", "Event bus → logging agent (no LLM) flags duplicate calls, off-plan calls, repeated failures and the replan cap", "Chroma RAG over 31 guide documents — says 'not found' instead of inventing an answer"], "result": ["Six representative scenarios (normal, replan, cap, missing key, no tool, time limit) match expected values", "Re-sending after a lost response reuses the first request ID, so records are never counted twice", "110 automated tests passing (4 needing real keys skipped) · web and Android share one API"]}
@@ -324,6 +326,38 @@ activities:
           - { label: "GitHub repository", url: "https://github.com/0Ju12/ai-agents" }
           - { label: "Validation log (Korean)", url: "https://github.com/0Ju12/ai-agents/blob/main/fridge_agent/docs/validation.md" }
           - { label: "Design (use cases, system, ERD; Korean)", url: "https://github.com/0Ju12/ai-agents/blob/main/fridge_agent/docs/design.md" }
+      - id: adult-lab
+        digest: {"problem": "Signing an employment contract or handling a fender-bender is daunting the first time, even after reading how to do it", "role": "Team lead of two · design and development (UI and 3D, Django server, AI server, external APIs, delivery and tests). My teammate planned the situations, wrote the scenarios and checked them all", "did": ["Split the browser, Django server and AI server; scores, amounts and progress come only from server rules", "Grouped user actions into 8 types so that a situation can be added as one JSON file: 82 built this way, plus 25 developed individually (107 in total)", "Helper Ari looks through 668 prepared answers → BM25 document search → an AI answer, and says so when nothing is found", "Without API keys, or when a provider is slow, prepared answers, samples and search links carry the session to the end"], "result": ["A working web service with 107 situations in five areas, playable without signing in", "365 automated tests (Django 278 · AI server 87) and 15 browser scenarios pass", "All 82 JSON situations were played to the end at desktop, laptop and phone screen sizes"]}
+        tagline: "A web service for practising 107 first-time adult situations by speaking and choosing"
+        key: "AI only explains and hints; the server computes scores, amounts and progress. If the AI or an external API stops, prepared answers carry the session to the end"
+        short: "Adulting Practice Book"
+        title: "Adulting Practice Book — a simulation of 107 first-time situations (Django · FastAPI · Three.js)"
+        type: AI project
+        org: Samsung SSAFY 16th cohort · final project
+        period: { start: "2026.12", end: "2026.12" }
+        team: "Team of two"
+        role: Team lead · design and development
+        tags: [Python, Django, Django REST Framework, FastAPI, JavaScript, Three.js, JWT, SQLite, Docker Compose, Playwright]
+        summary: A Korean web service where people practise 107 situations in job interviews, living alone, accidents, contracts and work life, then see a server-graded result with reasons. I designed and developed it in a team of two
+        star:
+          situation: "A first job and a first home bring contracts, rent transfers and team dinners all at once. Reading advice online doesn't prepare you for what to ask when the contract is in front of you. For the SSAFY final project we built a place to go through these situations beforehand."
+          task: "As lead of a two-person team I did the design and development: UI and 3D interaction, Django sign-in, storage and grading, the helper Ari and the AI server, external APIs, and delivery and test automation. My teammate planned the 107 situations, wrote the scenarios and checked every situation."
+          action:
+            - "Separation of roles: browser → Django (questions, grading, storage) → internal AI server (FastAPI). Scores, amounts and progress come only from server rules, so the same actions always get the same score. Model keys stay on the AI server, whose port is not exposed in the Docker setup"
+            - "Content apart from screens: actions are grouped into 8 types (talk, pick, sort, order, mark, fill, look, split), so a new situation is one JSON file. 82 situations were added this way; 25 that need 3D handling have their own screens and grading"
+            - "Protected answers: answers and points stay on the server, and automated tests check that no score, reason or answer is mixed into what the screen receives. Situation files are checked for missing fields and points before the tests pass"
+            - "Helper Ari: looks through 668 prepared answers first, then searches 1,250 entries (laws, youth support, workplace terms, recipes) with BM25 and passes them to the AI (GPT-6.1 Sol, Claude Opus 5.5). It says so when the material has no answer, and does not store what was asked"
+            - "External APIs: Kakao places, ODsay transit, weather, YouTube, shopping search and others, with a written spec of timeouts, caching and what the screen shows on failure. Every situation can be finished with no key at all, using prepared answers and samples"
+            - "3D interaction: Three.js screens where you highlight a contract, cut ingredients or set up a warning triangle by hand. Slower devices get a to-do list view that uses the same grading"
+            - "Fixed defects: moving between screens quickly signed users out → only a just-rotated refresh token gets a 30-second grace period, while signed-out tokens are blocked at once · Ari answered from unrelated documents that shared common words → only documents covering more than half of the question count as evidence"
+            - "Emotion classifier for interview answers: trained on 36,537 sentences of the public KOTE corpus and evaluated on 4,061 held-out sentences"
+            - "Use of AI: I used generative AI coding tools for the implementation and marked the AI author in commits; changes were checked with automated tests and browser runs"
+          result:
+            - "A working web service with 107 situations in five areas (interviews 20 · living alone 20 · accidents 19 · contracts 21 · work life 27), a ten-day story mode and four everyday tools"
+            - "365 automated tests (Django 278 · AI server and models 87) and 15 browser scenarios pass (2026-12-23) · all 82 JSON situations played to the end at desktop, laptop and phone screen sizes"
+            - "After the evidence rule changed, MRR on 6 check questions went from 0.72 to 0.89 (a small set, for reference only) · emotion classifier accuracy 0.70, macro F1 0.47"
+            - "Still to verify: use by people outside the team, 3D speed across devices, and answer quality and latency with real model keys"
+        links: []
       - id: posco-pospeak
         digest: {"problem": "Konglish and stiff formal English slip past grammar checkers", "role": "Built the correction dataset and ran model experiments for the team", "did": ["Built and cleaned word- and context-level correction pairs", "Compared 3 FLAN-T5 LoRA training strategies with BERTScore", "Final app KILL KONG: Qwen-2.5 + RAG + personal mistake notes"], "result": ["Found catastrophic forgetting in sequential training → switched to joint training", "BERTScore F1 0.32 → 0.74", "Team Encouragement Award"]}
         tagline: "Generator + RAG that rewrites Konglish into natural English"

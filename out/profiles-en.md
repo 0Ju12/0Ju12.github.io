@@ -12,7 +12,7 @@ AI & Data Engineer | M.S. (SCIE first author) · Spatiotemporal deep learning ·
 ## 2. 자기소개 / About
 
 ```
-M.S. in Environment and Energy (Jeonbuk National University, 2026) with a B.S. in Mineral Resources and Energy Engineering. As an undergraduate researcher I wrote a first-author paper interpreting seismic images of large overseas CO2 storage sites in light of plate-tectonic history, and in the IAB convergence-major capstone I designed and trained a spatiotemporal deep learning model (U-LSTM) that predicts wildfire spread. In my master's I separated overlapping gravity and magnetic signals with wavenumber-domain correlation analysis and published a first-author paper in SPE Journal (SCIE); across both degrees: 3 papers, 6 conference presentations and an outstanding student paper award. At the POSCO Youth AI & Big Data Academy (with POSTECH) I built the training data and ran model experiments for an English expression correction system (FLAN-T5 + RAG) that won an Encouragement Award, and at the Samsung Software & AI Academy for Youth (SSAFY) I build personal projects: a RAG guide that verifies its citation numbers in code, and a fridge-life coach agent (Hankki) whose stock and portion decisions stay in code. Two research stays at the University of Calgary; ADsP (Advanced Data Analytics Semi-Professional) and SQLD (SQL Developer) certified.
+M.S. in Environment and Energy (Jeonbuk National University, 2026) with a B.S. in Mineral Resources and Energy Engineering. As an undergraduate researcher I wrote a first-author paper interpreting seismic images of large overseas CO2 storage sites in light of plate-tectonic history, and in the IAB convergence-major capstone I designed and trained a spatiotemporal deep learning model (U-LSTM) that predicts wildfire spread. In my master's I separated overlapping gravity and magnetic signals with wavenumber-domain correlation analysis and published a first-author paper in SPE Journal (SCIE); across both degrees: 3 papers, 6 conference presentations and an outstanding student paper award. At the POSCO Youth AI & Big Data Academy (with POSTECH) I built the training data and ran model experiments for an English expression correction system (FLAN-T5 + RAG) that won an Encouragement Award, and at the Samsung Software & AI Academy for Youth (SSAFY) I build personal projects: a RAG guide that verifies its citation numbers in code, and a fridge-life coach agent (Hankki) whose stock and portion decisions stay in code. For the SSAFY final project I led a team of two and did the design and development of a web service for practising 107 first-time adult situations. Two research stays at the University of Calgary; ADsP (Advanced Data Analytics Semi-Professional) and SQLD (SQL Developer) certified.
 
 My main SSAFY project is Hankki, a fridge-inventory meal and workout coach agent where the model only interprets and words answers while code decides stock and portions (github.com/0Ju12/ai-agents); I also built a heritage RAG guide whose citations are re-checked in code (github.com/0Ju12/heritage-rag-guide).
 
@@ -96,6 +96,25 @@ A Korean web and Android app that works out menus, missing ingredients and the t
 ✔ Still to verify: the full path with real model, food-safety and YouTube keys; Health Connect permission revocation and notifications on a real Android device; account-level storage
 Skills: Python, LangGraph, LangChain, FastAPI, Pydantic, SQLite, ChromaDB, Android, pytest
 Details: https://0ju12.github.io/projects/hankki-en.html
+```
+
+### Adulting Practice Book — a simulation of 107 first-time situations (Django · FastAPI · Three.js)
+- **직함/역할:** Team lead · design and development
+- **회사/기관:** Samsung SSAFY 16th cohort · final project
+- **기간:** 2026.12
+- **설명:**
+```
+A Korean web service where people practise 107 situations in job interviews, living alone, accidents, contracts and work life, then see a server-graded result with reasons. I designed and developed it in a team of two
+• Separation of roles: browser → Django (questions, grading, storage) → internal AI server (FastAPI). Scores, amounts and progress come only from server rules, so the same actions always get the same score. Model keys stay on the AI server, whose port is not exposed in the Docker setup
+• Content apart from screens: actions are grouped into 8 types (talk, pick, sort, order, mark, fill, look, split), so a new situation is one JSON file. 82 situations were added this way; 25 that need 3D handling have their own screens and grading
+• Protected answers: answers and points stay on the server, and automated tests check that no score, reason or answer is mixed into what the screen receives. Situation files are checked for missing fields and points before the tests pass
+• Helper Ari: looks through 668 prepared answers first, then searches 1,250 entries (laws, youth support, workplace terms, recipes) with BM25 and passes them to the AI (GPT-6.1 Sol, Claude Opus 5.5). It says so when the material has no answer, and does not store what was asked
+✔ A working web service with 107 situations in five areas (interviews 20 · living alone 20 · accidents 19 · contracts 21 · work life 27), a ten-day story mode and four everyday tools
+✔ 365 automated tests (Django 278 · AI server and models 87) and 15 browser scenarios pass (2026-12-23) · all 82 JSON situations played to the end at desktop, laptop and phone screen sizes
+✔ After the evidence rule changed, MRR on 6 check questions went from 0.72 to 0.89 (a small set, for reference only) · emotion classifier accuracy 0.70, macro F1 0.47
+✔ Still to verify: use by people outside the team, 3D speed across devices, and answer quality and latency with real model keys
+Skills: Python, Django, Django REST Framework, FastAPI, JavaScript, Three.js, JWT, SQLite, Docker Compose, Playwright
+Details: https://0ju12.github.io/projects/adult-lab-en.html
 ```
 
 ### POSPEAK (KILL KONG) — Konglish → natural English correction AI (FLAN-T5 · Qwen + RAG)

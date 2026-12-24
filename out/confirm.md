@@ -1,5 +1,6 @@
 # 본인 확인 필요 (data/retro.yaml · data/ai_workflow.yaml 의 pending)
 
+- [ ] adult-lab — 어른 연습장 — 팀원과 의견이 갈렸던 지점과 어떻게 정했는지 (회고 셋째 칸에 추가)
 - [ ] vqa — VQA 팀 안에서 의견이 갈렸거나 역할을 조율한 사례 (갈등 칸에 추가)
 - [ ] posco-pospeak — POSPEAK 팀 안에서 의견이 갈렸거나 역할을 조율한 사례 (갈등 칸에 추가)
 - [ ] posco-pospeak — 아카데미 일정(2025.06–08) 안에서 기간 때문에 아쉬웠던 점 (아쉬운 점 칸에 추가)

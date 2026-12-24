@@ -27,6 +27,10 @@ hankki:
   meaning: Automated tests with a stand-in model and fixed provider responses (4 real-account checks run on demand)
   conditions: Final submission re-run on 2026-11-20. Six representative and eleven conversational scenarios match expected behaviour. Verifies the agent flow and judgment rules, not real-model interpretation quality, latency or user metrics. Expected vs. actual values for six representative scenarios are in the validation log.
   source: https://github.com/0Ju12/ai-agents/blob/main/fridge_agent/docs/validation.md
+adult-lab:
+  value: '365'
+  meaning: Automated tests (Django 278 · AI server and models 87)
+  conditions: Final code of 2026-12-23, run without external API keys on prepared answers; the 15 browser scenarios are counted separately. Verifies grading rules and screen flows, not real-model answer quality, latency or learning effect. The repository is private, so the report is not linked.
 posco-pospeak:
   value: BERTScore F1 0.32 → 0.74
   meaning: English-expression correction training-strategy comparison

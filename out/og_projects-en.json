@@ -36,6 +36,15 @@
   "image": "assets/photos/hankki/card/한끼_오늘_대시보드.jpg"
  },
  {
+  "id": "adult-lab-en",
+  "title": "Adulting Practice Book — a simulation of 107 first-time situations (Django · FastAPI · Three.js)",
+  "tagline": "A web service for practising 107 first-time adult situations by speaking and choosing",
+  "key": "AI only explains and hints; the server computes scores, amounts and progress. If the AI or an external API stops, prepared answers carry the session to the end",
+  "period": "2026.12",
+  "group": "Bootcamps — SSAFY · POSCO AI·BigData Academy",
+  "image": "assets/photos/adult-lab/card/어른_연습장_메인_화면.jpg"
+ },
+ {
   "id": "posco-pospeak-en",
   "title": "POSPEAK (KILL KONG) — Konglish → natural English correction AI (FLAN-T5 · Qwen + RAG)",
   "tagline": "Generator + RAG that rewrites Konglish into natural English",
