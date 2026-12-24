@@ -1,5 +1,5 @@
 // Drawing helpers: text and elements only, never HTML.
-import { inline } from './core.js';
+import { inline, blocks } from './core.js';
 
 export const $ = s => document.querySelector(s);
 export function node(tag, text, attrs = {}) {
@@ -21,6 +21,13 @@ export function rich(el, text) {
     else el.append(node(p.tag, p.text, p.href ? { href: p.href, target: '_blank', rel: 'noopener noreferrer' } : {}));
   }
   return el;
+}
+export function article(target, text) {
+  $(target).replaceChildren(...blocks(text).map(b => {
+    if (b.kind === 'ul') { const ul = node('ul'); ul.append(...b.items.map(t => rich(node('li'), t))); return ul; }
+    if (b.kind === 'pre') return node('pre', b.text);
+    return rich(node(b.kind === 'h' ? 'h3' : 'p', null, b.kind === 'p' ? { class: 'plain' } : {}), b.text);
+  }));
 }
 const SVG = 'http://www.w3.org/2000/svg';
 export function shape(tag, attrs = {}, text) {

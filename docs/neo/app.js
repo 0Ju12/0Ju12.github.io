@@ -1,6 +1,8 @@
-import { hub, newRequest, pcStatus, requestList, dday, blocks, doing, dbTime } from './core.js';
-import { $, node, item, fill, rich } from './dom.js';
+import { hub, newRequest, pcStatus, requestList, dday, doing, dbTime } from './core.js';
+import { $, node, item, fill, article } from './dom.js';
 import { drawNews, drawPrep, drawSkills } from './desk.js';
+import { drawNotes, sendNotes, forgetNotes, unsentNotes } from './notes.js';
+import { drawSearch, drawDoc, giveSearch } from './search.js';
 import { presence } from './look.js';
 
 const LOOK = 20000;
@@ -38,7 +40,7 @@ async function loadKey() {
   } catch { return ''; }
 }
 async function forgetKey() {
-  localStorage.removeItem(KEY); localStorage.removeItem(SENT);
+  forgetNotes(); localStorage.removeItem(KEY); localStorage.removeItem(SENT);
   try { await store(keys => keys.clear()); } catch { /* nothing kept */ }
 }
 const sent = () => { try { return JSON.parse(localStorage.getItem(SENT)) || []; } catch { return []; } };
@@ -68,7 +70,7 @@ function draw() {
   $('#practice').textContent = state ? `최근 7일 연습 ${home.week || 0}개 · 복습할 문제 ${home.due || 0}개` : '';
   fill('#jobs', jobs.map(jobItem), '아직 업무 기록이 없어요.');
   fill('#asked', requestList(state, waiting, sent()).slice(0, 20).map(r => item(r.title, r.text, r.job ? '#job/' + r.job : '')), '아직 보낸 요청이 없어요.');
-  drawDesk(false);
+  drawNotes(state, waiting); drawDesk(false);
 }
 
 // ---- 소식, 준비 and the skills: one slower file, read when one of those screens opens ----------------------------
@@ -95,6 +97,17 @@ function useSkill(skill) {
   $('#ask-note').textContent = ''; $('#task').focus();
 }
 
+// The search index is a bigger file: read when the search opens, then at most every five minutes.
+let index = null, indexAt = 0;
+async function lookIndex() {
+  if (!['search', 'doc'].includes(view()) || Date.now() - indexAt < 300000) return;
+  indexAt = Date.now();
+  let problem = '';
+  try { index = await gate.search() || index; } catch (e) { indexAt = 0; problem = e.message; }
+  giveSearch(index, state, problem);
+  if (view() === 'search') drawSearch(); else if (view() === 'doc') drawDoc(location.hash.split('/')[1]);
+}
+
 async function drawJob(id) {
   const listed = (state?.jobs || []).find(j => String(j.id) === id);
   $('#job-title').textContent = listed?.task || '업무'; $('#job-meta').textContent = listed ? `${listed.status} · ${dbTime(listed.created)}` : '';
@@ -105,11 +118,7 @@ async function drawJob(id) {
   if (location.hash !== '#job/' + id) return;
   if (!job) { $('#job-result').replaceChildren(node('p', '폰에서는 최근 업무의 결과만 볼 수 있어요. 이 업무는 PC에서 열어 주세요.')); return; }
   $('#job-task').textContent = job.task;
-  $('#job-result').replaceChildren(...blocks(job.result).map(b => {
-    if (b.kind === 'ul') { const ul = node('ul'); ul.append(...b.items.map(t => rich(node('li'), t))); return ul; }
-    if (b.kind === 'pre') return node('pre', b.text);
-    return rich(node(b.kind === 'h' ? 'h3' : 'p', null, b.kind === 'p' ? { class: 'plain' } : {}), b.text);
-  }));
+  article('#job-result', job.result);
   if (!job.result) $('#job-result').replaceChildren(node('p', '아직 결과가 없어요.', { class: 'muted' }));
   if (job.cut) $('#job-result').append(node('p', '결과가 길어 앞부분만 보여요. 전체는 PC에서 볼 수 있어요.', { class: 'muted' }));
   $('#job-copy').hidden = !job.result;
@@ -117,15 +126,19 @@ async function drawJob(id) {
 }
 
 // ---- moving around and looking again --------------------------------------------------------------------------
+let searchAt = 0;                          // coming back from a find lands on the same place in the list
+addEventListener('scroll', () => { if (gate && !$('#view-search').hidden && view() === 'search') searchAt = scrollY; }, { passive: true });
 function show() {
-  const id = location.hash.split('/')[1], name = ['home', 'jobs', 'job', 'ask', 'news', 'prep'].includes(view()) ? view() : 'home';
+  const id = location.hash.split('/')[1], name = ['home', 'jobs', 'job', 'ask', 'news', 'prep', 'notes', 'search', 'doc'].includes(view()) ? view() : 'home';
   for (const el of document.querySelectorAll('[id^=view-]')) el.hidden = el.id !== 'view-' + name;
   for (const a of document.querySelectorAll('#tabs a')) {
-    if (a.hash === '#' + (name === 'job' ? 'jobs' : name)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (a.hash === '#' + ({ job: 'jobs', notes: 'home' }[name] || name)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   $('#foot').hidden = name !== 'home';
-  scrollTo(0, 0);
+  if (name === 'search') $('#find').setAttribute('aria-current', 'page'); else $('#find').removeAttribute('aria-current');
+  scrollTo(0, name === 'search' ? searchAt : 0);
   if (name === 'job') drawJob(id);
+  if (name === 'search' || name === 'doc') { giveSearch(index, state); if (name === 'search') { drawSearch(); scrollTo(0, searchAt); if (!$('#q').value) $('#q').focus(); } else drawDoc(id); lookIndex(); }
   drawDesk(); lookDesk();
 }
 async function look() {
@@ -140,16 +153,16 @@ async function look() {
     $('#problem').hidden = false; $('#problem').textContent = e.message;
     if (e.status === 401) { setup(e.message); return; }
   }
-  draw(); lookDesk();
+  draw(); lookDesk(); lookIndex(); sendNotes(gate, look);
   if (document.visibilityState === 'visible') timer = setTimeout(look, LOOK);
 }
 function setup(message = '') {
   clearTimeout(timer); round++; gate = null;
-  $('#setup').hidden = false; $('#app').hidden = $('#tabs').hidden = $('#pc').hidden = true; $('#key-note').textContent = message;
+  $('#setup').hidden = false; $('#app').hidden = $('#tabs').hidden = $('#pc').hidden = $('#find').hidden = true; $('#key-note').textContent = message;
 }
 function enter(key) {
   gate = hub(key);
-  $('#setup').hidden = true; $('#app').hidden = $('#tabs').hidden = false;
+  $('#setup').hidden = true; $('#app').hidden = $('#tabs').hidden = $('#find').hidden = false;
   show(); drawNeo(); look();
 }
 
@@ -186,9 +199,11 @@ $('#quick').onsubmit = e => {
   location.hash = '#ask'; setTimeout(() => $('#task').focus());
 };
 $('#forget').onclick = async () => {
-  if (!confirm('이 폰에서 접속 키를 지울까요? 기록은 그대로 남아요.')) return;
-  await forgetKey(); state = desk = null; deskAt = 0; waiting = []; setup();
+  const left = unsentNotes();
+  if (!confirm(left ? `아직 보내지 못한 메모 ${left}개가 이 폰에만 있어요. 연결을 끊으면 지워져요. 그래도 끊을까요?` : '이 폰에서 접속 키를 지울까요? 기록은 그대로 남아요.')) return;
+  await forgetKey(); state = desk = index = null; deskAt = indexAt = 0; giveSearch(null, null); waiting = []; setup();
 };
+document.addEventListener('neo:notes', () => { drawNotes(state, waiting); if (gate) sendNotes(gate, look); });
 addEventListener('hashchange', () => gate && show());
 document.addEventListener('visibilitychange', () => { if (gate && document.visibilityState === 'visible') look(); });
 const key = await loadKey();

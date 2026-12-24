@@ -5,7 +5,7 @@ import fs from 'node:fs';
 
 const read = name => fs.readFileSync(new URL('../docs/neo/' + name, import.meta.url), 'utf8');
 const core = await import('data:text/javascript;base64,' + Buffer.from(read('core.js')).toString('base64'));
-const { hub, newRequest, pcStatus, requestList, dday, blocks, inline, doing, scope, month, dayLine, pipeline, moveText } = core;
+const { hub, newRequest, pcStatus, requestList, dday, blocks, inline, doing, scope, month, dayLine, pipeline, moveText, newNote, noteView, find, marked, snippet, monthsOf } = core;
 const reply = (status, body) => ({ ok: status < 300, status, json: async () => body });
 
 test('the page is public: only its own scripts, only the GitHub API, nothing private, not in search', () => {
@@ -14,7 +14,7 @@ test('the page is public: only its own scripts, only the GitHub API, nothing pri
   assert.match(html, /script-src 'self';/);
   assert.match(html, /noindex,nofollow/);
   assert.doesNotMatch(html, /<script(?![^>]*src=)|\son\w+=|\sstyle=/);
-  for (const f of ['index.html', 'app.js', 'core.js', 'look.js', 'dom.js', 'desk.js']) assert.doesNotMatch(read(f), /github_pat_[A-Za-z0-9]|innerHTML|insertAdjacentHTML/);
+  for (const f of ['index.html', 'app.js', 'core.js', 'look.js', 'dom.js', 'desk.js', 'notes.js', 'search.js']) assert.doesNotMatch(read(f), /github_pat_[A-Za-z0-9]|innerHTML|insertAdjacentHTML/);
 });
 
 test('a key is accepted only for the private repository and with write access', async () => {
@@ -104,4 +104,43 @@ test('the month starts on Monday and shows deadlines from both places once', () 
 test('applications are laid out in the order they move, and rank changes are words', () => {
   assert.deepEqual(pipeline([{ stage: '면접' }, { stage: '보류' }, { stage: '지원' }, { stage: '지원' }]).map(g => [g.stage, g.list.length]), [['지원', 2], ['면접', 1], ['보류', 1]]);
   assert.deepEqual([moveText('NEW'), moveText(2), moveText(-1), moveText(0), moveText(null)], ['새로 들어옴', '2계단 오름', '1계단 내림', '', '']);
+});
+
+const note = (text, day = '2026-12-24', time = '09:05') => ({ day, time, text });
+test('notes: changes show at once and end when the PC names their number', () => {
+  const add = newNote('add', { text: ' 새\n메모 ' }, '', new Date(2026, 11, 24, 9, 7), 'note-1');
+  assert.deepEqual(add, { v: 1, id: 'note-1', act: 'add', at: '2026-12-24 09:07', text: '새 메모', new: '' });
+  const tick = newNote('done', note('하나'), '', undefined, 'note-2'), edit = newNote('edit', note('둘'), '둘 고침', undefined, 'note-3');
+  assert.equal(tick.at, '2026-12-24 09:05');
+  const state = { notes: { open: [note('하나'), note('둘')], done: [] }, requests: [] }, mine = [add, tick, edit].map(m => ({ ...m, sent: Date.now() }));
+  const v = noteView(state, [], mine);
+  assert.deepEqual(v.open.map(n => [n.text, !!n.pending]), [['새 메모', true], ['둘 고침', true]]);
+  assert.deepEqual([v.done[0].text, v.left.length, state.notes.open.length], ['하나', 3, 2]);
+  const after = { notes: { open: [note('둘 고침')], done: [note('하나')] }, requests: [{ id: 'note-1', error: '읽지 못했어요' }, { id: 'note-2', error: '' }, { id: 'note-3', error: '' }] };
+  const w = noteView(after, [], mine);
+  assert.deepEqual([w.open.length, w.left.map(m => m.id), w.refused], [1, ['note-1'], [{ id: 'note-1', text: '새 메모', why: '읽지 못했어요' }]]);
+  assert.equal(noteView(after, [], [{ ...tick, id: 'note-9', sent: 1 }]).left.length, 0);       // long gone from both lists
+  assert.equal(noteView(after, [], [{ ...tick, id: 'note-9', unsent: true }]).left.length, 1);
+});
+
+test('notes are not counted or listed as requests', () => {
+  const state = { requests: [{ id: 'note-1', job: null, error: '' }], jobs: [] };
+  assert.deepEqual(requestList(state, ['note-2', 'abc-1'], []).map(r => r.id), ['abc-1']);
+  assert.equal(doing(null, ['note-2']).line, 'PC의 네오를 켜면 시작돼요');
+});
+
+test('search finds every word in title or text, titles first, and tolerates a particle', () => {
+  const items = [{ k: '저널', t: '하루', d: '2026-11-02', x: 'GitHub 백업이 멈췄다' }, { k: '업무', t: '백업 고치기', d: '2026-12-24', x: '자동 저장' }, { k: '위키', t: 'dbt', d: '', x: '모델' }];
+  const names = q => find(items, q).hits.map(h => h.item.t);
+  assert.deepEqual(names('백업'), ['백업 고치기', '하루']);
+  assert.deepEqual(names('github 백업'), ['하루']);
+  assert.deepEqual(names('백업을'), ['백업 고치기', '하루']);
+  assert.deepEqual([names('없는말'), names('  ')], [[], []]);
+  assert.deepEqual(marked('GitHub 백업', ['github', '백업']), [{ text: 'GitHub', on: true }, { text: ' ' }, { text: '백업', on: true }]);
+  assert.equal(marked('a<b>', ['zz'])[0].text, 'a<b>');
+  const s = snippet('가'.repeat(300) + ' 백업 ' + '나'.repeat(300), ['백업']);
+  assert.ok(s.startsWith('… ') && s.includes('백업') && s.endsWith(' …'));
+  assert.equal(snippet('## 정리\n\n- **백업** 하기\n- 둘', ['백업']), '정리 백업 하기 둘');
+  const months = monthsOf(find(items, '백업').hits, '2026-12-24');
+  assert.deepEqual([months.length, months[0].key, months.at(-1), months.at(-2).n], [12, '2026-01', { key: '2026-12', label: '12월', n: 1 }, 1]);
 });

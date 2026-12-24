@@ -19,6 +19,7 @@
 <header class="top">
   <h1><img class="face" src="logo.svg" alt="" width="38" height="38">네오</h1>
   <p id="pc" class="pc" role="status" hidden></p>
+  <a id="find" class="find" href="#search" aria-label="기록 검색" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.4 15.4 20 20"/></svg></a>
 </header>
 <main>
   <section id="setup" hidden>
@@ -48,6 +49,9 @@
       <p class="status"><b id="doing"></b> <span id="doing-line"></span></p>
       <form id="quick"><input id="quick-task" aria-label="맡길 일" placeholder="맡길 일을 적어 주세요" autocomplete="off" maxlength="12000"><button>요청서 쓰기</button></form>
     </section>
+      <div class="row-head"><h2>메모</h2><a href="#notes" id="notes-all">모두 보기</a></div>
+      <form class="jot" data-jot><textarea rows="1" maxlength="1000" aria-label="새 메모" placeholder="떠오른 생각을 한 줄로"></textarea><button>남기기</button></form>
+      <ul id="notes-top" class="notes"></ul>
       <h2>다가오는 마감</h2><ul id="due" class="list"></ul>
       <h2>일정</h2><ul id="events" class="list"></ul>
       <h2>최근 업무</h2><ul id="recent" class="list"></ul>
@@ -85,6 +89,29 @@
       <p id="ask-note" class="note" role="status"></p>
       <h2>보낸 요청</h2><ul id="asked" class="list"></ul>
       <div id="routine-box" hidden><h2>루틴</h2><ul id="routines" class="list"></ul></div>
+    </section>
+    <section id="view-notes" hidden>
+      <h2>메모</h2>
+      <form class="jot" data-jot><textarea rows="1" maxlength="1000" aria-label="새 메모" placeholder="떠오른 생각을 한 줄로"></textarea><button>남기기</button></form>
+      <p id="notes-line" class="muted" role="status"></p>
+      <ul id="notes-refused" class="notes"></ul>
+      <ul id="notes-open" class="notes"></ul>
+      <div id="notes-over" hidden><h2>끝낸 메모</h2><ul id="notes-done" class="notes"></ul></div>
+    </section>
+    <section id="view-search" hidden>
+      <form id="search-form" role="search"><input type="search" id="q" aria-label="찾을 말" placeholder="업무, 메모, 위키에서 찾기" autocomplete="off" enterkeyhint="search" maxlength="100"></form>
+      <p id="search-line" class="muted" role="status"></p>
+      <section class="stage when" id="when" hidden><div id="when-bars" role="group" aria-label="달로 좁히기"></div></section>
+      <div id="kinds" class="chips" role="group" aria-label="종류로 보기"></div>
+      <h2 id="hits-head" hidden>최근 기록</h2>
+      <ul id="hits" class="list hits"></ul>
+      <button type="button" id="hits-more" class="quiet" hidden>더 보기</button>
+    </section>
+    <section id="view-doc" hidden>
+      <p><a href="#search">← 검색 결과</a></p>
+      <h2 id="doc-title"></h2>
+      <p id="doc-meta" class="muted"></p>
+      <article id="doc-text"></article>
     </section>
     <section id="view-news" hidden>
       <div class="switch" role="tablist" aria-label="소식 종류">
