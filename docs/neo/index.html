@@ -66,6 +66,7 @@
     </section>
     <section id="view-ask" hidden>
       <h2>새 요청</h2>
+      <div id="skill-box" hidden><p class="label" id="skill-label">저장한 스킬로 시작하기</p><div id="skills" class="cards" role="group" aria-labelledby="skill-label"></div></div>
       <form id="ask-form">
         <label for="task">무엇을 할까요?</label>
         <textarea id="task" rows="7" maxlength="12000" required></textarea>
@@ -83,18 +84,50 @@
       </form>
       <p id="ask-note" class="note" role="status"></p>
       <h2>보낸 요청</h2><ul id="asked" class="list"></ul>
+      <div id="routine-box" hidden><h2>루틴</h2><ul id="routines" class="list"></ul></div>
     </section>
-    <section id="view-apply" hidden>
+    <section id="view-news" hidden>
+      <div class="switch" role="tablist" aria-label="소식 종류">
+        <button type="button" role="tab" id="tab-radar" aria-controls="radar" aria-selected="true">AI 레이더</button>
+        <button type="button" role="tab" id="tab-github" aria-controls="github" aria-selected="false" tabindex="-1">GitHub 순위</button>
+      </div>
+      <p id="news-empty" class="muted" hidden></p>
+      <div id="radar" role="tabpanel" aria-labelledby="tab-radar">
+        <section class="stage scope"><svg id="scope" viewBox="0 0 360 300" role="group" aria-label="분야와 날짜로 놓은 새 영상"></svg><div id="scope-pick" aria-live="polite"></div></section>
+        <p id="radar-line" class="muted"></p>
+        <div id="fields" class="chips" role="group" aria-label="분야로 보기"></div>
+        <ul id="videos" class="list"></ul>
+      </div>
+      <div id="github" role="tabpanel" aria-labelledby="tab-github" hidden>
+        <ul id="github-brief" class="brief" hidden></ul>
+        <div id="spans" class="chips" role="group" aria-label="순위 기준"></div>
+        <ol id="repos" class="ranks"></ol>
+        <h2>오늘 별이 늘어난 언어</h2><div id="languages" class="bars"></div>
+        <p id="github-day" class="muted"></p>
+      </div>
+    </section>
+    <section id="view-prep" hidden>
+      <div class="month-head"><h2 id="month-title"></h2><span><button type="button" class="step" id="month-back" aria-label="이전 달">‹</button><button type="button" class="step" id="month-next" aria-label="다음 달">›</button></span></div>
+      <div id="month" class="month"></div>
+      <p id="month-day" class="day-line" role="status"></p>
+      <p class="muted key">진한 날일수록 기록이 많고, 점은 마감이 있는 날이에요.</p>
       <h2>지원 현황</h2><div id="apply"></div>
+      <p id="prep-note" class="muted" hidden></p>
+      <div id="prep-desk">
+      <h2>맞춤 공고</h2><ul id="posts" class="list"></ul>
+      <h2>오늘의 연습</h2><ul id="picks" class="list"></ul>
+      <h2>질문 유형별 익힘</h2><div id="weak" class="bars"></div>
+      <h2>목표</h2><ul id="goals" class="list"></ul>
+      </div>
     </section>
-    <footer>
+    <footer id="foot">
       <button type="button" id="forget" class="quiet">이 폰에서 연결 끊기</button>
       <p class="muted">폰을 잃어버렸다면 다른 기기에서 <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer">GitHub 키 목록</a>을 열어 NEO phone 키를 지우세요. 바로 끊겨요.</p>
     </footer>
   </div>
 </main>
 <nav id="tabs" aria-label="네오 메뉴" hidden>
-  <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10"/></svg>홈</a><a href="#jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>업무</a><a href="#ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>요청</a><a href="#apply"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/></svg>지원</a>
+  <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10"/></svg>홈</a><a href="#jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>업무</a><a href="#ask" class="main"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>요청</a><a href="#news"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12 18.5 5.5M12 3a9 9 0 1 0 9 9M12 7.5a4.5 4.5 0 1 0 4.5 4.5"/></svg>소식</a><a href="#prep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5V8M15.5 3.5V8M9 15l2 2 4-4"/></svg>준비</a>
 </nav>
 <script type="module" src="app.js"></script>
 </body>

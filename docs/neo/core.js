@@ -39,6 +39,7 @@ export function hub(key, fetcher = (...a) => fetch(...a)) {
       if (!repo.permissions?.push) throw new HubError(1, '이 키로는 요청을 보낼 수 없어요. Contents를 Read and write로 주세요.');
     },
     state: () => call('/contents/state.json?ref=state', { raw: true, none: null }),
+    desk: () => call('/contents/desk.json?ref=state', { raw: true, none: null }),
     job: id => isId(id) ? call(`/contents/jobs/${id}.json?ref=state`, { raw: true, none: null }) : Promise.resolve(null),
     async waiting() {
       const files = await call('/contents/requests', { none: [] });
@@ -145,4 +146,59 @@ export function inline(text) {
   }
   if (at < text.length) out.push({ text: text.slice(at) });
   return out;
+}
+
+// ---- 소식 and 준비 ----------------------------------------------------------------------------------------------
+const DAY = 864e5, days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
+export const number = n => Number(n || 0).toLocaleString('ko-KR');
+
+// The radar scope. A field is a direction, the age of a video is its distance from the middle (today) to the rim (two
+// weeks and older), and the score is the size of the mark. The largest fields get a direction of their own.
+export const RIM = 14, NEAR = 0.26;
+export function scope(items, today, sectors = 6) {
+  const count = new Map();
+  for (const i of items) if (i.field !== '기타') count.set(i.field, (count.get(i.field) || 0) + 1);
+  const named = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([f]) => f);
+  const fields = named.length > sectors || items.some(i => i.field === '기타') ? [...named.slice(0, sectors - 1), '기타'] : named;
+  const seats = fields.map(() => 0), wide = 360 / Math.max(1, fields.length);
+  const marks = items.map((item, n) => {
+    const at = fields.includes(item.field) ? fields.indexOf(item.field) : fields.length - 1;
+    const age = Math.min(RIM, Math.max(0, item.day ? days(item.day, today) : RIM));
+    const turn = (seats[at]++ * 0.618 + 0.2) % 1;                       // spreads neighbours without overlap or chance
+    return { n, sector: at, angle: -90 + wide * at + wide * (turn - 0.5) * 0.78, far: NEAR + (1 - NEAR) * age / RIM, size: item.score ? 2.6 + item.score * 0.9 : 3 };
+  });
+  return { fields: fields.map((name, i) => ({ name, angle: -90 + wide * i, n: seats[i] })), marks, wide };
+}
+
+export function moveText(move) {
+  if (move === 'NEW') return '새로 들어옴';
+  if (!move) return '';
+  return move > 0 ? `${move}계단 오름` : `${-move}계단 내림`;
+}
+
+// One month, Monday first, with what happened and what is due on each day.
+export function month(today, back, calendar = {}, upcoming = []) {
+  const first = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1 - back, 1)), y = first.getUTCFullYear(), m = first.getUTCMonth();
+  const lead = (first.getUTCDay() + 6) % 7, last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  const cells = Array.from({ length: last }, (_, i) => {
+    const key = new Date(Date.UTC(y, m, i + 1)).toISOString().slice(0, 10), c = calendar[key] || {};
+    const due = [...new Set([...(c.due || []), ...upcoming.filter(a => a.due === key).map(a => a.name)])];
+    const done = (c.practice || 0) + (c.jobs || 0);
+    return { key, day: i + 1, today: key === today, practice: c.practice || 0, jobs: c.jobs || 0, posts: c.posts || 0, due, heat: done ? Math.min(4, 1 + Math.floor(Math.log2(done))) : 0 };
+  });
+  return { title: `${y}년 ${m + 1}월`, lead, cells };
+}
+export const dayText = key => key ? `${+key.slice(5, 7)}월 ${+key.slice(8, 10)}일` : '';
+export function dayLine(cell) {
+  const parts = [...cell.due.map(n => n.replace(/^📅 /, '')), cell.practice && `연습 ${cell.practice}개`, cell.jobs && `업무 ${cell.jobs}건`, cell.posts && `맞춤 공고 마감 ${cell.posts}개`].filter(Boolean);
+  return `${dayText(cell.key)} ${parts.length ? parts.join(', ') : '기록 없음'}`;
+}
+
+// Stages in the order an application goes through them; stages with other names follow.
+const STAGES = ['관심', '지원 예정', '지원', '서류', '필기', '인적성·코테', '코딩 테스트', '면접', '최종', '최종 합격', '불합격·포기', '탈락'];
+export function pipeline(apps) {
+  const groups = new Map();
+  for (const a of apps) { const s = a.stage || '단계 없음'; groups.set(s, [...(groups.get(s) || []), a]); }
+  const place = s => { const i = STAGES.indexOf(s); return i < 0 ? STAGES.length : i; };
+  return [...groups].sort((a, b) => place(a[0]) - place(b[0])).map(([stage, list]) => ({ stage, list }));
 }

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 
 const read = name => fs.readFileSync(new URL('../docs/neo/' + name, import.meta.url), 'utf8');
 const core = await import('data:text/javascript;base64,' + Buffer.from(read('core.js')).toString('base64'));
-const { hub, newRequest, pcStatus, requestList, dday, blocks, inline, doing } = core;
+const { hub, newRequest, pcStatus, requestList, dday, blocks, inline, doing, scope, month, dayLine, pipeline, moveText } = core;
 const reply = (status, body) => ({ ok: status < 300, status, json: async () => body });
 
 test('the page is public: only its own scripts, only the GitHub API, nothing private, not in search', () => {
@@ -14,7 +14,7 @@ test('the page is public: only its own scripts, only the GitHub API, nothing pri
   assert.match(html, /script-src 'self';/);
   assert.match(html, /noindex,nofollow/);
   assert.doesNotMatch(html, /<script(?![^>]*src=)|\son\w+=|\sstyle=/);
-  for (const f of ['index.html', 'app.js', 'core.js', 'look.js']) assert.doesNotMatch(read(f), /github_pat_[A-Za-z0-9]|innerHTML|insertAdjacentHTML/);
+  for (const f of ['index.html', 'app.js', 'core.js', 'look.js', 'dom.js', 'desk.js']) assert.doesNotMatch(read(f), /github_pat_[A-Za-z0-9]|innerHTML|insertAdjacentHTML/);
 });
 
 test('a key is accepted only for the private repository and with write access', async () => {
@@ -75,4 +75,33 @@ test('results are text pieces; only https links open', () => {
   assert.deepEqual(blocks('## 결론\n가 <b>나</b>\n다\n\n- 하나\n- 둘\n```\n<script>\n```').map(b => b.kind), ['h', 'p', 'ul', 'pre']);
   assert.deepEqual(inline('**굵게** [글](https://a.kr/x) [나쁨](javascript:alert(1))').filter(p => p.tag).map(p => p.tag), ['strong', 'a']);
   assert.deepEqual([dday('2026-12-24', '2026-12-24'), dday('2026-12-27', '2026-12-24')], ['D-day', 'D-3']);
+});
+
+test('the radar scope: field is direction, age is distance, score is size', () => {
+  const item = (field, day, score = null) => ({ field, day, score });
+  const s = scope([item('RAG', '2026-12-24', 5), item('RAG', '2026-12-17'), item('음성', '2026-10-01', 1), item('기타', '')], '2026-12-24');
+  assert.deepEqual(s.fields.map(f => [f.name, f.n]), [['RAG', 2], ['음성', 1], ['기타', 1]]);
+  assert.ok(s.marks[0].far < s.marks[1].far && s.marks[1].far < s.marks[2].far);
+  assert.equal(s.marks[2].far, 1); assert.equal(s.marks[3].far, 1);
+  assert.ok(s.marks[0].size > s.marks[2].size);
+  const many = scope(Array.from({ length: 60 }, (_, i) => item('분야' + i % 9, '2026-12-20')), '2026-12-24');
+  assert.equal(many.fields.length, 6); assert.equal(many.fields.at(-1).name, '기타');
+  assert.equal(many.fields.reduce((n, f) => n + f.n, 0), 60);
+  for (const m of many.marks) assert.ok(Math.abs(m.angle - many.fields[m.sector].angle) <= many.wide / 2);
+  assert.deepEqual(scope([], '2026-12-24').marks, []);
+});
+
+test('the month starts on Monday and shows deadlines from both places once', () => {
+  const m = month('2026-12-24', 0, { '2026-12-24': { practice: 3, jobs: 1, due: ['가나에너지'], posts: 0 } }, [{ name: '가나에너지', due: '2026-12-24' }]);
+  assert.deepEqual([m.title, m.lead, m.cells.length], ['2026년 12월', 1, 31]);
+  assert.deepEqual([m.cells[23].today, m.cells[23].due, m.cells[23].heat], [true, ['가나에너지'], 3]);
+  assert.equal(dayLine(m.cells[23]), '12월 24일 가나에너지, 연습 3개, 업무 1건');
+  assert.equal(dayLine(m.cells[0]), '12월 1일 기록 없음');
+  assert.equal(month('2026-01-10', 1).title, '2025년 12월');
+  assert.equal(month('2026-12-24', -1).title, '2027년 1월');
+});
+
+test('applications are laid out in the order they move, and rank changes are words', () => {
+  assert.deepEqual(pipeline([{ stage: '면접' }, { stage: '보류' }, { stage: '지원' }, { stage: '지원' }]).map(g => [g.stage, g.list.length]), [['지원', 2], ['면접', 1], ['보류', 1]]);
+  assert.deepEqual([moveText('NEW'), moveText(2), moveText(-1), moveText(0), moveText(null)], ['새로 들어옴', '2계단 오름', '1계단 내림', '', '']);
 });

@@ -1,7 +1,8 @@
-import { hub, newRequest, pcStatus, requestList, dday, blocks, inline, dbTime, when, doing } from './core.js';
+import { hub, newRequest, pcStatus, requestList, dday, blocks, doing, dbTime } from './core.js';
+import { $, node, item, fill, rich } from './dom.js';
+import { drawNews, drawPrep, drawSkills } from './desk.js';
 import { presence } from './look.js';
 
-const $ = s => document.querySelector(s);
 const LOOK = 20000;
 let gate = null, state = null, waiting = [], timer = 0, round = 0, draft = null, burst = 0;
 
@@ -42,27 +43,6 @@ async function forgetKey() {
 }
 const sent = () => { try { return JSON.parse(localStorage.getItem(SENT)) || []; } catch { return []; } };
 
-// ---- drawing: text only, never HTML ---------------------------------------------------------------------------
-function node(tag, text, attrs = {}) {
-  const el = document.createElement(tag);
-  if (text !== undefined && text !== null) el.textContent = text;
-  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-  return el;
-}
-function item(title, detail, href) {
-  const li = node('li'), box = href ? node('a', null, { href }) : li;
-  box.append(node('span', title), node('small', detail));
-  if (href) li.append(box);
-  return li;
-}
-function fill(target, items, empty) { $(target).replaceChildren(...(items.length ? items : [node('li', empty, { class: 'muted' })])); }
-function rich(el, text) {
-  for (const p of inline(text)) {
-    if (!p.tag) el.append(p.text);
-    else el.append(node(p.tag, p.text, p.href ? { href: p.href, target: '_blank', rel: 'noopener noreferrer' } : {}));
-  }
-  return el;
-}
 // ---- NEO itself: the look, one line on what it is doing, and the models at work ---------------------------------
 const neo = presence($('#neo'));
 document.documentElement.toggleAttribute('data-still', !neo);
@@ -81,20 +61,38 @@ function draw() {
   drawNeo();
   const pc = pcStatus(state);
   $('#pc').hidden = false; $('#pc').textContent = pc.text; $('#pc').dataset.on = pc.on ? '1' : '';
-  const home = state?.home || {}, jobs = state?.jobs || [], apps = state?.applications || [];
+  const home = state?.home || {}, jobs = state?.jobs || [];
   fill('#due', (home.upcoming || []).map(a => item(`${a.name} ${a.role || ''}`.trim(), `${dday(a.due, home.today)} · ${a.due} · ${a.stage}`)), '30일 안에 마감이 없어요.');
   fill('#events', (home.events || []).map(e => item(e.title, [e.day, e.time].filter(Boolean).join(' '))), '연결한 일정이 없어요.');
   fill('#recent', jobs.slice(0, 5).map(jobItem), 'PC의 네오를 켜면 기록이 여기에 보여요.');
   $('#practice').textContent = state ? `최근 7일 연습 ${home.week || 0}개 · 복습할 문제 ${home.due || 0}개` : '';
   fill('#jobs', jobs.map(jobItem), '아직 업무 기록이 없어요.');
   fill('#asked', requestList(state, waiting, sent()).slice(0, 20).map(r => item(r.title, r.text, r.job ? '#job/' + r.job : '')), '아직 보낸 요청이 없어요.');
-  const groups = Map.groupBy ? Map.groupBy(apps, a => a.stage || '단계 없음')
-    : apps.reduce((m, a) => m.set(a.stage || '단계 없음', [...(m.get(a.stage || '단계 없음') || []), a]), new Map());
-  $('#apply').replaceChildren(...(apps.length ? [...groups].flatMap(([stage, list]) => {
-    const ul = node('ul', null, { class: 'list' });
-    ul.append(...list.map(a => item(a.name, [a.role, a.due && `마감 ${a.due}`].filter(Boolean).join(' · '))));
-    return [node('h3', `${stage} ${list.length}`), ul];
-  }) : [node('p', '적어 둔 지원 현황이 없어요.', { class: 'muted' })]));
+  drawDesk(false);
+}
+
+// ---- 소식, 준비 and the skills: one slower file, read when one of those screens opens ----------------------------
+let desk = null, deskAt = 0, deskMark = '';
+const view = () => { const name = (location.hash.slice(1) || 'home').split('/')[0]; return name === 'apply' ? 'prep' : name; };
+function drawDesk(always = true) {
+  const mark = JSON.stringify([view(), desk, state?.applications, state?.home]);
+  if (!always && mark === deskMark) return;                                 // a look that found nothing new leaves the screen alone
+  deskMark = mark;
+  if (view() === 'news') drawNews(desk, state);
+  if (view() === 'prep') drawPrep(desk, state);
+  if (view() === 'ask') drawSkills(desk, useSkill);
+}
+async function lookDesk() {
+  if (!['news', 'prep', 'ask'].includes(view()) || Date.now() - deskAt < 60000) return;
+  deskAt = Date.now();
+  try { desk = await gate.desk() || desk; } catch { deskAt = 0; }          // look() already says what is wrong
+  drawDesk(false);
+}
+function useSkill(skill) {
+  const mode = $('#mode');
+  $('#task').value = skill.task; $('#web').checked = skill.web;
+  mode.value = [...mode.options].some(o => o.value === skill.mode) ? skill.mode : 'debate';
+  $('#ask-note').textContent = ''; $('#task').focus();
 }
 
 async function drawJob(id) {
@@ -120,14 +118,15 @@ async function drawJob(id) {
 
 // ---- moving around and looking again --------------------------------------------------------------------------
 function show() {
-  const [view, id] = (location.hash.slice(1) || 'home').split('/');
-  const name = ['home', 'jobs', 'job', 'ask', 'apply'].includes(view) ? view : 'home';
+  const id = location.hash.split('/')[1], name = ['home', 'jobs', 'job', 'ask', 'news', 'prep'].includes(view()) ? view() : 'home';
   for (const el of document.querySelectorAll('[id^=view-]')) el.hidden = el.id !== 'view-' + name;
   for (const a of document.querySelectorAll('#tabs a')) {
     if (a.hash === '#' + (name === 'job' ? 'jobs' : name)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
+  $('#foot').hidden = name !== 'home';
   scrollTo(0, 0);
   if (name === 'job') drawJob(id);
+  drawDesk(); lookDesk();
 }
 async function look() {
   clearTimeout(timer);
@@ -141,7 +140,7 @@ async function look() {
     $('#problem').hidden = false; $('#problem').textContent = e.message;
     if (e.status === 401) { setup(e.message); return; }
   }
-  draw();
+  draw(); lookDesk();
   if (document.visibilityState === 'visible') timer = setTimeout(look, LOOK);
 }
 function setup(message = '') {
@@ -188,7 +187,7 @@ $('#quick').onsubmit = e => {
 };
 $('#forget').onclick = async () => {
   if (!confirm('이 폰에서 접속 키를 지울까요? 기록은 그대로 남아요.')) return;
-  await forgetKey(); state = null; waiting = []; setup();
+  await forgetKey(); state = desk = null; deskAt = 0; waiting = []; setup();
 };
 addEventListener('hashchange', () => gate && show());
 document.addEventListener('visibilitychange', () => { if (gate && document.visibilityState === 'visible') look(); });
