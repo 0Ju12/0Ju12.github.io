@@ -1,4 +1,4 @@
-import { hub, newRequest, pcStatus, requestList, dday, doing, dbTime } from './core.js';
+import { hub, newRequest, pcStatus, requestList, dday, doing, dbTime, jobStatus } from './core.js';
 import { $, node, item, fill, article } from './dom.js';
 import { drawNews, drawPrep, drawSkills, drawCareer } from './desk.js';
 import {briefing} from './career.js';
@@ -58,13 +58,14 @@ function drawNeo() {
   neo?.show(phase, d.lit);
 }
 
-const jobItem = j => item(j.task + (j.number > 1 ? ` (${j.number}번째 버전)` : ''), `${j.status} · ${dbTime(j.created)}`, j.detail ? '#job/' + j.id : '');
+const jobItem = j => item(j.task + (j.number > 1 ? ` (${j.number}번째 버전)` : ''), `${jobStatus(j)} · ${dbTime(j.created)}`, j.detail ? '#job/' + j.id : '');
 
 function draw() {
   drawNeo();
   const pc = pcStatus(state);
   $('#pc').hidden = false; $('#pc').textContent = pc.text; $('#pc').dataset.on = pc.on ? '1' : '';
   const home = state?.home || {}, jobs = state?.jobs || [];
+  const auto=$('#mode option[value=auto]'), ready=state?.capabilities?.auto_route===true;auto.disabled=!ready;auto.textContent=ready?'자동 (요청에 맞춰 선택)':'자동 (PC 업데이트 후 사용)';if(!ready&&$('#mode').value==='auto')$('#mode').value='debate';
   fill('#due', (home.upcoming || []).map(a => item(`${a.name} ${a.role || ''}`.trim(), `${dday(a.due, home.today)} · ${a.due} · ${a.stage}`)), '30일 안에 마감이 없어요.');
   fill('#events', (home.events || []).map(e => item(e.title, [e.day, e.time].filter(Boolean).join(' '))), '연결한 일정이 없어요.');
   fill('#recent', jobs.slice(0, 5).map(jobItem), 'PC의 네오를 켜면 기록이 여기에 보여요.');
@@ -122,7 +123,7 @@ async function lookIndex() {
 
 async function drawJob(id) {
   const listed = (state?.jobs || []).find(j => String(j.id) === id);
-  $('#job-title').textContent = listed?.task || '업무'; $('#job-meta').textContent = listed ? `${listed.status} · ${dbTime(listed.created)}` : '';
+  $('#job-title').textContent = listed?.task || '업무'; $('#job-meta').textContent = listed ? `${jobStatus(listed)} · ${dbTime(listed.created)}${listed.route_reason? " · 자동 선택: "+listed.route_reason:""}` : '';
   $('#job-task').textContent = ''; $('#job-copy').hidden = true;
   $('#job-result').replaceChildren(node('p', '불러오는 중…', { class: 'muted' }));
   let job;

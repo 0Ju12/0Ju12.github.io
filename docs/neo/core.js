@@ -75,6 +75,10 @@ const clock = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', 
 export const when = value => { const d = new Date(value); return Number.isNaN(d.getTime()) ? '' : clock.format(d); };
 // The PC's database keeps UTC without saying so: "2026-12-24 01:02:03".
 export const dbTime = value => when(String(value || '').replace(' ', 'T') + 'Z');
+export function jobStatus(job){
+  if(job?.status==='대기'&&Number.isFinite(job.quota_retry_at))return '한도 갱신 대기 · 재확인 '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(job.quota_retry_at*1000))+' KST';
+  return job?.status||'';
+}
 
 export function pcStatus(state, now = Date.now()) {
   if (!state?.pc) return { on: false, text: 'PC와 아직 연결되지 않았어요' };
@@ -161,7 +165,9 @@ export function doing(state, waiting = [], now = Date.now()) {
   if (!pcStatus(state, now).on) return { phase: 'offline', lit: [], line: left ? `요청 ${left}개가 PC를 기다려요` : state ? '요청을 남기면 PC를 켤 때 시작해요' : 'PC의 네오를 켜면 시작돼요' };
   const run = (state.jobs || []).filter(j => j.status && j.status !== '대기' && !ENDED.includes(j.status));
   if (run.length) return { phase: 'working', lit: MODELS.map((_, i) => i).filter(i => run.some(j => j.status.includes(MODELS[i]))), line: `${run[0].status}${run.length > 1 ? ` 외 ${run.length - 1}건` : ''}` };
-  if (left || (state.jobs || []).some(j => j.status === '대기')) return { phase: 'thinking', lit: [], line: '요청을 받는 중이에요' };
+  if (left || (state.jobs || []).some(j => j.status === '대기' && !Number.isFinite(j.quota_retry_at))) return { phase: 'thinking', lit: [], line: '요청을 받는 중이에요' };
+  const held=(state.jobs||[]).filter(j=>j.status==='대기'&&Number.isFinite(j.quota_retry_at));
+  if(held.length)return {phase:'idle',lit:[],line:'공식 사용량 갱신을 기다리는 업무 '+held.length+'건'};
   return { phase: 'idle', lit: [], line: '새 요청을 기다리고 있어요' };
 }
 
@@ -174,7 +180,7 @@ export function requestList(state, waiting, sent) {
   return ids.map(id => {
     const r = known.get(id), job = r && jobs.get(r.job);
     if (r?.error) return { id, title: titles.get(id) || '요청', text: r.error };
-    if (r) return { id, title: job?.task || titles.get(id) || '요청', text: job ? job.status : '접수됨', job: job?.detail ? job.id : null };
+    if (r) return { id, title: job?.task || titles.get(id) || '요청', text: job ? jobStatus(job) : '접수됨', job: job?.detail ? job.id : null };
     return { id, title: titles.get(id) || '요청', text: 'PC가 켜져 있으면 곧, 꺼져 있으면 켤 때 시작해요' };
   });
 }

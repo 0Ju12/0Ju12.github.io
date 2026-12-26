@@ -5,7 +5,7 @@ import fs from 'node:fs';
 
 const read = name => fs.readFileSync(new URL('../docs/neo/' + name, import.meta.url), 'utf8');
 const core = await import('data:text/javascript;base64,' + Buffer.from(read('core.js')).toString('base64'));
-const { hub, newRequest, pcStatus, requestList, dday, blocks, inline, doing, scope, month, dayLine, pipeline, moveText, newNote, noteView, find, marked, snippet, monthsOf } = core;
+const { hub, newRequest, pcStatus, requestList, dday, blocks, inline, doing, jobStatus, scope, month, dayLine, pipeline, moveText, newNote, noteView, find, marked, snippet, monthsOf } = core;
 const reply = (status, body) => ({ ok: status < 300, status, json: async () => body });
 
 test('the page is public: only its own scripts, only the GitHub API, nothing private, not in search', () => {
@@ -143,4 +143,15 @@ test('search finds every word in title or text, titles first, and tolerates a pa
   assert.equal(snippet('## 정리\n\n- **백업** 하기\n- 둘', ['백업']), '정리 백업 하기 둘');
   const months = monthsOf(find(items, '백업').hits, '2026-12-24');
   assert.deepEqual([months.length, months[0].key, months.at(-1), months.at(-2).n], [12, '2026-01', { key: '2026-12', label: '12월', n: 1 }, 1]);
+});
+
+
+test('a quota-held job is not displayed as actively executing',()=>{
+  const now=Date.now(), state={pc:{on:true,seen:new Date(now).toISOString()},jobs:[{id:1,status:'대기',quota_retry_at:now/1000+600}]};
+  const result=doing(state,[],now);
+  assert.equal(result.phase,'idle');assert.match(result.line,/공식 사용량 갱신/);
+  assert.match(jobStatus(state.jobs[0]),/한도 갱신 대기.+KST/);
+  state.jobs.push({id:2,status:'대기'});
+  assert.equal(doing(state,[],now).phase,'thinking');
+  assert.equal(jobStatus({status:'완료'}),'완료');
 });
