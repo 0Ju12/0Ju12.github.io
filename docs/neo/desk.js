@@ -1,6 +1,7 @@
 // The 소식 and 준비 screens and the saved skills, drawn from desk.json (phone_desk.py on the PC writes it).
 import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR } from './core.js';
 import { $, node, item, fill, shape } from './dom.js';
+import {pcCandidates, sourceURL, kstTime} from './career.js';
 
 const EMPTY = 'PC에서 새 버전의 네오를 켜면 여기에 보여요.';
 const out = { target: '_blank', rel: 'noopener noreferrer' };
@@ -125,9 +126,9 @@ function drawGithub(gh) {
 
 // ---- 준비 ------------------------------------------------------------------------------------------------------
 let back = 0, chosen = '';
-const prep = { desk: null, state: null };
-export function drawPrep(desk, state) {
-  prep.desk = desk; prep.state = state;
+const prep = { desk: null, state: null, career: null };
+export function drawPrep(desk, state, career=null) {
+  prep.desk = desk; prep.state = state; prep.career = career;
   const home = state?.home || {}, p = desk?.prep || {}, today = home.today || new Date().toISOString().slice(0, 10);
   const shown = month(today, back, p.calendar, state?.applications || []);
   $('#month-title').textContent = shown.title; $('#month-back').disabled = back >= 2; $('#month-next').disabled = back <= -1;
@@ -137,7 +138,7 @@ export function drawPrep(desk, state) {
     if (!i) share(b, '--col', shown.lead + 1);
     if (c.today) b.classList.add('today');
     if (c.due.length) b.classList.add('due'); else if (c.posts) b.classList.add('posting');
-    b.onclick = () => { chosen = c.key; drawPrep(prep.desk, prep.state); $('#month [aria-pressed=true]')?.focus(); };
+    b.onclick = () => { chosen = c.key; drawPrep(prep.desk, prep.state, prep.career); $('#month [aria-pressed=true]')?.focus(); };
     return b;
   });
   $('#month').replaceChildren(...['월', '화', '수', '목', '금', '토', '일'].map(d => node('span', d, { 'aria-hidden': 'true' })), ...cells);
@@ -146,15 +147,15 @@ export function drawPrep(desk, state) {
 
   const lanes = pipeline(state?.applications || []);
   $('#apply').replaceChildren(...(lanes.length ? [lane(lanes, today)] : [node('p', '적어 둔 지원 현황이 없어요.', { class: 'muted' })]));
-  $('#prep-note').hidden = Boolean(desk); $('#prep-note').textContent = '맞춤 공고, 연습, 익힘은 ' + EMPTY; $('#prep-desk').hidden = !desk;
+  drawCareer('#posts','#posts-status',career,p.posts,today,60);
+  $('#prep-note').hidden = Boolean(desk); $('#prep-note').textContent = '연습, 익힘은 ' + EMPTY; $('#prep-desk').hidden = !desk;
   if (!desk) return;
-  fill('#posts', (p.posts || []).map(x => post(x, today)), '지금은 맞는 공고가 없어요.');
   fill('#picks', (p.picks || []).map(x => item(x.q, [x.why, x.c].filter(Boolean).join(', '))), '오늘 복습할 질문이 없어요.');
   $('#weak').replaceChildren(...((p.weakness || []).length ? p.weakness.map(w => bar(w.c, `${w.solid}/${w.total}`, w.solid / w.total, w.due ? `복습할 질문 ${w.due}개` : '', w.tried / w.total)) : [node('p', '아직 연습한 질문이 없어요.', { class: 'muted' })]));
   fill('#goals', (p.goals || home.goals || []).map(g => node('li', g)), '적어 둔 목표가 없어요.');
 }
-$('#month-back').onclick = () => { back++; drawPrep(prep.desk, prep.state); };
-$('#month-next').onclick = () => { back--; drawPrep(prep.desk, prep.state); };
+$('#month-back').onclick = () => { back++; drawPrep(prep.desk, prep.state, prep.career); };
+$('#month-next').onclick = () => { back--; drawPrep(prep.desk, prep.state, prep.career); };
 
 function lane(lanes, today) {
   const ol = node('ol', null, { class: 'lane' });
@@ -169,12 +170,26 @@ function lane(lanes, today) {
   }
   return ol;
 }
+export function drawCareer(list, status, current, oldPosts, today, limit=60) {
+  const rows=current?current.rows:pcCandidates(oldPosts);
+  const good=rows.filter(r=>r.verification==='confirmed').length, unknown=rows.length-good;
+  const desc=current
+    ? '확인된 공고 '+good+'개'+(unknown?' · 연봉 확인 필요 '+unknown+'개':'')+' · '+kstTime(current.at)+' KST 브리핑'
+    : rows.length?'PC 마지막 기록 · 확인된 공고 '+good+'개'+(unknown?' · 확인 필요 '+unknown+'개':''):'새 브리핑을 아직 읽지 못했어요.';
+  $(status).textContent=desc;
+  fill(list,rows.slice(0,limit).map(x=>post(x,today)),current?'오늘 확인된 공고가 없어요.':'다음 브리핑 때 다시 확인해요.');
+}
 function post(x, today) {
-  const li = node('li'), box = node(safe(x.url) ? 'a' : 'div', null, { class: 'post', ...(safe(x.url) ? { href: x.url, ...out } : {}) });
-  const fit = share(node('span', x.score, { class: 'fit', role: 'img', 'aria-label': `맞는 정도 ${x.score}점` }), '--fit', x.score + '%'), text = node('span');
-  text.append(node('b', x.title), node('small', [x.co, x.end ? `${dday(x.end, today)} 마감` : '상시 모집', x.new && '오늘 올라옴'].filter(Boolean).join(', ')));
-  if (x.missing?.length) text.append(node('small', '더 필요한 것: ' + x.missing.join(', ')));
-  box.append(fit, text); li.append(box); return li;
+  const li=node('li'), link=sourceURL(x.url), box=node(link?'a':'div',null,{class:'post',...(link?{href:link,...out}:{})});
+  const checked=x.verification==='confirmed', open=x.verification==='salary_unknown';
+  const flag=node('span',checked?'확인':open?'급여':'후보',{class:'career-flag'+(checked?' verified':'')});
+  const text=node('span',null,{class:'career-text'});
+  text.append(node('b',x.title),node('small',[x.co,x.location,x.employment].filter(Boolean).join(' · ')));
+  text.append(node('small',checked?(x.salary_label||'연봉 조건 확인'):open?'접수 확인 · 연봉 확인 필요':'실제 접수·연봉 재확인 필요',{class:checked?'career-pay verified':'career-pay'}));
+  text.append(node('small',[x.deadline_label||(x.end?dday(x.end,today)+' 마감':'마감 미기재'),x.checked_at?'확인 '+kstTime(x.checked_at)+' KST':'',x.new?'새 공고':''].filter(Boolean).join(' · ')));
+  if(Number.isFinite(x.score))text.append(node('small','기술 매칭 '+x.score+'점 · 합격 확률 아님'));
+  if(x.missing?.length)text.append(node('small','더 확인할 기술: '+x.missing.join(', ')));
+  box.append(flag,text);li.append(box);return li;
 }
 
 // ---- saved skills ----------------------------------------------------------------------------------------------

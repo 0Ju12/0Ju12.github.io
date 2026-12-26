@@ -114,3 +114,10 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line)}
 #when-bars [aria-pressed=true] i{background:#ffc777}#when-bars [aria-pressed=true] span{color:#ffc777}
 .hits a{padding:2px 0}.hits p{margin:4px 0 0;color:var(--muted);font-size:14.5px;line-height:1.55}mark{padding:0 1px;border-radius:3px;background:color-mix(in srgb,var(--accent) 26%,transparent);color:var(--text)}
 #doc-text{margin:12px 0}#doc-text pre{padding:10px;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:13px}
+
+/* The private morning feed can be read even before the PC is on. */
+.career-home{padding:10px 14px 4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:12px 0 22px;min-width:0}
+.career-home h2{margin:4px 0}.career-home .row-head{gap:8px}.career-home .muted,#posts-status{margin:2px 0 12px;line-height:1.5;font-size:13px}
+.career-flag{flex:0 0 auto;min-width:40px;text-align:center;padding:5px 4px;border-radius:8px;border:1px solid var(--line);font-size:12px;font-weight:650;color:var(--muted)}
+.career-flag.verified{color:var(--on);border-color:var(--on)}.career-pay.verified{color:var(--on)}.career-pay{font-weight:650}.career-text{min-width:0;overflow-wrap:anywhere;display:block;flex:1}
+@media(max-width:360px){.career-home{padding-inline:10px}.post{gap:8px}.career-flag{min-width:36px}}

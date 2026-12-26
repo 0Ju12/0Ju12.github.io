@@ -41,6 +41,11 @@ export function hub(key, fetcher = (...a) => fetch(...a)) {
     state: () => call('/contents/state.json?ref=state', { raw: true, none: null }),
     search: () => call('/contents/search.json?ref=state', { raw: true, none: null }),
     desk: () => call('/contents/desk.json?ref=state', { raw: true, none: null }),
+    async career() {
+      const repo = await call('');
+      if (repo.private !== true) throw new HubError(1, 'neo-data가 비공개일 때만 브리핑을 읽을 수 있어요.');
+      return call('/contents/latest.json?ref=career-briefing', { raw: true, none: null });
+    },
     job: id => isId(id) ? call(`/contents/jobs/${id}.json?ref=state`, { raw: true, none: null }) : Promise.resolve(null),
     async waiting() {
       const files = await call('/contents/requests', { none: [] });
