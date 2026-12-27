@@ -1,7 +1,7 @@
 // The 소식 and 준비 screens and the saved skills, drawn from desk.json (phone_desk.py on the PC writes it).
 import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR } from './core.js';
 import { $, node, item, fill, shape } from './dom.js';
-import {pcCandidates, sourceURL, kstTime} from './career.js';
+import {pcCandidates, sourceURL, kstTime, filterCareer} from './career.js';
 
 const EMPTY = 'PC에서 새 버전의 네오를 켜면 여기에 보여요.';
 const out = { target: '_blank', rel: 'noopener noreferrer' };
@@ -156,6 +156,11 @@ export function drawPrep(desk, state, career=null) {
 }
 $('#month-back').onclick = () => { back++; drawPrep(prep.desk, prep.state, prep.career); };
 $('#month-next').onclick = () => { back--; drawPrep(prep.desk, prep.state, prep.career); };
+function refilterCareer(){
+  drawCareer('#posts','#posts-status',prep.career,prep.desk?.prep?.posts||[],prep.state?.home?.today||new Date(Date.now()+9*3600000).toISOString().slice(0,10),60);
+}
+$('#posts-query').addEventListener('input',refilterCareer);
+$('#posts-filter').addEventListener('change',refilterCareer);
 
 function lane(lanes, today) {
   const ol = node('ol', null, { class: 'lane' });
@@ -176,8 +181,9 @@ export function drawCareer(list, status, current, oldPosts, today, limit=60) {
   const desc=current
     ? '확인된 공고 '+good+'개'+(unknown?' · 연봉 확인 필요 '+unknown+'개':'')+' · '+kstTime(current.at)+' KST 브리핑'
     : rows.length?'PC 마지막 기록 · 확인된 공고 '+good+'개'+(unknown?' · 확인 필요 '+unknown+'개':''):'새 브리핑을 아직 읽지 못했어요.';
-  $(status).textContent=desc;
-  fill(list,rows.slice(0,limit).map(x=>post(x,today)),current?'오늘 확인된 공고가 없어요.':'다음 브리핑 때 다시 확인해요.');
+  const isPrep=list==='#posts', selected=isPrep?filterCareer(rows,$('#posts-query').value,$('#posts-filter').value):filterCareer(rows);
+  $(status).textContent=desc+(isPrep?' · 표시 '+selected.length+'/'+rows.length+'개':'');
+  fill(list,selected.slice(0,limit).map(x=>post(x,today)),rows.length?'검색·필터에 맞는 공고가 없어요.':current?'오늘 확인된 공고가 없어요.':'다음 브리핑 때 다시 확인해요.');
 }
 function post(x, today) {
   const li=node('li'), link=sourceURL(x.url), box=node(link?'a':'div',null,{class:'post',...(link?{href:link,...out}:{})});
@@ -185,11 +191,17 @@ function post(x, today) {
   const flag=node('span',checked?'확인':open?'급여':'후보',{class:'career-flag'+(checked?' verified':'')});
   const text=node('span',null,{class:'career-text'});
   text.append(node('b',x.title),node('small',[x.co,x.location,x.employment].filter(Boolean).join(' · ')));
-  text.append(node('small',checked?(x.salary_label||'연봉 조건 확인'):open?'접수 확인 · 연봉 확인 필요':'실제 접수·연봉 재확인 필요',{class:checked?'career-pay verified':'career-pay'}));
+  text.append(node('small',checked?((x.salary_label||'연봉 조건 확인')+(x.preferred_salary?' · 희망 연봉 충족':'')):open?'접수 확인 · 연봉 확인 필요':'실제 접수·연봉 재확인 필요',{class:checked?'career-pay verified':'career-pay'}));
   text.append(node('small',[x.deadline_label||(x.end?dday(x.end,today)+' 마감':'마감 미기재'),x.checked_at?'확인 '+kstTime(x.checked_at)+' KST':'',x.new?'새 공고':''].filter(Boolean).join(' · ')));
   if(Number.isFinite(x.score))text.append(node('small','기술 매칭 '+x.score+'점 · 합격 확률 아님'));
   if(x.missing?.length)text.append(node('small','더 확인할 기술: '+x.missing.join(', ')));
-  box.append(flag,text);li.append(box);return li;
+  box.append(flag,text);li.append(box);
+  const refs=node('div',null,{class:'career-refs'});
+  for(const [value,label] of [[x.evidence_url,'접수 근거'],[checked?x.salary_evidence_url:'','연봉 근거']]){
+    const href=sourceURL(value);if(href)refs.append(node('a',label,{href,...out}));
+  }
+  if(refs.childElementCount)li.append(refs);
+  return li;
 }
 
 // ---- saved skills ----------------------------------------------------------------------------------------------

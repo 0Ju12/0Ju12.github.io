@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read = name => fs.readFileSync(new URL('../docs/neo/' + name, import.meta.url),'utf8');
-const {briefing,pcCandidates,sourceURL}=await import('data:text/javascript;base64,'+Buffer.from(read('career.js')).toString('base64'));
+const {briefing,pcCandidates,sourceURL,filterCareer}=await import('data:text/javascript;base64,'+Buffer.from(read('career.js')).toString('base64'));
 const {hub}=await import('data:text/javascript;base64,'+Buffer.from(read('core.js')).toString('base64'));
 const NOW=Date.parse('2026-12-27T08:00:00+09:00'), dt=x=>new Date(x).toISOString();
 const post=(o={})=>({co:'Example',title:'Data',url:'https://jobs.example.com/a',evidence_url:'https://jobs.example.com/a',
@@ -45,4 +45,18 @@ test('phone reads only the private briefing branch without starting PC work',asy
   assert.deepEqual(calls.map(c=>[c[0].split('/neo-data')[1],c[1]]),[['','GET'],['/contents/latest.json?ref=career-briefing','GET']]);
   const unsafe=hub('fixture',async()=>reply(200,{private:false}));
   await assert.rejects(unsafe.career(),/비공개/);
+});
+
+test('search and status filters preserve verified priority and exact same-day deadlines',()=>{
+  const data=snap([post({co:'Alpha', title:'Data Engineer',location:'Seoul',stacks:['Python'],deadline_at:dt(NOW+60000)}),
+    post({co:'Beta',url:'https://jobs.example.com/b',salary_min_krw:30000000}),
+    post({co:'Gamma',url:'https://jobs.example.com/c',salary_basis:'unknown'})]);
+  const rows=briefing(data,NOW).rows;
+  assert.equal(filterCareer(rows,'alpha python','preferred',NOW).length,1);
+  assert.equal(filterCareer(rows,'','confirmed',NOW).length,2);
+  assert.equal(filterCareer(rows,'','salary_unknown',NOW).length,1);
+  assert.equal(filterCareer(rows,'no match','all',NOW).length,0);
+  assert.equal(filterCareer(rows,'alpha','all',NOW+60000).length,0);
+  assert.equal(pcCandidates(rows,NOW+60000).some(p=>p.co==='Alpha'),false);
+  assert.equal(filterCareer(rows,'','soon',NOW).length,0);
 });

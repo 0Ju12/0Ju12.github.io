@@ -121,3 +121,8 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line)}
 .career-flag{flex:0 0 auto;min-width:40px;text-align:center;padding:5px 4px;border-radius:8px;border:1px solid var(--line);font-size:12px;font-weight:650;color:var(--muted)}
 .career-flag.verified{color:var(--on);border-color:var(--on)}.career-pay.verified{color:var(--on)}.career-pay{font-weight:650}.career-text{min-width:0;overflow-wrap:anywhere;display:block;flex:1}
 @media(max-width:360px){.career-home{padding-inline:10px}.post{gap:8px}.career-flag{min-width:36px}}
+
+.career-filters{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.career-filters label{flex:1;min-width:min(100%,130px);font-size:13px}
+.career-filters input,.career-filters select{display:block;width:100%;box-sizing:border-box;margin-top:4px}
+.career-refs{display:flex;gap:12px;flex-wrap:wrap;padding:4px 8px 8px;font-size:12px}

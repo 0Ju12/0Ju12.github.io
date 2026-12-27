@@ -42,23 +42,40 @@ export function briefing(data, now=Date.now()){
     const key=link.split('#')[0];
     if(seen.has(key))continue; seen.add(key);
     rows.push({co,title,url:link,evidence_url:evidence,salary_evidence_url:salaryEvidence,
-      checked_at:p.checked_at,end:p.end||'',deadline_label:clean(p.deadline_label,80)||(p.end?'마감 '+p.end:'마감일 미기재'),
+      checked_at:p.checked_at,end:p.end||'',deadline_at:p.deadline_at||'',deadline_label:clean(p.deadline_label,80)||(p.end?'마감 '+p.end:'마감일 미기재'),
       verification:known?'confirmed':'salary_unknown',
       salary_label:known?wonLabel(p.salary_min_krw):'연봉 확인 필요',
-      salary_min_krw:known?p.salary_min_krw:null, location:clean(p.location,80), employment:clean(p.employment,40),new:p.new===true});
+      salary_min_krw:known?p.salary_min_krw:null, preferred_salary:known&&p.salary_min_krw>=policy.preferred_annual_krw,
+      stacks:Array.isArray(p.stacks)?p.stacks.slice(0,20).map(x=>clean(x,40)).filter(Boolean):[], location:clean(p.location,80), employment:clean(p.employment,40),new:p.new===true});
   }
   rows.sort((a,b)=>Number(a.verification!=='confirmed')-Number(b.verification!=='confirmed')||
     Number((a.salary_min_krw||0)<policy.preferred_annual_krw)-Number((b.salary_min_krw||0)<policy.preferred_annual_krw)||
     (a.end||'9999').localeCompare(b.end||'9999'));
-  return {at:data.generated_at,rows};
+  return {at:data.generated_at,rows,policy:{min_annual_krw:policy.min_annual_krw,preferred_annual_krw:policy.preferred_annual_krw}};
 }
 
 // Older PC desk records can be shown as candidates, never falsely kept verified after expiration.
 export function pcCandidates(items,now=Date.now()){
-  return (Array.isArray(items)?items:[]).filter(x=>x&&sourceURL(x.url)&&(!x.end||(safeDate(x.end)&&x.end>=day(now))))
+  return (Array.isArray(items)?items:[]).filter(x=>x&&sourceURL(x.url)&&(!x.end||(safeDate(x.end)&&x.end>=day(now)))&&(!x.deadline_at||(Number.isFinite(stamp(x.deadline_at))&&stamp(x.deadline_at)>now)))
     .slice(0,12).map(x=>{
       const current=fresh(stamp(x.checked_at),now);
       return {...x,url:sourceURL(x.url),
         verification:current&&['confirmed','salary_unknown'].includes(x.verification)?x.verification:'unverified'};
     });
+}
+
+export function filterCareer(rows, query='', filter='all', now=Date.now()){
+  const terms=String(query).trim().toLowerCase().split(/\s+/).filter(Boolean),today=day(now);
+  return rows.map(p=>fresh(stamp(p.checked_at),now)?p:{...p,verification:'unverified',preferred_salary:false,salary_evidence_url:''}).filter(p=>{
+    if(p.end&&(!safeDate(p.end)||p.end<today))return false;
+    if(p.deadline_at&&(!Number.isFinite(stamp(p.deadline_at))||stamp(p.deadline_at)<=now))return false;
+    const words=[p.co,p.title,p.location,p.employment,...(p.stacks||[]),...(p.matched||[]),...(p.missing||[])].join(' ').toLowerCase();
+    if(!terms.every(t=>words.includes(t)))return false;
+    if(filter==='preferred')return p.verification==='confirmed'&&p.preferred_salary===true;
+    if(filter==='soon'){
+      const left=(Date.parse(p.end)-Date.parse(today))/86400000;
+      return p.verification==='confirmed'&&left>=0&&left<=3;
+    }
+    return filter==='all'||p.verification===filter;
+  });
 }
