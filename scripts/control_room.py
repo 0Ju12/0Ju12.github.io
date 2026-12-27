@@ -169,6 +169,18 @@ def globe():
     return dict(name=S.P["profile"]["name"], stops=stops, spots=[spot(i) for i in MAP], quakes=scene["quakes"], isles=scene["isles"])
 
 
+
+def strata():
+    """지층 버전 docs/strata/: 지표에서 아래로 내려갈수록 예전에 한 일. 글과 수치는 지구본·관제실과 같은 곳에서 가져옴"""
+    G = {s["id"]: s for s in globe()["stops"]}
+    ccs, fire = G["ccs"], G["fire"]
+    under = dict(ccs, id="under", nav="학부 연구", title="CO₂ 저장소와 산불 예측", place="전북대학교 자원에너지공학과",
+                 metrics=ccs["metrics"] + fire["metrics"], groups=[g for g in ccs["groups"] if g["h"] != "지구본에서 가 보기"] + [dict(h="산불 확산 예측", items=[x for g in fire["groups"] if g["h"] == "자세한 과정" for x in g["items"]])])
+    out = [dict(G["now"], id="data", nav="공개 데이터"), G["ssafy"], dict(G["pohang"], nav="POSPEAK"), dict(G["ghasha"], nav="석사 연구"), under, G["me"]]
+    fix = lambda x: {k: v for k, v in x.items() if k != "spot"}
+    return [dict(s, groups=[dict(h=g["h"], items=[fix(x) for x in g["items"]]) for g in s.get("groups") or []]) for s in out]
+
+
 def build(env, data):
     room, glb = DOCS / "control", DOCS / "globe"
     room.mkdir(exist_ok=True)
@@ -184,5 +196,8 @@ def build(env, data):
     rest = [p for a in data["activities"] for p in a.get("projects") or [] if p["id"] not in shown]
     (DOCS / "index.html").write_text(env.get_template("control.html.j2").render(
         ids=[x["id"] for x in c["screens"]] + ["me"], rest_projects=rest, **data), encoding="utf-8")
+    st = DOCS / "strata"
+    st.mkdir(exist_ok=True)
+    (st / "index.html").write_text(env.get_template("strata.html.j2").render(levels=strata(), **data), encoding="utf-8")
     (room / "index.html").write_text(MOVED, encoding="utf-8")
     (glb / "index.html").write_text(env.get_template("globe.html.j2").render(stops=g["stops"], spots=g["spots"], **data), encoding="utf-8")
