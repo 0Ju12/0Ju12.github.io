@@ -33,10 +33,12 @@ for (const name of newsTabs) {
 function drawResearch(data){
   const items=researchRows(data), list=researchRows(data,researchSource);
   $('#research-state').textContent=data.updated ? 'PC에서 '+when(data.updated)+' 동기화 · '+items.length+'개 표시'+(Number.isInteger(data.count)&&data.count>items.length?' / 전체 '+data.count+'개':'') : '아직 첫 자동 정리를 기다리고 있어요.';
+  const stats=data.stats;if(stats&&Number.isInteger(stats.new_24h))$('#research-state').textContent+=' · 최근 24시간 새 후보 '+stats.new_24h+'개 · 검토 완료 '+(stats.ready||0)+'개';
   chips('#research-source',[['','전체'],['GitHub','GitHub'],['YouTube','YouTube']],researchSource,key=>{researchSource=key;again()});
   fill('#research-items',list.map(c=>{
     const li=node('li'), card=node('article',null,{class:'research-card'});
     card.append(node('small',c.source+' · '+(c.stamp||''),{class:'research-tag'}),node('h3',c.title),node('p',c.summary||''));
+    if(c.review&&typeof c.review.label==='string'){const r=c.review,l=r.lab;card.append(node('small',[r.label,r.active===false?'현재 목록 제외':'',r.changed?'재검토 필요':'',l&&typeof l.phase==='string'?l.phase+' '+({queued:'대기',running:'진행 중',done:'완료',failed:'실패',cancelled:'취소'}[l.state]||'상태 확인 필요'):''].filter(Boolean).join(' · '),{class:'research-review-state'}));}
     for(const [label,key] of [['선정 이유','why'],['확인 근거','evidence']]){
       const values=Array.isArray(c[key])?c[key].filter(v=>typeof v==='string'):[];
       card.append(node('strong',label),node('p',values.join(' · ')||'확인 필요',{class:'muted'}));
