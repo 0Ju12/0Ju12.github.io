@@ -1,0 +1,34 @@
+// Temporary: pictures of docs/neo with made-up records. Never merged.
+import { chromium } from 'playwright'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+const [root, out] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/json' };
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': types[path.extname(f)] || 'text/plain' }); r.end(e ? '' : d); }); }).listen(0, '127.0.0.1');
+await new Promise(r => srv.once('listening', r));
+const url = `http://127.0.0.1:${srv.address().port}/neo/index.html`, now = new Date(), iso = now.toISOString(), day = n => new Date(+now + 9 * 36e5 + n * 864e5).toISOString().slice(0, 10), db = n => new Date(+now - n * 36e5).toISOString().slice(0, 19).replace('T', ' ');
+const post = (i, o) => ({ id: '' + i, co: ['가나에너지', '다라데이터', '마바솔루션'][i], title: ['데이터 엔지니어 (신입)', '데이터 플랫폼 개발', '에너지 데이터 분석'][i], url: 'https://jobs.example.com/' + i, status: 'open', eligible: true, checked_at: iso, evidence_url: 'https://jobs.example.com/' + i, end: day(4 + i * 3), deadline_label: `마감 ${day(4 + i * 3)}`, salary_min_krw: 35000000, salary_basis: i === 2 ? 'unknown' : 'fixed_annual', salary_evidence_url: 'https://jobs.example.com/' + i, location: '서울', employment: '정규직', ...o });
+const feed = { v: 1, generated_at: iso, policy: { min_annual_krw: 30000000, preferred_annual_krw: 35000000 }, postings: [0, 1, 2].map(i => post(i)) };
+const state = (on, working) => ({ v: 1, pc: { on, seen: on ? iso : new Date(+now - 5 * 36e5).toISOString() }, capabilities: { auto_route: true }, requests: [],
+  home: { today: day(0), upcoming: [{ name: '가나에너지', role: '데이터', due: day(4), stage: '지원 예정' }, { name: '다라데이터', role: '엔지니어', due: day(7), stage: '서류' }], events: [{ title: '모의 면접', day: day(1), time: '14:00' }], week: 6, due: 3, goals: ['SQL 매일 한 문제'] },
+  applications: [{ name: '가나에너지', role: '데이터', due: day(4), stage: '지원 예정' }, { name: '다라데이터', role: '엔지니어', due: day(7), stage: '서류' }],
+  notes: { open: [{ day: day(0), time: '09:10', text: '포트폴리오 링크를 이력서에 넣기' }, { day: day(-1), time: '20:40', text: '전력 데이터 API 제한 확인' }], done: [] },
+  jobs: [{ id: 3, task: '전력 수요 데이터로 분석 주제 3개 비교', status: working ? 'ChatGPT, Claude 토론 중' : '완료', state: working ? 'running' : 'done', created: db(1), number: 1, detail: true }, { id: 2, task: '자기소개서 지원 동기 다듬기', status: '완료', state: 'done', created: db(20), number: 2, detail: true }] });
+const box = [['hw-20261228-interview-sql', 'SQL 면접 질문 정리', '데이터 엔지니어 신입 면접에서 자주 나오는 SQL 질문 10개를 뽑고, 질문마다 짧은 모범 답과 연습 쿼리를 붙여 줘.', false], ['hw-20261228-power-data', '전력 데이터 분석 주제 비교', '공개된 전력 수요 데이터로 할 수 있는 분석 주제 3개를 비교해 줘.', true]];
+const research = { checked_at: iso, items: [{ source: 'GitHub', title: 'example/tool', url: 'https://github.com/example/tool', summary: '예시 저장소의 설명입니다.', why: ['데이터 품질 주제와 일치'], evidence: ['README 확인'], hypothesis: '작은 표본에서 검사 시간이 줄어든다', environment: 'Python 3.12', validation: '같은 입력에서 시간 비교', effort: '30분', unknowns: ['실제 성능 미확인'], evidence_level: '문서 확인', review: 'new', review_label: '미검토' }] };
+const desk = { v: 1, radar: { kpi: { channels: 12, found: 40, analysed: 9 }, checked: iso, items: [{ title: '작은 모델로 표 읽기', day: day(-1), field: '데이터', score: 4, summary: '예시 요약입니다.', url: 'https://www.youtube.com/watch?v=ABCDEFGHIJK', fresh: true, channel: '예시 채널' }, { title: '에이전트 평가 방법', day: day(-6), field: '에이전트', score: 3, summary: '예시 요약입니다.', url: '', channel: '예시 채널' }] }, research, skills: [], prep: { picks: [], weakness: [], goals: [], calendar: {}, posts: [] } };
+const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+async function shot(name, { st = null, w = 390, h = 844, scheme = 'dark', hash = '', full = false, tab = '', click = '' } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, colorScheme: scheme, reducedMotion: 'reduce', serviceWorkers: 'block' }), page = await ctx.newPage(), errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route('**/*', r => { const u = r.request().url(); if (u.startsWith(url.split('/neo/')[0])) return r.continue(); const H = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    if (!u.startsWith('https://api.github.com/')) return r.abort(); if (r.request().method() === 'PUT') { console.log('sent', u.split('/contents/')[1], Buffer.from(JSON.parse(r.request().postData()).content, 'base64').toString()); return r.fulfill({ status: 201, headers: H, contentType: 'application/json', body: '{}' }); } if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: H });
+    const hw = u.match(/inbox\/(hw-[a-z0-9-]+)\.json/), one = hw && box.find(b => b[0] === hw[1]);
+    const body = u.includes('/contents/inbox?') ? box.map(b => ({ type: 'file', name: b[0] + '.json', sha: b[0], size: 300 })) : one ? { v: 1, id: one[0], title: one[1], text: one[2], mode: 'auto', web: one[3] } : u.includes('latest.json') ? feed : u.includes('state.json') ? st : u.includes('desk.json') ? (st && desk) : u.includes('/contents/requests') ? [] : /neo-data$/.test(u) ? { private: true, permissions: { push: true } } : null;
+    return r.fulfill({ status: body ? 200 : 404, headers: H, contentType: 'application/json', body: JSON.stringify(body || {}) }); });
+  await page.goto(url + hash); await page.fill('#key', 'github_pat_' + 'x'.repeat(35)); await page.click('#key-form button');
+  await page.waitForSelector(tab || hash ? '#tabs:not([hidden])' : '#career-home-list .post'); await page.waitForTimeout(700); if (tab) { await page.click(tab); await page.waitForTimeout(500); } if (click) { await page.click(click); await page.waitForTimeout(400); }
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), stage = await page.evaluate(() => document.querySelector('#stage')?.getBoundingClientRect().height);
+  await page.screenshot({ path: `${out}/${name}.png`, fullPage: full }); console.log(name, 'overflow', wide, 'stage', stage, 'errors', errors); await ctx.close();
+}
+await shot('home', { st: state(false), full: true });
+if (!root.includes('before')) { await shot('open', { st: state(false), full: true, click: '#haewon summary' }); await shot('w320', { st: state(true), w: 320, h: 640, full: true, click: '#haewon summary' }); await shot('light', { st: state(true), scheme: 'light', full: true, click: '#haewon summary' }); await shot('run', { st: state(false), full: true, click: '#haewon-list button' }); }
+await browser.close(); srv.close();
