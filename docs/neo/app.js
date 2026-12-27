@@ -1,13 +1,13 @@
 import { hub, newRequest, pcStatus, homeFocus, requestList, dday, doing, dbTime, jobStatus } from './core.js';
 import { $, node, item, fill, article } from './dom.js';
 import { drawNews, drawPrep, drawSkills, drawCareer } from './desk.js';
-import {briefing} from './career.js';
+import {briefing, today} from './career.js';
 import { drawNotes, sendNotes, forgetNotes, unsentNotes } from './notes.js';
 import { drawSearch, drawDoc, giveSearch } from './search.js';
 import { presence } from './look.js';
 
 const LOOK = 20000;
-let gate = null, state = null, waiting = [], timer = 0, round = 0, session = 0, draft = null, burst = 0;
+let gate = null, state = null, looked = false, waiting = [], timer = 0, round = 0, session = 0, draft = null, burst = 0;
 
 // ---- the key: sealed with a key that only this browser holds and that cannot be read out ----------------------
 const KEY = 'neo.phone.key', SENT = 'neo.phone.sent';
@@ -51,9 +51,9 @@ const presenceButton = $('#presence-toggle');
 function setPresence(expanded) {
   $('#stage').dataset.presence = expanded ? 'expanded' : 'compact';
   presenceButton.setAttribute('aria-expanded', String(expanded));
-  presenceButton.textContent = expanded ? '간단한 화면' : '전체 계기판';
+  presenceButton.setAttribute('aria-label', expanded ? '네오 작게 보기' : '네오 크게 보기');
 }
-try { setPresence(localStorage.getItem('neo.phone.presence') === 'expanded'); } catch { setPresence(false); }
+try { setPresence(localStorage.getItem('neo.phone.presence') !== 'compact'); } catch { setPresence(true); }
 presenceButton.onclick = () => {
   const expanded = presenceButton.getAttribute('aria-expanded') !== 'true';
   setPresence(expanded);
@@ -79,10 +79,12 @@ function draw() {
   const home = state?.home || {}, jobs = state?.jobs || [];
   // Only report counts from the actual synchronized snapshot. Offline PC counts are explicitly historical.
   const focus = homeFocus(state);
+  for (const el of document.querySelectorAll('[data-from-pc], #phone-focus')) el.hidden = !state;
+  $('#link-pc').hidden = Boolean(state) || !looked;                         // only after a real look found no PC records
   $('#focus-due').textContent = focus.due === null ? '—' : focus.due + '건';
-  $('#focus-due-note').textContent = focus.due === null ? '일정 연결 전' : focus.online ? '30일 이내 마감' : '마지막 PC 기록';
+  $('#focus-due-note').textContent = focus.due === null ? '일정 연결 전' : focus.online ? '30일 안' : 'PC가 켜졌을 때 기준';
   $('#focus-work').textContent = focus.active === null ? '—' : focus.active + '건';
-  $('#focus-work-note').textContent = focus.active === null ? '업무 연결 전' : focus.online ? '최근 기록 중 진행 · 대기' : '마지막 PC 기록';
+  $('#focus-work-note').textContent = focus.active === null ? '업무 연결 전' : focus.online ? '진행하거나 기다리는 중' : 'PC가 켜졌을 때 기준';
   const auto=$('#mode option[value=auto]'), ready=state?.capabilities?.auto_route===true;auto.disabled=!ready;auto.textContent=ready?'자동 (요청에 맞춰 선택)':'자동 (PC 업데이트 후 사용)';if(!ready&&$('#mode').value==='auto')$('#mode').value='debate';
   fill('#due', (home.upcoming || []).map(a => item(`${a.name} ${a.role || ''}`.trim(), `${dday(a.due, home.today)} · ${a.due} · ${a.stage}`)), '30일 안에 마감이 없어요.');
   fill('#events', (home.events || []).map(e => item(e.title, [e.day, e.time].filter(Boolean).join(' '))), '연결한 일정이 없어요.');
@@ -98,9 +100,9 @@ let desk = null, deskAt = 0, deskMark = '';
 let careerRaw=null, careerAt=0;
 function drawHomeCareer(){
   const feed = briefing(careerRaw);
-  $('#focus-career').textContent = feed ? feed.rows.filter(p=>p.verification==='confirmed').length+'건' : '확인 전';
-  $('#focus-career-note').textContent = feed ? '연봉 확인 필요 '+feed.rows.filter(p=>p.verification==='salary_unknown').length+'건' : '새 브리핑 확인 중';
-  drawCareer('#career-home-list','#career-home-status',feed,desk?.prep?.posts,state?.home?.today||new Date().toISOString().slice(0,10),3);
+  $('#focus-career').textContent = feed ? feed.rows.filter(p=>p.verification==='confirmed').length+'건' : '—';
+  $('#focus-career-note').textContent = feed ? '연봉 확인 필요 '+feed.rows.filter(p=>p.verification==='salary_unknown').length+'건 더' : '새 브리핑을 기다려요';
+  drawCareer('#career-home-list','#career-home-status',feed,desk?.prep?.posts,state?.home?.today||today(),3);
 }
 async function lookCareer(){
   if(!gate||!['home','prep'].includes(view())||Date.now()-careerAt<300000)return;
@@ -209,7 +211,7 @@ async function look() {
   try {
     const [next, files] = await Promise.all([current.state(), current.waiting()]);
     if (mine !== round || gate !== current) return;
-    state = next; waiting = files; $('#problem').hidden = true;
+    state = next; waiting = files; looked = true; $('#problem').hidden = true;
   } catch (e) {
     if (mine !== round || gate !== current) return;
     $('#problem').hidden = false; $('#problem').textContent = e.message;
@@ -226,7 +228,7 @@ function flushNotes() {
 function setup(message = '') {
   // Invalidate in-flight reads, sends and note loops before any asynchronous key cleanup.
   clearTimeout(timer); round++; session++; gate = null;
-  state = desk = index = careerRaw = null; waiting = []; deskAt = indexAt = careerAt = 0;
+  state = desk = index = careerRaw = null; looked = false; waiting = []; deskAt = indexAt = careerAt = 0;
   deskMark = ''; searchAt = 0; draft = null; burst = 0; giveSearch(null, null);
   $('#send').disabled = false;
   $('#job-copy').onclick = null; $('#job-copy').hidden = true;
