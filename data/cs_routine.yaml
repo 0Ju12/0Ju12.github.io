@@ -3,6 +3,7 @@
 # 일반 CS 지식이라 공개돼도 되는 내용만 둔다(개인 답변·평가 결과는 넣지 않음).
 # - 내가 쓴 문단·자기평가·진단은 앱에서 쓰면 그 브라우저(S.cs)에 저장되고, 기존 백업·기기 옮기기에 함께 담긴다
 # - link: 포트폴리오·data-projects 에 이미 있는 사실만 (면접에서 '내 경험'과 이어 말하기용)
+# - fig: 글보다 먼저 보여 줄 그림 (templates/interview/cs-figures.js.j2 의 이름)과 그 앞에 붙는 한 줄
 # - tails: "꼬리 질문 → 답할 방향" 형식. check: 4지선다 확인 문제 (a 는 0부터 센 정답 위치)
 #   정답 위치가 한 칸에 몰리지 않게 섞어 둔다 (tests/test_cs_routine.py 가 확인)
 updated: '2026-12-21'
@@ -30,6 +31,7 @@ concepts:
   - id: ds-bigo
     area: ds
     title: "시간 복잡도와 Big-O"
+    fig: { id: bigo, from: "문제마다 복잡도를 적어 본 적이 있으니, 숫자로 얼마나 차이 나는지부터 봐요." }
     one: "입력 크기 n이 커질 때 연산 횟수가 늘어나는 정도를 가장 빠르게 커지는 항으로 나타낸 것입니다."
     points:
       - "상수와 낮은 차수 항은 버리고 증가율만 봅니다: O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(2ⁿ)."
@@ -153,6 +155,7 @@ concepts:
   - id: os-sync
     area: os
     title: "경쟁 상태와 동기화"
+    fig: { id: race, from: "강의 노트에 없던 주제라 장면 하나로 시작해요." }
     one: "여러 스레드가 공유 자원을 동시에 바꿀 때 실행 순서에 따라 결과가 달라지는 것이 경쟁 상태이고, 임계 구역에 한 번에 정해진 수만 들어가게 막는 것이 동기화입니다."
     points:
       - "뮤텍스(락)는 한 번에 하나만, 세마포어는 정해진 개수만큼 들어가게 합니다."
@@ -234,6 +237,7 @@ concepts:
   - id: net-tcp-udp
     area: net
     title: "TCP와 UDP"
+    fig: { id: tcp, from: "강의 노트에 없던 주제라 주고받는 순서부터 봐요." }
     one: "TCP는 연결을 맺고 순서와 전달을 보장하는 신뢰성 있는 전송이고, UDP는 연결 없이 빠르게 보내지만 보장이 없는 전송입니다."
     points:
       - "TCP는 3-way handshake(SYN → SYN-ACK → ACK)로 연결하고, 재전송·흐름 제어·혼잡 제어를 합니다."
@@ -342,6 +346,7 @@ concepts:
   - id: db-index
     area: db
     title: "인덱스와 실행 계획"
+    fig: { id: index, from: "SQLD에서 본 인덱스예요. 안에서 어떻게 찾는지 따라가 봐요." }
     one: "원하는 행을 전체를 훑지 않고 빨리 찾도록, 열 값과 행 위치를 정렬해 둔 별도 구조(보통 B+Tree)입니다."
     points:
       - "조회는 빨라지지만 INSERT·UPDATE·DELETE 때마다 인덱스도 고쳐야 해서 쓰기가 느려지고 공간을 더 씁니다."
