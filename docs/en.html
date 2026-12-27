@@ -512,7 +512,7 @@ body.role-data .th,body.role-data .th-tabs button{order:var(--o-data,9)}body.rol
 <style data-wrapfix>:where(html:lang(ko)) :where(body){word-break:keep-all;overflow-wrap:anywhere}:where(body){text-wrap-style:pretty}:where(h1,h2,h3,h4,h5,h6,figcaption,summary,dt,th,caption){text-wrap-style:balance}:where(pre,code,kbd,samp,textarea,input){word-break:normal;text-wrap-style:auto}:where(td,th){overflow-wrap:break-word}</style></head>
 <body class="role-all">
 <nav class="top" aria-label="menu"><a class="me" href="#top"><img class="avatar" src="assets/photos/profile.jpg" alt="Young-Ju Lee Profile photo">
-Young-Ju Lee</a><a class="n" href="#work">Projects</a><a class="n" href="#ai-work">AI</a><a class="n" href="#about">Background</a><a class="n" href="#map">Map</a><a href="index.html" hreflang="ko">KO</a></nav>
+Young-Ju Lee</a><a class="n" href="#work">Projects</a><a class="n" href="#ai-work">AI</a><a class="n" href="#about">Background</a><a class="n" href="#map">Map</a><a href="onepage.html" hreflang="ko">KO</a></nav>
 
 <div class="w" id="top">
   <header class="hero">
@@ -947,7 +947,7 @@ document.getElementById('ask-form').addEventListener('submit',function(e){e.prev
 inp.addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(function(){if(docs)render(inp.value)},180)});
 document.querySelectorAll('#ask-ex button').forEach(function(b){b.addEventListener('click',function(){open(b.textContent)})});
 document.addEventListener('keydown',function(e){if(e.key==='/'&&!dlg.open&&!/input|textarea|select/i.test((document.activeElement||{}).tagName||'')){e.preventDefault();open()}});
-var q0=new URLSearchParams(location.search).get('ask');if(q0)open(q0);
+var q0=new URLSearchParams(location.search).get('ask');if(q0!==null)open(q0||null);
 })();
 </script><script>
 (function(){var r=document.documentElement,K='theme';

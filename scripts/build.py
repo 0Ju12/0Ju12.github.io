@@ -2,7 +2,7 @@
 """data/portfolio.yaml 하나로 모든 포트폴리오 결과물을 생성합니다.
 
 생성물
-  docs/index.html   웹 포트폴리오 (GitHub Pages로 배포)
+  docs/index.html   첫 화면 3D 관제실 · docs/onepage.html 한 장으로 보는 포트폴리오 (GitHub Pages로 배포)
   docs/resume.html  인쇄용 이력서 (scripts/pdf.js 로 PDF 변환)
   out/notion.md     노션에 붙여넣을 포트폴리오 문서
   out/profiles.md   LinkedIn·원티드·리멤버용 프로필 문구
@@ -354,7 +354,7 @@ def _plain(md_text):
 def search_index(data, en=False):
     """'포트폴리오에 질문하기'용 문단 색인 → docs/search.json (영문 search-en.json). 브라우저에서 BM25로 검색."""
     sfx = "-en" if en else ""
-    home = "en.html" if en else "index.html"
+    home = "en.html" if en else "onepage.html"
     L = (lambda ko, e: e if en else ko)
     out = []
     def add(text, title, url, sec):
@@ -438,14 +438,14 @@ def analytics():
 def sitemap(data):
     """검색 노출용 docs/sitemap.xml · docs/robots.txt (잠긴 이력서·강의 노트는 제외)"""
     base = "https://0ju12.github.io/"
-    urls = ["", "en.html"]
+    urls = ["", "onepage.html", "globe/", "en.html"]
     for g in data.get("featured") or []:
         for sp in g.get("projects") or []:
             urls += [f"projects/{sp['id']}.html", f"projects/{sp['id']}-en.html"]
     urls += [f"posts/{w['slug']}.html" for w in (data.get("posts") or []) + (data.get("trend_posts") or [])]
     if data.get("trend_posts"):
         urls.append("posts/ai-trend.html")
-    urls += [d for d in ("demo.html", "demo-en.html", "brief.html", "brief-en.html") if (DOCS / d).exists()] + ["control/"]
+    urls += [d for d in ("demo.html", "demo-en.html", "brief.html", "brief-en.html") if (DOCS / d).exists()]
     xml = "\n".join(f"  <url><loc>{base}{u}</loc></url>" for u in urls)
     an = analytics()
     if an.get("counter"):   # 방문 통계 보기 페이지 (검색 제외) — 집계 대상 페이지 목록을 넣어 둠
@@ -555,7 +555,7 @@ def main():
         html = env.get_template(f"layouts/{layout}.html.j2").render(alt_lang={"url": "en.html", "label": "EN", "code": "en"}, **data)
     else:
         html = site_tpl.render(theme=theme, **data)
-    (DOCS / "index.html").write_text(html, encoding="utf-8")
+    (DOCS / "onepage.html").write_text(html, encoding="utf-8")   # 한 장으로 보기. 첫 화면(index.html)은 control_room.py 가 만듦
     # 디자인 비교용 미리보기: python3 scripts/build.py --previews  → docs/design-<테마>.html
     for t in [] if "--previews" not in sys.argv else sorted(x.stem for x in (TEMPLATES / "themes").glob("*.css")):
         (DOCS / f"design-{t}.html").write_text(site_tpl.render(theme=t, **data), encoding="utf-8")
@@ -591,7 +591,7 @@ def main():
                   highlights=v.get("highlights") or data["highlights"], skills=v.get("skills") or data["skills"],
                   variant_label=v.get("label"))
         (DOCS / f"resume-{key}.html").write_text(env.get_template("resume-1page.html.j2").render(**vd), encoding="utf-8")
-    import control_room   # 같은 내용을 3D 관제실로 보여 주는 두 번째 버전 → docs/control/
+    import control_room   # 첫 화면(3D 관제실) docs/index.html · 지구본 docs/globe/
     control_room.build(env, data)
     import build_en
     build_en.main()
