@@ -178,17 +178,18 @@ function aim(v, t) {
   coast.material.opacity = mix(.20, .62, U.near.value); border.material.opacity = mix(.05, .30, U.near.value); return f;
 }
 /* ── 이름표 ── */
-const pins = [];
+const pins = [], KR_AT = { id: 'korea', lon: KR[0], lat: KR[1] };
 function pin(kind, name, id, s) { const e = el('button', 'pin off ' + kind); e.append(el('i'), el('b', '', name)); e.onclick = () => go(id); $('#pins').append(e); const n = dir(s.lon, s.lat); pins.push({ e, kind, pos: n.clone().multiplyScalar(s.h ? 1.001 + s.h * 1.15 : 1.003), n, id: s.id }); }
 function buildPins() {
   for (const s of D.isles) pin('dot isle', s.name, s.id, s);
-  const main = { calgary: 'calgary', forge: 'forge', ghasha: 'ghasha', sleipner: 'ccs', jeonju: 'jeonju' };
-  for (const s of D.spots) pin(main[s.id] ? 'chip' : 'dot', main[s.id] ? { sleipner: '북해 CO₂ 저장소', jeonju: '전주' }[s.id] || stop(main[s.id]).nav : s.name.replace(/ \(.*/, ''), main[s.id] || s.id, s); pin('dot', '포항', 'pohang', POHANG);
+  const main = { calgary: 'calgary', forge: 'forge', ghasha: 'ghasha', sleipner: 'ccs' };
+  pin('chip far', '대한민국', 'korea', KR_AT);
+  for (const s of D.spots) pin(main[s.id] ? 'chip' : 'dot', main[s.id] ? { sleipner: '북해 CO₂ 저장소' }[s.id] || stop(main[s.id]).nav : s.id === 'jeonju' ? '전주' : s.name.replace(/ \(.*/, ''), main[s.id] || s.id, s); pin('dot', '포항', 'pohang', POHANG);
 }
 function placePins(v) {
   const box = [];
   for (const p of pins) {
-    const far = v.globe > .9, m = marks.find(x => x.id === p.id); let on = k > .6 && !(m && m.dim) && (far ? p.kind === 'chip' : true); if (on) on = tmp.copy(cam.position).sub(p.pos).normalize().dot(p.n) > .16;
+    const far = v.globe > .9, m = marks.find(x => x.id === p.id); let on = k > .6 && !(m && m.dim) && (far ? p.kind.startsWith('chip') : p.kind !== 'chip far'); if (on) on = tmp.copy(cam.position).sub(p.pos).normalize().dot(p.n) > .16;
     if (on) { tmp.copy(p.pos).project(cam); const x = (tmp.x + 1) / 2 * W, y = (1 - tmp.y) / 2 * H, w = (p.w ??= ((p.e.lastChild?.offsetWidth || 90) + 14)), h = 34; if (x < -20 || x > W + 20 || y < 40 || y > H - 40) on = false; else { const R = [x, y - h, x + w, y], L = [x - w, y - h, x, y], B = [x, y, x + w, y + h], L2 = [x - w, y, x, y + h], ok = r => r[0] > 4 && r[2] < W - 4 && !box.some(b => r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1]), i = [R, L, B, L2].findIndex(ok); if (i < 0) on = false; else { box.push([R, L, B, L2][i]); p.e.dataset.p = 'rlbk'[i]; p.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; } } }
     if (p.on !== on) { p.on = on; p.e.classList.toggle('off', !on); p.e.tabIndex = on ? 0 : -1; }
   }
