@@ -29,14 +29,70 @@ test('a key is accepted only for the private repository and with write access', 
 test('a request goes out once, in the shape the PC accepts, and a repeat counts as arrived', async () => {
   const calls = [], request = newRequest('  한전 지원서 "다시" 봐줘\n둘째 줄 ', 'debate', 1);
   let status = 201;
-  const gate = hub('k', async (url, init) => { calls.push([url, init]); return reply(status, {}); });
+  const gate = hub('k', async (url, init) => {
+    calls.push([url, init]);
+    return url.endsWith('/neo-data') ? reply(200, {private: true, permissions: {push: true}}) : reply(status, {});
+  });
   await gate.send(request);
   status = 422; await gate.send(request);
   status = 500; await assert.rejects(gate.send(request));
-  assert.equal(new Set(calls.map(c => c[0])).size, 1);
-  assert.match(calls[0][0], /^https:\/\/api\.github\.com\/repos\/0Ju12\/neo-data\/contents\/requests\/[a-z0-9][a-z0-9-]{7,59}\.json$/);
-  const sent = JSON.parse(Buffer.from(JSON.parse(calls[0][1].body).content, 'base64').toString('utf8'));
+  const writes = calls.filter(c => c[1].method === 'PUT');
+  assert.equal(new Set(writes.map(c => c[0])).size, 1);
+  assert.match(writes[0][0], /^https:\/\/api\.github\.com\/repos\/0Ju12\/neo-data\/contents\/requests\/[a-z0-9][a-z0-9-]{7,59}\.json$/);
+  const sent = JSON.parse(Buffer.from(JSON.parse(writes[0][1].body).content, 'base64').toString('utf8'));
   assert.deepEqual(sent, { v: 1, id: request.id, task: '한전 지원서 "다시" 봐줘\n둘째 줄', mode: 'debate', web: true });
+});
+
+test('a connected phone rechecks privacy before writing or reading records', async () => {
+  const calls = [];
+  let privateRepo = true;
+  const gate = hub('fixture', async (url, opts) => {
+    calls.push([url, opts.method]);
+    return url.endsWith('/neo-data') ? reply(200, {private: privateRepo, permissions: {push: true}}) : reply(200, {});
+  });
+  await gate.check();
+  await gate.state();
+  privateRepo = false;
+  calls.length = 0;
+  for (const action of [() => gate.send(newRequest('private draft','auto',false)), gate.state,gate.waiting,gate.desk,gate.search,() => gate.job(1),gate.career]) {
+    await assert.rejects(action(), e => e.status === 1);
+  }
+  assert.ok(calls.length > 0 && calls.every(([url,method]) => url.endsWith('/neo-data') && method === 'GET'));
+});
+
+test('a retired session cannot return late private data or start more requests', async () => {
+  let active = true;
+  let finish;
+  let started;
+  const waiting = new Promise(resolve => { started = resolve; });
+  const calls = [];
+  const gate = hub('fixture', async (url, opts) => {
+    calls.push([url, opts.method]);
+    if (url.endsWith('/neo-data')) return reply(200, {private: true, permissions: {push: true}});
+    started();
+    return new Promise(resolve => { finish = resolve; });
+  }, () => active);
+  const pending = gate.desk();
+  await waiting;
+  active = false;
+  finish(reply(200, {research: {private: 'fixture'}}));
+  await assert.rejects(pending, e => e.status === 2);
+  const count = calls.length;
+  await assert.rejects(gate.send(newRequest('draft','auto',false)), e => e.status === 2);
+  assert.equal(calls.length, count);
+});
+
+test('disconnect during response JSON decoding also rejects stale data', async () => {
+  let active = true, finish, start;
+  const waiting = new Promise(resolve => { start = resolve; });
+  const gate = hub('fixture', async url => url.endsWith('/neo-data')
+    ? reply(200, {private: true, permissions: {push: true}})
+    : {ok:true,status:200,json:() => new Promise(resolve => { finish=resolve; start(); })}, () => active);
+  const pending = gate.state();
+  await waiting;
+  active = false;
+  finish({pc:{on:true}});
+  await assert.rejects(pending, e => e.status === 2);
 });
 
 test('a job address cannot reach another file', async () => {

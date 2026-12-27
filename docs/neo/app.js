@@ -7,7 +7,7 @@ import { drawSearch, drawDoc, giveSearch } from './search.js';
 import { presence } from './look.js';
 
 const LOOK = 20000;
-let gate = null, state = null, waiting = [], timer = 0, round = 0, draft = null, burst = 0;
+let gate = null, state = null, waiting = [], timer = 0, round = 0, session = 0, draft = null, burst = 0;
 
 // ---- the key: sealed with a key that only this browser holds and that cannot be read out ----------------------
 const KEY = 'neo.phone.key', SENT = 'neo.phone.sent';
@@ -106,7 +106,7 @@ async function lookCareer(){
   if(!gate||!['home','prep'].includes(view())||Date.now()-careerAt<300000)return;
   careerAt=Date.now();const current=gate;
   try{const feed=await current.career();if(gate!==current)return;careerRaw=feed;}
-  catch(e){if(gate!==current)return;if([1,401,403,404].includes(e.status))careerRaw=null;}
+  catch(e){if(gate!==current)return;if(lostConnection(e)){setup(e.message);return;}if([403,404].includes(e.status))careerRaw=null;}
   drawHomeCareer();drawDesk(false);
 }
 const view = () => { const name = (location.hash.slice(1) || 'home').split('/')[0]; return name === 'apply' ? 'prep' : name; };
@@ -119,9 +119,17 @@ function drawDesk(always = true) {
   if (view() === 'ask') drawSkills(desk, useSkill);
 }
 async function lookDesk() {
-  if (!['news', 'prep', 'ask'].includes(view()) || Date.now() - deskAt < 60000) return;
-  deskAt = Date.now();
-  try { desk = await gate.desk() || desk; } catch { deskAt = 0; }          // look() already says what is wrong
+  if (!gate || !['news', 'prep', 'ask'].includes(view()) || Date.now() - deskAt < 60000) return;
+  deskAt = Date.now(); const current = gate;
+  try {
+    const next = await current.desk();
+    if (gate !== current) return;
+    desk = next;
+  } catch (e) {
+    if (gate !== current) return;
+    deskAt = 0;
+    if (lostConnection(e)) { setup(e.message); return; }
+  }
   drawHomeCareer();drawDesk(false);
 }
 function useSkill(skill) {
@@ -134,10 +142,18 @@ function useSkill(skill) {
 // The search index is a bigger file: read when the search opens, then at most every five minutes.
 let index = null, indexAt = 0;
 async function lookIndex() {
-  if (!['search', 'doc'].includes(view()) || Date.now() - indexAt < 300000) return;
-  indexAt = Date.now();
+  if (!gate || !['search', 'doc'].includes(view()) || Date.now() - indexAt < 300000) return;
+  indexAt = Date.now(); const current = gate;
   let problem = '';
-  try { index = await gate.search() || index; } catch (e) { indexAt = 0; problem = e.message; }
+  try {
+    const next = await current.search();
+    if (gate !== current) return;
+    index = next;
+  } catch (e) {
+    if (gate !== current) return;
+    if (lostConnection(e)) { setup(e.message); return; }
+    indexAt = 0; problem = e.message;
+  }
   giveSearch(index, state, problem);
   if (view() === 'search') drawSearch(); else if (view() === 'doc') drawDoc(location.hash.split('/')[1]);
 }
@@ -147,9 +163,15 @@ async function drawJob(id) {
   $('#job-title').textContent = listed?.task || '업무'; $('#job-meta').textContent = listed ? `${jobStatus(listed)} · ${dbTime(listed.created)}${listed.route_reason? " · 자동 선택: "+listed.route_reason:""}` : '';
   $('#job-task').textContent = ''; $('#job-copy').hidden = true;
   $('#job-result').replaceChildren(node('p', '불러오는 중…', { class: 'muted' }));
-  let job;
-  try { job = await gate.job(id); } catch (e) { $('#job-result').replaceChildren(node('p', e.message, { class: 'note' })); return; }
-  if (location.hash !== '#job/' + id) return;
+  let job; const current = gate;
+  if (!current) return;
+  try { job = await current.job(id); } catch (e) {
+    if (gate !== current) return;
+    if (lostConnection(e)) { setup(e.message); return; }
+    if (location.hash === '#job/' + id) $('#job-result').replaceChildren(node('p', e.message, { class: 'note' }));
+    return;
+  }
+  if (gate !== current || location.hash !== '#job/' + id) return;
   if (!job) { $('#job-result').replaceChildren(node('p', '폰에서는 최근 업무의 결과만 볼 수 있어요. 이 업무는 PC에서 열어 주세요.')); return; }
   $('#job-task').textContent = job.task;
   article('#job-result', job.result);
@@ -182,27 +204,40 @@ function show() {
 }
 async function look() {
   clearTimeout(timer);
-  const mine = ++round;
+  const mine = ++round, current = gate;
+  if (!current) return;
   try {
-    const [next, files] = await Promise.all([gate.state(), gate.waiting()]);
-    if (mine !== round) return;
-    state = next || state; waiting = files; $('#problem').hidden = true;
+    const [next, files] = await Promise.all([current.state(), current.waiting()]);
+    if (mine !== round || gate !== current) return;
+    state = next; waiting = files; $('#problem').hidden = true;
   } catch (e) {
-    if (mine !== round) return;
+    if (mine !== round || gate !== current) return;
     $('#problem').hidden = false; $('#problem').textContent = e.message;
-    if (e.status === 401) { setup(e.message); return; }
+    if (lostConnection(e)) { setup(e.message); return; }
   }
-  draw(); lookDesk(); lookCareer(); lookIndex(); sendNotes(gate, look);
+  draw(); lookDesk(); lookCareer(); lookIndex(); flushNotes();
   if (document.visibilityState === 'visible') timer = setTimeout(look, LOOK);
 }
+const lostConnection = e => [1, 401].includes(e.status);
+function flushNotes() {
+  const current = gate;
+  if (current) sendNotes(current, () => { if (gate === current) look(); });
+}
 function setup(message = '') {
-  clearTimeout(timer); round++; gate = null; careerRaw=null;careerAt=0;
+  // Invalidate in-flight reads, sends and note loops before any asynchronous key cleanup.
+  clearTimeout(timer); round++; session++; gate = null;
+  state = desk = index = careerRaw = null; waiting = []; deskAt = indexAt = careerAt = 0;
+  deskMark = ''; searchAt = 0; draft = null; burst = 0; giveSearch(null, null);
+  $('#send').disabled = false;
+  $('#job-copy').onclick = null; $('#job-copy').hidden = true;
+  $('#job-task').textContent = ''; $('#job-result').replaceChildren();
   $('#setup').hidden = false; $('#app').hidden = $('#tabs').hidden = $('#pc').hidden = $('#find').hidden = true; $('#key-note').textContent = message;
 }
 function enter(key) {
-  gate = hub(key);
+  const mine = ++session;
+  gate = hub(key, undefined, () => mine === session);
   $('#setup').hidden = true; $('#app').hidden = $('#tabs').hidden = $('#find').hidden = false;
-  show(); drawNeo(); look();
+  draw(); show(); look();
 }
 
 $('#key-form').onsubmit = async e => {
@@ -221,15 +256,22 @@ $('#ask-form').onsubmit = async e => {
   const mode = $('#mode').value, web = $('#web').checked;
   if (!draft || JSON.stringify(draft) !== JSON.stringify(newRequest(task, mode, web, draft.id))) draft = newRequest(task, mode, web);
   $('#send').disabled = true; note.textContent = '보내는 중…';
+  const current = gate, requested = draft;
+  if (!current) { $('#send').disabled = false; return; }
   try {
-    await gate.send(draft);
-    localStorage.setItem(SENT, JSON.stringify([{ id: draft.id, title: draft.task.split('\n')[0].slice(0, 80) }, ...sent()].slice(0, 20)));
+    await current.send(requested);
+    if (gate !== current) return;
+    localStorage.setItem(SENT, JSON.stringify([{ id: requested.id, title: requested.task.split('\n')[0].slice(0, 80) }, ...sent()].slice(0, 20)));
     draft = null; $('#task').value = '';
     note.dataset.ok = '1'; note.textContent = pcStatus(state).on ? '보냈어요. PC가 곧 시작해요.' : '남겨 뒀어요. PC를 켜면 시작해요.';
     burst = Date.now() + 5000; drawNeo(); setTimeout(drawNeo, 5100);
     look();
-  } catch (err) { note.textContent = err.message + ' 쓴 내용은 그대로 있어요.'; }
-  $('#send').disabled = false;
+  } catch (err) {
+    if (gate !== current) return;
+    if (lostConnection(err)) { setup(err.message); return; }
+    note.textContent = err.message + ' 쓴 내용은 그대로 있어요.';
+  }
+  if (gate === current) $('#send').disabled = false;
 };
 $('#quick').onsubmit = e => {
   e.preventDefault();
@@ -240,9 +282,14 @@ $('#quick').onsubmit = e => {
 $('#forget').onclick = async () => {
   const left = unsentNotes();
   if (!confirm(left ? `아직 보내지 못한 메모 ${left}개가 이 폰에만 있어요. 연결을 끊으면 지워져요. 그래도 끊을까요?` : '이 폰에서 접속 키를 지울까요? 기록은 그대로 남아요.')) return;
-  await forgetKey(); state = desk = index = careerRaw = null; deskAt = indexAt = careerAt = 0; giveSearch(null, null); waiting = []; setup();
+  setup();
+  $('#task').value = ''; $('#quick-task').value = ''; $('#q').value = ''; $('#ask-note').textContent = '';
+  const button = $('#key-form button');
+  button.disabled = true;
+  try { await forgetKey(); }
+  finally { button.disabled = false; }
 };
-document.addEventListener('neo:notes', () => { drawNotes(state, waiting); if (gate) sendNotes(gate, look); });
+document.addEventListener('neo:notes', () => { drawNotes(state, waiting); flushNotes(); });
 addEventListener('hashchange', () => gate && show());
 document.addEventListener('visibilitychange', () => { if (gate && document.visibilityState === 'visible') look(); });
 const key = await loadKey();

@@ -16,8 +16,12 @@ export function explain(status) {
   return 'GitHub가 응답하지 않아요(' + status + '). 조금 뒤에 다시 시도해 주세요.';
 }
 
-export function hub(key, fetcher = (...a) => fetch(...a)) {
+export function hub(key, fetcher = (...a) => fetch(...a), isCurrent = () => true) {
+  // An old connection may still have an in-flight response after disconnect.
+  // Do not return its data or begin another request with a retired key.
+  const current = () => { if (!isCurrent()) throw new HubError(2, '이전 연결이 끝났어요.'); };
   async function call(path, { method = 'GET', body, raw = false, none } = {}) {
+    current();
     let res;
     try {
       res = await fetcher(API + path, {
@@ -25,35 +29,44 @@ export function hub(key, fetcher = (...a) => fetch(...a)) {
         headers: { Authorization: 'Bearer ' + key, Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' },
         ...(body ? { body: JSON.stringify(body) } : {}),
       });
-    } catch { throw new HubError(0, explain(0)); }
+    } catch { current(); throw new HubError(0, explain(0)); }
+    current();
     if (res.status === 404 && none !== undefined) return none;
     if (!res.ok) throw new HubError(res.status, explain(res.status));
-    return res.json();
+    const value = await res.json();
+    current();
+    return value;
+  }
+  async function check() {
+    const repo = await call('');
+    if (repo.private !== true) throw new HubError(1, 'neo-data 저장소가 공개예요. 비공개로 바꾼 뒤 다시 연결해 주세요.');
+    if (!repo.permissions?.push) throw new HubError(1, '이 키로는 요청을 보낼 수 없어요. Contents를 Read and write로 주세요.');
+  }
+  async function privateRead(path, options) {
+    await check();
+    return call(path, options);
   }
   const isId = id => /^\d{1,15}$/.test(String(id));
   return {
-    // The key is kept only when it opens the private repository and may write to it.
-    async check() {
-      const repo = await call('');
-      if (repo.private !== true) throw new HubError(1, 'neo-data 저장소가 공개예요. 비공개로 바꾼 뒤 다시 연결해 주세요.');
-      if (!repo.permissions?.push) throw new HubError(1, '이 키로는 요청을 보낼 수 없어요. Contents를 Read and write로 주세요.');
-    },
-    state: () => call('/contents/state.json?ref=state', { raw: true, none: null }),
-    search: () => call('/contents/search.json?ref=state', { raw: true, none: null }),
-    desk: () => call('/contents/desk.json?ref=state', { raw: true, none: null }),
+    // Verify again on each operation, not just when the key was first entered.
+    check,
+    state: () => privateRead('/contents/state.json?ref=state', { raw: true, none: null }),
+    search: () => privateRead('/contents/search.json?ref=state', { raw: true, none: null }),
+    desk: () => privateRead('/contents/desk.json?ref=state', { raw: true, none: null }),
     async career() {
       const repo = await call('');
       if (repo.private !== true) throw new HubError(1, 'neo-data가 비공개일 때만 브리핑을 읽을 수 있어요.');
       return call('/contents/latest.json?ref=career-briefing', { raw: true, none: null });
     },
-    job: id => isId(id) ? call(`/contents/jobs/${id}.json?ref=state`, { raw: true, none: null }) : Promise.resolve(null),
+    job: id => isId(id) ? privateRead(`/contents/jobs/${id}.json?ref=state`, { raw: true, none: null }) : Promise.resolve(null),
     async waiting() {
-      const files = await call('/contents/requests', { none: [] });
+      const files = await privateRead('/contents/requests', { none: [] });
       return (Array.isArray(files) ? files : []).filter(f => f.type === 'file' && f.name.endsWith('.json')).map(f => f.name.slice(0, -5));
     },
     // Sending the same request again (a timeout, a double tap) writes the same file name, which GitHub refuses:
     // that answer means it already arrived.
     async send(request) {
+      await check();
       try {
         await call(`/contents/requests/${request.id}.json`, { method: 'PUT', body: { message: '폰 요청', content: base64(JSON.stringify(request)) } });
       } catch (e) { if (e.status !== 422) throw e; }
