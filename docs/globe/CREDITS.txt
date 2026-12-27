@@ -1,0 +1,4 @@
+지구 사진: NASA Visible Earth (Blue Marble, Black Marble), 공개 자료. three-globe 2.45.7 (MIT)에 든 사본을 밝기만 다듬어 씀
+해안선과 국경: Natural Earth, 공개 자료. world-atlas 2.0.2 (ISC)
+지진: USGS
+three.js 0.180.0 (MIT): docs/assets/vendor/three-0.180.0/LICENSE

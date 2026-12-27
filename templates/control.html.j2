@@ -7,7 +7,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>/* 한 장 사이트가 첫 화면이던 때의 링크(#work, ?role= …)는 onepage.html 로 이어 줌 */
-(function(){var i=location.hash.slice(1);if(/[?&](role|ask)=/.test(location.search)||i&&!/^({{ ids|join('|') }}|all|globe)(-more)?$/.test(i))location.replace('onepage.html'+location.search+location.hash);else document.documentElement.className='js'})()</script>
+(function(){var i=location.hash.slice(1);if(/[?&](role|ask)=/.test(location.search)||i&&!/^({{ ids|join('|') }}|all|globe)(-more)?$|^s-/.test(i))location.replace('onepage.html'+location.search+location.hash);else document.documentElement.className='js'})()</script>
 <title>{{ profile.name }} — {{ profile.title }}</title>
 {{ h.meta(profile.name ~ ' — ' ~ profile.title, profile.headline, '', '', image='og/control.png') }}
 {% set ld = {'@context': 'https://schema.org', '@type': 'Person', 'name': profile.name, 'alternateName': profile.name_en, 'jobTitle': profile.title, 'description': profile.headline, 'url': 'https://0ju12.github.io/', 'image': 'https://0ju12.github.io/assets/photos/profile.jpg', 'sameAs': (profile.links or [])|map(attribute='url')|list, 'alumniOf': (education or [])|map(attribute='school')|unique|list} %}<script type="application/ld+json">{{ ld|tojson }}</script>
@@ -16,83 +16,88 @@
 <style>
 {% include "_room_css.j2" %}
 #gl{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s;touch-action:none;cursor:default}#gl.hit{cursor:pointer}#gl.on{opacity:1}
-#still{position:fixed;left:0;top:0;width:1600px;height:1000px;transform-origin:0 0;transition:transform 1.2s cubic-bezier(.45,0,.2,1)}#still img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none}#still .room{left:-240px;top:-150px;width:2080px;height:1300px;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}#still .dim,#still .scr{opacity:0;transition:opacity .5s}#still .scr{z-index:1;width:1600px;height:900px;transform-origin:0 0;filter:brightness(.92)}
+#still{position:fixed;left:0;top:0;width:1600px;height:1230.77px;transform-origin:0 0;transition:transform 1.2s cubic-bezier(.45,0,.2,1)}#still img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none}#still .room{width:1600px;height:1230.77px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5% 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5% 95%,transparent)}#still .dim,#still .scr{opacity:0;transition:opacity .5s}#still .scr{z-index:1;width:1600px;height:900px;transform-origin:0 0;filter:brightness(.92)}
+#pre{position:fixed;inset:-40px;background:url(data:image/webp;base64,UklGRtoCAABXRUJQVlA4IM4CAADQDQCdASo0ACgAPrVUnkunJSKhqrv7AOAWiWoAwCBGc03cbenb498AgSfTEVyZZWbJuitRvhfN8aBbKFfIjVMbUb1UwW8OinnPTSg1sQIh+D9E8x/eID6sDXlwqDKMfdTJ5wZJxGOjLXp+it21PjFJshIYhZHrUAD+/WuieuDq5xBvGasHe/U+R2pMSLKxFJ8wiSGdcm8dZ82d73aPr1NppP4uPAGlTZVKQE0x4PP/iODo9XYEVxT15HfjaJYFT6bWNQJ0cbWgg9eV4LEjnRKQkk4m3+DP/Ck8jtd5i7YMnoJmR+sVHGf8xQEAh+NrJp0otrPxD/2c5RLq83m52UWEHcGzdqsOVg7u5Mhk6P5fdy9JatY5w3Z3NamG6jgSEEUVVBs1/Mcj//mc/M/pT4Z3py54RXV9R25tS1+AkGkCTGBVHjyz62dCeCDjqMTpdYdJsIcT3y5+ypU1gMT3QAuzp32ov88bXCV5FkpxM8Gnw6Or0PlWJrVyh7Xdu/0r2SGXsAc9Io34eFNCwb83DmNqWp36w/Dhfn3GgmcI3C2Ms0fySZiumWwDomN09cYT4nNA2i/+/RMTMREhPGAaMAP6OlfO9Qho2isNN5gofpJPB+dJD8sfgmLf/boC7S75SxXiCGD9cB3nA1J8kWATntpVRguXLbEU+PEL2567kcruRSrC0lkUlri8Q5W4gBCZLgoVRcxfKiAXHBPqu3rUu9ueqyZVB3wHO7duvbWx6qkYSCiJMQRzLlHRBWfVFG8Ee2nCaJWrFLhRNi6OQVz79LEmuEt1HEukIg8FEQctrClMC4cJ7wdyXq1F+AKo1BqkCKyyBioEldUeTimFmNuQeN2XLQ4lhNatzq+7B4/wySTvrCTBh8/HfrvGgMS3Vm83ptq1cHSIb4FcfKzKg8Wzel0jBk2ezxMQUdAkNRmJE6BJrvhNW61FQcOx1Na8AAAA) 50% 0/auto 100%;filter:blur(18px) brightness(.7)}
 #scrim{position:fixed;inset:0;background:radial-gradient(62% 86% at 0 100%,#0a0d10f0 30%,#0a0d10b0 58%,#0a0d1000);pointer-events:none;transition:opacity .5s}#scrim.off{opacity:0}
 @media(max-width:820px){ #scrim{background:linear-gradient(#0a0d1000 45%,#0a0d10e6 68%)}}
 /* 전체 내용 */
-#all .in{max-width:920px;margin:0 auto;padding:30px 28px 60px}#all h2{font-size:34px;line-height:1.2;letter-spacing:-.03em;margin:0 60px 8px 0}#all h3{font-size:22px;margin:44px 0 6px;letter-spacing:-.02em}#all h4{font-size:16px;margin:22px 0 2px;color:var(--acc)}#all p{margin:0 0 10px;max-width:46em}#all .s,#all li span{color:var(--soft);font-size:15px}
-#all ul{list-style:none;margin:0;padding:0}#all ul.two{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}#all li{padding:10px 0;border-top:1px solid var(--line)}#all li a{display:block;text-decoration:none}#all li b,#all li span{display:block}#all li b{line-height:1.45}#all li a b::after{content:" ↗";color:var(--acc)}#all li a:hover b{color:var(--acc)}
-#all .jump{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}#all .jump a{background:#26313a}#all .own{margin-top:40px;font-size:14px;color:var(--soft)}
-.js #all{position:fixed;inset:0;z-index:8;background:var(--panel);overflow:auto;overscroll-behavior:contain;visibility:hidden;opacity:0;transform:translateY(16px);transition:opacity .25s,transform .25s,visibility 0s .25s}.js #all.on{visibility:visible;opacity:1;transform:none;transition:opacity .25s,transform .25s}
+.js #all{position:fixed;inset:0;z-index:8;background:#0a0f13;overflow:auto;overscroll-behavior:contain;scroll-behavior:smooth;visibility:hidden;opacity:0;transform:translateY(16px);transition:opacity .25s,transform .25s,visibility 0s .25s}.js #all.on{visibility:visible;opacity:1;transform:none;transition:opacity .25s,transform .25s}
+#all .top{position:relative;padding:clamp(96px,19vh,190px) 0 36px;isolation:isolate}#all .top::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0a0f1300 20%,#0a0f13 96%),linear-gradient(90deg,#0a0f13e0,#0a0f1300 75%)}#all.on .top::before,html:not(.js) #all .top::before{background:linear-gradient(#0a0f1326 20%,#0a0f13 96%),linear-gradient(90deg,#0a0f13e6,#0a0f1340 75%),url(control/still_dim.webp) 50% 22%/cover}
+#all .w{width:min(1180px,100% - 48px);margin:0 auto}#all .grid{display:grid;grid-template-columns:168px minmax(0,1fr);gap:0 56px;align-items:start}
+#all h2{font-size:clamp(34px,4.4vw,58px);line-height:1.1;letter-spacing:-.035em;margin:0 0 12px}#all .top p{margin:0 0 8px;max-width:40em}#all .top .big{font-size:clamp(18px,1.7vw,23px);font-weight:700;line-height:1.45}#all .s{color:var(--soft);font-size:15px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}.jump a{background:#26313ad9}.jump a:first-child{background:var(--acc);color:#1a1206;font-weight:700}
+.toc{position:sticky;top:28px;display:grid;gap:2px;font-size:15px;padding-top:6px}.toc a{padding:7px 0 7px 14px;border-left:2px solid var(--line);color:var(--soft);text-decoration:none}.toc a.on,.toc a:hover{border-color:var(--acc);color:var(--ink);font-weight:700}
+#all section{padding:0 0 72px;scroll-margin-top:24px}#all h3{font-size:28px;letter-spacing:-.025em;margin:0 0 18px;line-height:1.25}#all h4{font-size:17px;margin:34px 0 10px}
+.th{border-top:1px solid var(--line);padding:26px 0 40px}.th:first-of-type{border:0;padding-top:0}.th .hd{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:30px;align-items:center;margin-bottom:22px}.th img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:12px;box-shadow:0 0 0 1px #2c3840,0 24px 60px -24px #2f6fb080}.th .hd h4{font-size:25px;line-height:1.25;letter-spacing:-.02em;margin:0 0 10px}.th .hd p{margin:0;color:var(--soft);font-size:15.5px}
+.nums{display:flex;flex-wrap:wrap;gap:14px 28px;margin:18px 0 0}.nums div{flex:1 1 150px}.nums dt{font-size:25px;letter-spacing:-.02em;color:var(--acc);line-height:1.2}.nums dd{font-size:13.5px;margin-top:3px}
+#all ul{list-style:none;margin:0;padding:0}.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cards li{background:#121a20;border-radius:12px}.cards li>a,.cards li>div{display:block;height:100%;padding:16px 18px;text-decoration:none;border-radius:12px;transition:background .2s}.cards li>a:hover{background:#1b262e}.cards b,.cards span{display:block}.cards b{line-height:1.4}.cards span{color:var(--soft);font-size:14.5px;line-height:1.55;margin-top:3px}.cards a b::after,.rows a b::after{content:" ↗";color:var(--acc);font-weight:500}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px!important}.links a{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);font-size:14px;text-decoration:none}.links a:hover{border-color:var(--acc)}.live a::before{content:"";width:7px;height:7px;border-radius:50%;background:#43c59e;margin-right:8px}
+.rows li{display:grid;grid-template-columns:132px 1fr;gap:18px;padding:14px 0;border-top:1px solid var(--line)}.rows li:first-child{border:0}.rows .d{color:var(--acc);font-size:14.5px;font-weight:600;line-height:1.6}.rows a{text-decoration:none}.rows a:hover b{color:var(--acc)}.rows b,.rows span{display:block}.rows b{line-height:1.45}.rows span{color:var(--soft);font-size:14.5px}
+.tags{display:flex;flex-wrap:wrap;gap:7px}.tags li{padding:5px 12px;border-radius:15px;background:#16212a;font-size:14.5px}
+#all .orb{display:grid;grid-template-columns:1fr 1fr;align-items:center;border-radius:16px;overflow:hidden;background:#070c11;text-decoration:none;min-height:300px}#all .orb div{padding:30px}#all .orb b{display:block;font-size:24px;letter-spacing:-.02em}#all .orb span{color:var(--soft)}#all.on .orb::after,html:not(.js) .orb::after{content:"";align-self:stretch;background:url(globe/still.webp) center/cover}
+#all .own{font-size:14px;color:var(--soft);margin:26px 0 0}
 .shut{position:fixed;right:clamp(12px,2.4vw,36px);top:clamp(12px,2.6vh,28px);z-index:2;background:#26313a}
-html:not(.js),html:not(.js) body{height:auto;overflow:auto}html:not(.js) :is(#gl,#scrim,#load,main,#top,#gauge,#sheet,#globe,.shut){display:none}
-#globe{position:fixed;inset:0;z-index:8;background:#0a0d10;display:grid;place-items:center}#globe[hidden]{display:none}#globe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#globe .shut{right:auto;left:clamp(12px,2.4vw,36px)}
-@media(max-width:820px){ #all .in{padding:22px 20px 50px}#all h2{font-size:27px;margin-bottom:24px}#all h3{font-size:20px;margin-top:36px}#all ul.two{display:block}}
+html:not(.js),html:not(.js) body{height:auto;overflow:auto}html:not(.js) :is(#gl,#pre,#scrim,#load,main,#top,#gauge,#sheet,#globe,.shut){display:none}
+#globe{position:fixed;inset:0;z-index:8;background:#0a0d10;display:grid;place-items:center;visibility:hidden;opacity:0;transition:opacity .45s,visibility 0s .45s}#globe.on{visibility:visible;opacity:1;transition:opacity .6s .55s,visibility 0s .5s}#globe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#globe .shut{right:auto;left:clamp(12px,2.4vw,36px)}
+@media(max-width:820px){ #all .w{width:calc(100% - 40px)}#all .grid{display:block}#all .top{padding:84px 0 26px}.toc{top:0;z-index:2;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 26px;padding:10px 20px;background:#0a0f13f2}.toc a{flex:none;border:0;padding:8px 14px;border-radius:18px;background:#16212a;font-size:14px}.toc a.on{background:var(--ink);color:#12181d}
+ #all section{padding-bottom:52px;scroll-margin-top:72px}#all h3{font-size:24px}.th .hd{grid-template-columns:1fr;gap:18px}.th .hd h4{font-size:22px}.cards{grid-template-columns:1fr}.rows li{grid-template-columns:1fr;gap:2px}#all .orb{grid-template-columns:1fr}#all .orb::after{min-height:230px}#all .orb div{padding:24px 22px 4px}}
 @media(max-width:400px){ #top .b{padding:0 9px;font-size:13.5px}}
 </style>
 </head><body>
-<canvas id="gl" role="img" aria-label="어두운 관제실. 앞쪽 벽의 큰 화면 일곱 개에 프로젝트가 하나씩 켜져 있습니다. 화면을 누르거나 아래 단추로 고를 수 있습니다."></canvas><div id="scrim"></div>
+<div id="pre" aria-hidden="true"></div><canvas id="gl" role="img" aria-label="어두운 관제실. 앞쪽 벽의 큰 화면 일곱 개에 프로젝트가 하나씩 켜져 있습니다. 화면을 누르거나 아래 단추로 고를 수 있습니다."></canvas><div id="scrim"></div>
 <div id="load" role="status"><span>관제실을 켜는 중</span><div><i></i></div></div>
 <main><div class="hero"><h1>{{ profile.name }}</h1><p class="big">{{ pitch.h1|join(' ') }}</p><p>{{ profile.title }}</p><div class="gos"><button class="go" id="go">화면 둘러보기</button><a class="go alt" href="#globe">지구본 돌려 보기</a></div></div><article class="card off" id="card" aria-live="polite"></article></main>
 <div id="top"><button class="b" id="lamp" aria-pressed="false" aria-label="조명 낮추기">조명</button><a class="b" href="#all">전체 내용</a>{% for l in profile.links if 'github' in l.label|lower %}<a class="b g" href="{{ l.url }}">GitHub</a>{% endfor %}<a class="b" href="cv.html">이력서</a><a class="b" href="onepage.html">한 장으로 보기</a></div>
 <nav id="gauge" aria-label="화면 고르기"></nav>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="pt"><div id="veil"></div><div id="panel"><button id="x" aria-label="닫기">×</button><div id="body" tabindex="-1"></div></div></div>
-<div id="globe" role="dialog" aria-modal="true" aria-label="지구본" hidden><p>지구본을 불러오는 중</p><button class="b shut" data-shut>관제실로 돌아가기</button></div>
-<section id="all" aria-labelledby="all-t" tabindex="-1"><button class="b shut" data-shut>닫기</button><div class="in">
-  <h2 id="all-t">{{ profile.name }}, {{ profile.title }}</h2>
-  <p>{{ pitch.body }}</p>
-  {% set av = profile.availability or {} %}<p class="s">{% if av.role %}희망 직무: {{ av.role }}{% endif %}{% if av.location %} · 근무지: {{ av.location }}{% endif %}{% if av.start %} · 입사 가능: {{ av.start }}{% endif %}</p>
-  <nav class="jump" aria-label="바로가기"><a class="b" href="onepage.html">한 장으로 보기</a><a class="b" href="globe/">지구본</a><a class="b" href="resume-1page.pdf" download>이력서 PDF</a><a class="b" href="portfolio.pdf" download>포트폴리오 PDF</a><a class="b" href="mailto:{{ profile.email }}">메일 보내기</a><a class="b" href="en.html" hreflang="en" lang="en">English</a><a class="b" href="onepage.html?ask=">포트폴리오에 질문하기</a></nav>
+<div id="globe" role="dialog" aria-modal="true" aria-label="지구본"><p>지구본을 불러오는 중</p><button class="b shut" data-shut>관제실로 돌아가기</button></div>
+{% macro card(name, text='', url='') %}<li>{% if url %}<a href="{{ url }}">{% else %}<div>{% endif %}<b>{{ name }}</b>{% if text %}<span>{{ text }}</span>{% endif %}{% if url %}</a>{% else %}</div>{% endif %}</li>{% endmacro %}
+{% macro line(d, name, text='', url='') %}<li><span class="d">{{ d }}</span>{% if url %}<a href="{{ url }}">{% else %}<div>{% endif %}<b>{{ name }}</b>{% if text %}<span>{{ text }}</span>{% endif %}{% if url %}</a>{% else %}</div>{% endif %}</li>{% endmacro %}
+{% set WALL = {'platform': 'quake', 'llm': 'ssafy', 'research': 'research', 'experiments': 'fire'} %}
+<div id="all" role="region" aria-labelledby="all-t" tabindex="-1"><button class="b shut" data-shut>닫기</button>
+<header class="top"><div class="w">
+  <h2 id="all-t">{{ profile.name }}</h2><p class="big">{{ profile.title }}<br>{{ profile.background }}</p>
+  {% set av = profile.availability or {} %}<p class="s">{% if av.role %}희망 직무 {{ av.role }}{% endif %}{% if av.location %} · 근무지 {{ av.location }}{% endif %}{% if av.start %} · 입사 {{ av.start }}{% endif %}</p>
+  <nav class="jump" aria-label="바로가기"><a class="b" href="resume-1page.pdf" download>이력서 PDF</a><a class="b" href="portfolio.pdf" download>포트폴리오 PDF</a><a class="b" href="mailto:{{ profile.email }}">메일 보내기</a><a class="b" href="onepage.html">한 장으로 보기</a><a class="b" href="onepage.html?ask=">포트폴리오에 질문하기</a><a class="b" href="en.html" hreflang="en" lang="en">English</a></nav>
+</div></header>
+<div class="w grid"><nav class="toc" aria-label="내용 고르기">{% for i, n in [('work', '프로젝트'), ('live', '대시보드'), ('ai', 'AI 활용'), ('career', '이력'), ('paper', '논문 · 발표'), ('skill', '기술'), ('post', '글'), ('place', '지구본'), ('contact', '연락처')] %}<a href="#s-{{ i }}">{{ n }}</a>{% endfor %}</nav><div>
+<section id="s-work"><h3>프로젝트</h3>
+  {% for th in S.themes or [] %}<article class="th"><div class="hd"><img src="control/scr/{{ WALL.get(th.id, 'quake') }}.webp" alt="" loading="lazy" width="1600" height="900"><div><h4>{{ th.title }}</h4><p>{{ th.lead }}</p>{% if th.metrics %}<dl class="nums">{% for m in th.metrics[:2] %}<div><dt>{{ m.v }}</dt><dd>{{ m.k }}</dd></div>{% endfor %}</dl>{% endif %}</div></div>
+  <ul class="cards">
+  {% for r in th.rows or [] %}{% set sp = project_lookup.get(r.project) if r.project else none %}{{ card(r.name, (sp.period_str ~ ' · ' if sp and sp.period_str else '') ~ r.text, href(r)) }}
+  {% endfor %}</ul><p class="links">
+  {% for l in th.links or [] if l.url %}<a href="{{ l.url }}">{{ l.label }}</a>{% endfor %}{% if th.deep %}{% for l in th.deep.docs or [] if l.url not in (th.links or [])|map(attribute='url')|list %}<a href="{{ href(l) }}">{{ l.label }}</a>{% endfor %}<a href="onepage.html#th-{{ th.id }}">구현 구조와 설계 결정</a>{% endif %}</p></article>
+  {% endfor %}<h4>그 밖의 작업</h4><ul class="cards">
+  {% for o in S.others or [] %}{{ card(o.name, o.note, href(o)) }}
+  {% endfor %}{% for p in rest_projects %}{{ card(p.title or p.name, p.tagline or '', 'projects/' ~ p.id ~ '.html') }}
+  {% endfor %}</ul></section>
+<section id="s-live"><h3>매일 갱신되는 대시보드</h3><p class="links live">{% for l in S.live or [] %}<a href="{{ l.url }}">{{ l.label }}</a>{% endfor %}</p></section>
+{% set AW = (ai_workflow or {}).ko %}{% if AW %}<section id="s-ai"><h3>{{ AW.title }}</h3><p class="s">{{ AW.sub }}</p><ul class="cards">
+  {% for c in AW.cases %}{{ card(c.title, c.steps[-1][1], c.link[1] if c.link else '') }}
+  {% endfor %}{{ card('다섯 단계와 기록으로 센 숫자', AW.loop|map(attribute='k')|join(' · '), 'onepage.html#ai-work') }}</ul></section>{% endif %}
 
-  <h3>프로젝트</h3>
-  {% for th in S.themes or [] %}<h4>{{ th.tab or th.title }}</h4><p class="s">{{ th.lead }}</p><ul>
-  {% for r in th.rows or [] %}{% set sp = project_lookup.get(r.project) if r.project else none %}{{ item(r.name, (sp.period_str ~ ' · ' if sp and sp.period_str else '') ~ r.text, href(r)) }}
-  {% endfor %}{% for l in th.links or [] if l.url %}{{ item(l.label, '', l.url) }}
-  {% endfor %}{% if th.deep %}{% for l in th.deep.docs or [] if l.url not in (th.links or [])|map(attribute='url')|list %}{{ item(l.label, '', href(l)) }}
-  {% endfor %}{{ item('구현 구조와 설계 결정', '왜 이렇게 했는지, 막혔던 곳과 고친 과정', 'onepage.html#th-' ~ th.id) }}{% endif %}</ul>
-  {% endfor %}<h4>그 밖의 작업</h4><ul class="two">
-  {% for o in S.others or [] %}{{ item(o.name, o.note, href(o)) }}
-  {% endfor %}{% for p in rest_projects %}{{ item(p.title or p.name, p.tagline or '', 'projects/' ~ p.id ~ '.html') }}
-  {% endfor %}</ul>
-  <h4>매일 갱신되는 대시보드</h4><ul class="two">
-  {% for l in S.live or [] %}{{ item(l.label, '', l.url) }}
-  {% endfor %}</ul>
-
-  {% set AW = (ai_workflow or {}).ko %}{% if AW %}<h3>{{ AW.title }}</h3><p class="s">{{ AW.sub }}</p><ul>
-  {% for c in AW.cases %}{{ item(c.title, c.steps[-1][1], c.link[1] if c.link else '') }}
-  {% endfor %}{{ item('다섯 단계와 기록으로 센 숫자', AW.loop|map(attribute='k')|join(' · '), 'onepage.html#ai-work') }}</ul>{% endif %}
-
-
-  <h3>학력 · 교육</h3><ul class="two">
-  {% for e in education %}{{ item(e.school, [e.major, e.degree, e.period_str]|select|join(' · ')) }}
-  {% endfor %}</ul>
-  <h3>논문</h3><ul>
-  {% for x in papers %}{{ item(x.title, x.venue ~ ' · ' ~ x.year, x.url) }}
-  {% endfor %}</ul>
-  <h3>학회 발표</h3><ul>
-  {% for x in talks %}{{ item(x.title, [x.venue, x.year]|select|join(' · '), x.url) }}
-  {% endfor %}</ul>
-  <h3>수상 · 자격</h3><ul class="two">
-  {% for x in awards + certifications %}{{ item(x.name, x.org ~ ' · ' ~ x.date) }}
-  {% endfor %}</ul>
-  <h3>기술</h3><ul class="two">
-  {% for s in skills %}{{ item(s.category, s['items']|join(' · ')) }}
-  {% endfor %}</ul>
-  <h3>일하는 방식</h3><ul>
-  {% for w in workstyle %}{{ item(w.split(':', 1)[0], w.split(':', 1)[1]|trim) }}
-  {% endfor %}</ul>
-
-  <h3>글</h3><ul class="two">
-  {% for w in posts %}{{ item(w.title, w.date, 'posts/' ~ w.slug ~ '.html') }}
-  {% endfor %}{% if trend_posts %}{{ item('AI 트렌드 노트 ' ~ trend_posts|length ~ '편', '에이전트 개념부터 순서대로 정리한 학습 노트', 'posts/ai-trend.html') }}{% endif %}
-  {{ item('알고리즘 학습 앱 공개 체험', '', 'learning-demo.html') }}</ul>
-
-  <h3>공부하고 연구한 곳</h3><ul class="two">{{ item('지구본', '장소를 눌러 날아가 보기', 'globe/') }}{{ item('커리어 지도와 여정 영상', '한 장으로 보기 안의 지도', 'onepage.html#map') }}</ul>
-
-  <h3 id="all-contact">연락처</h3><ul class="two">{{ item(profile.email, '메일', 'mailto:' ~ profile.email) }}{% for l in profile.links %}{{ item(l.label, '', l.url) }}{% endfor %}
-  {{ item('전체 이력서 PDF', '', 'resume.pdf') }}{{ item('데이터 엔지니어 1쪽 이력서', '', 'resume-data.pdf') }}{{ item('AI 엔지니어 1쪽 이력서', '', 'resume-ai.pdf') }}{{ item('30초 소개', '', 'brief.html') }}</ul>
-  <p class="own">본인용 · 암호 잠금: <a href="study/index.html" rel="nofollow">준비 공간</a> · <a href="desk/index.html" rel="nofollow">개인 비서 업무실</a> · <a href="private/index.html" rel="nofollow">비공개 자료</a></p>
-</div></section>
+<section id="s-career"><h3>이력</h3><ul class="rows">
+  {% for e in education %}{{ line(e.period_str, e.school, [e.major, e.degree]|select|join(' · ')) }}
+  {% endfor %}</ul><h4>수상 · 자격</h4><ul class="rows">
+  {% for x in awards + certifications %}{{ line(x.date, x.name, x.org) }}
+  {% endfor %}</ul><h4>일하는 방식</h4><ul class="cards">
+  {% for w in workstyle %}{{ card(w.split(':', 1)[0], w.split(':', 1)[1]|trim) }}
+  {% endfor %}</ul></section>
+<section id="s-paper"><h3>논문 · 발표</h3><ul class="rows">
+  {% for x in papers %}{{ line(x.year, x.title, x.venue, x.url) }}
+  {% endfor %}</ul><h4>학회 발표</h4><ul class="rows">
+  {% for x in talks %}{{ line(x.year, x.title, x.venue or '', x.url) }}
+  {% endfor %}</ul></section>
+<section id="s-skill"><h3>기술</h3>{% for s in skills %}<h4>{{ s.category }}</h4><ul class="tags">{% for i in s['items'] %}<li>{{ i }}</li>{% endfor %}</ul>{% endfor %}</section>
+<section id="s-post"><h3>글</h3><ul class="rows">
+  {% for w in posts %}{{ line(w.date, w.title, '', 'posts/' ~ w.slug ~ '.html') }}
+  {% endfor %}{% if trend_posts %}{{ line('연재', 'AI 트렌드 노트 ' ~ trend_posts|length ~ '편', '에이전트 개념부터 순서대로 정리한 학습 노트', 'posts/ai-trend.html') }}{% endif %}
+  {{ line('체험', '알고리즘 학습 앱', '', 'learning-demo.html') }}</ul></section>
+<section id="s-place"><h3>공부하고 연구한 곳</h3><a class="orb" href="globe/"><div><b>지구본 돌려 보기</b><span>전주에서 캘거리, 아부다비까지. 장소를 누르면 그곳으로 날아갑니다.</span></div></a><p class="links"><a href="onepage.html#map">커리어 지도와 여정 영상</a></p></section>
+<section id="s-contact"><h3>연락처</h3><ul class="cards">{{ card(profile.email, '메일', 'mailto:' ~ profile.email) }}{% for l in profile.links %}{{ card(l.label, l.url.split('/')[2], l.url) }}{% endfor %}</ul>
+  <p class="links"><a href="resume.pdf">전체 이력서 PDF</a><a href="resume-data.pdf">데이터 엔지니어 1쪽 이력서</a><a href="resume-ai.pdf">AI 엔지니어 1쪽 이력서</a><a href="brief.html">30초 소개</a></p>
+  <p class="own">본인용 · 암호 잠금: <a href="study/index.html" rel="nofollow">준비 공간</a> · <a href="desk/index.html" rel="nofollow">개인 비서 업무실</a> · <a href="private/index.html" rel="nofollow">비공개 자료</a></p></section>
+</div></div></div>
 <script nomodule>document.documentElement.className=''</script>
 <script type="module" src="control/app.js" onerror="document.documentElement.className=''"></script>
 </body></html>

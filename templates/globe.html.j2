@@ -8,13 +8,11 @@
 <link rel="stylesheet" href="../assets/vendor/pretendard/pretendardvariable-dynamic-subset.css">
 <style>
 {% include "_room_css.j2" %}
-body{background:radial-gradient(70% 80% at 66% 48%,#1c2b36,#0a0d10 72%)}
+body{background:#070b0f}body::before{content:"";position:fixed;inset:-30px;background:linear-gradient(#070b0f66,#070b0fb8),radial-gradient(46% 60% at 66% 50%,#2a7fd040,#0000),url(../control/still_dim.webp) 50% 0/cover;filter:blur(9px)}
 #gl{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}#gl.on{opacity:1}
 #pins{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.pin{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;will-change:transform;transition:opacity .25s}.pin.off{opacity:0;pointer-events:none}
-.pin b{display:block;padding:5px 12px;border-radius:16px;background:var(--card);font-weight:700;font-size:14px;line-height:1.5}.pin:hover b{background:var(--ink);color:#12181d}
-.pin.dot{width:32px;height:32px}.pin.dot i{display:block;width:12px;height:12px;margin:10px;border-radius:50%;background:var(--acc);border:2px solid #fff}
-.pin.tag{pointer-events:none}.pin.tag b{font-size:13px;padding:2px 9px}
+.pin{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;will-change:transform;transition:opacity .25s}.pin.off{opacity:0;visibility:hidden}.pin i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;pointer-events:auto}
+.pin b{position:absolute;left:12px;bottom:7px;white-space:nowrap;padding:4px 11px;border-radius:14px;background:#0b1218d9;border:1px solid #ffffff1c;font-weight:600;font-size:14px;line-height:1.4;pointer-events:auto;transition:background .2s}.pin[data-p=l] b,.pin[data-p=k] b{left:auto;right:12px}.pin[data-p=b] b,.pin[data-p=k] b{bottom:auto;top:7px}.pin:hover b,.pin:focus-visible b{background:var(--ink);color:#12181d}.pin.off *{pointer-events:none}
 .hero{bottom:auto;top:clamp(84px,18vh,180px)}h1{font-size:clamp(38px,4.6vw,64px)}
 #places{display:none}.flat #places,html:not(.js) #places{display:block;max-width:920px;margin:0 auto;padding:84px 24px 110px}#places ul{list-style:none;padding:0}#places li{padding:12px 0;border-top:1px solid var(--line)}#places b,#places span{display:block}#places span{color:var(--soft);font-size:15px}
 .flat,.flat body,html:not(.js),html:not(.js) body{height:auto;overflow:auto}:is(.flat,html:not(.js)) :is(#gl,#pins,#load,main,#gauge){display:none}
@@ -23,7 +21,7 @@ body{background:radial-gradient(70% 80% at 66% 48%,#1c2b36,#0a0d10 72%)}
 </style>
 <script type="importmap">{"imports":{"three":"../assets/vendor/three-0.180.0/three.module.min.js"}}</script>
 </head><body>
-<canvas id="gl" role="img" aria-label="장난감처럼 만든 지구본. 공부하고 연구한 곳마다 작은 모형이 서 있습니다. 끌면 돌아가고, 아래 단추로 장소를 고를 수 있습니다."></canvas><div id="pins"></div>
+<canvas id="gl" role="img" aria-label="위성 사진으로 만든 저녁의 지구. 공부하고 연구한 곳마다 표식이 있습니다. 끌면 돌아가고, 아래 단추로 장소를 고를 수 있습니다."></canvas><div id="pins"></div>
 <div id="load" role="status"><span>지구본을 불러오는 중</span><div><i></i></div></div>
 <main><div class="hero"><h1>지구본</h1><p class="big">공부하고 연구한 곳</p><p>끌어서 돌리고, 이름표를 눌러 보세요.</p><button class="go" id="go">첫 장소로 떠나기</button></div><article class="card off" id="card" aria-live="polite"></article></main>
 <div id="top"><a class="b" id="home" href="../index.html">관제실로 가기</a><a class="b" href="../onepage.html#map">커리어 지도</a></div>

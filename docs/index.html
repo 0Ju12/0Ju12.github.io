@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>/* 한 장 사이트가 첫 화면이던 때의 링크(#work, ?role= …)는 onepage.html 로 이어 줌 */
-(function(){var i=location.hash.slice(1);if(/[?&](role|ask)=/.test(location.search)||i&&!/^(quake|power|sensor|research|fire|ssafy|pospeak|me|all|globe)(-more)?$/.test(i))location.replace('onepage.html'+location.search+location.hash);else document.documentElement.className='js'})()</script>
+(function(){var i=location.hash.slice(1);if(/[?&](role|ask)=/.test(location.search)||i&&!/^(quake|power|sensor|research|fire|ssafy|pospeak|me|all|globe)(-more)?$|^s-/.test(i))location.replace('onepage.html'+location.search+location.hash);else document.documentElement.className='js'})()</script>
 <title>이영주 — AI · 데이터 엔지니어</title>
 <meta name="description" content="데이터를 수집·정제하고 LLM·ML로 분석하고 서비스까지 만들어, 결과를 테스트와 근거 데이터로 검증하는 AI·데이터 엔지니어">
 <meta property="og:type" content="website">
@@ -32,7 +32,7 @@ if(/resume|cv[./]/.test(u))stat('resume');else if(/github\.com/.test(u))stat('gi
 <link rel="alternate" hreflang="en" href="https://0ju12.github.io/en.html">
 <link rel="stylesheet" href="assets/vendor/pretendard/pretendardvariable-dynamic-subset.css">
 <style>
-:root{--card:#141a1fee;--ink:#eef3f6;--soft:#9fb0bb;--line:#2c3840;--acc:#f2a541;--panel:#141a1f;color-scheme:dark}
+:root{--card:#0f161ce8;--ink:#eef3f6;--soft:#9fb0bb;--line:#2c3840;--acc:#f2a541;--panel:#141a1f;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html,body{height:100%;overflow:hidden}
 body{margin:0;background:#0a0d10;color:var(--ink);font:16px/1.6 "Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
 button,a{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}:focus-visible{outline:3px solid #f2a541;outline-offset:3px;border-radius:8px}
@@ -45,6 +45,7 @@ h1{font-size:clamp(46px,6.2vw,88px);line-height:1;letter-spacing:-.04em;margin:0
 .act{display:flex;flex-wrap:wrap;gap:8px}.more,.next{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:23px;font-weight:700;text-decoration:none}.more{background:var(--acc);color:#1a1206}.next{background:#26313a}
 #top{position:fixed;right:clamp(12px,2.4vw,36px);top:clamp(12px,2.6vh,28px);display:flex;gap:8px;z-index:3}.b{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--card);font-weight:500;text-decoration:none;font-size:15px;white-space:nowrap}#lamp::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--acc);margin-right:7px}#lamp[aria-pressed=true]::before{background:#4a5964}
 #gauge{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:2px;background:var(--card);border-radius:24px;padding:3px;z-index:3;max-width:calc(100vw - 20px)}
+#gauge.r{-webkit-mask-image:linear-gradient(90deg,#000 82%,#0003);mask-image:linear-gradient(90deg,#000 82%,#0003)}#gauge.l{-webkit-mask-image:linear-gradient(270deg,#000 82%,#0003);mask-image:linear-gradient(270deg,#000 82%,#0003)}#gauge.l.r{-webkit-mask-image:linear-gradient(90deg,#0003,#000 16% 84%,#0003);mask-image:linear-gradient(90deg,#0003,#000 16% 84%,#0003)}
 #gauge button{flex:none;min-height:40px;padding:0 13px;border-radius:20px;font-size:14px;font-weight:500;white-space:nowrap}#gauge button.on{background:var(--ink);color:#12181d}
 #sheet{position:fixed;inset:0;z-index:9;visibility:hidden;transition:visibility 0s .4s}#sheet.on{visibility:visible;transition:none}#veil{position:absolute;inset:0;background:#0007;opacity:0;transition:opacity .35s}.on #veil{opacity:1}
 #panel{position:absolute;right:0;top:0;bottom:0;width:min(600px,100%);background:var(--panel);transform:translateX(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}.on #panel{transform:none}
@@ -62,147 +63,145 @@ h1{font-size:clamp(46px,6.2vw,88px);line-height:1;letter-spacing:-.04em;margin:0
  #gauge{bottom:12px;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}#gauge button{padding:0 12px;min-height:44px}
  #panel{top:9%;width:100%;border-radius:20px 20px 0 0;transform:translateY(100%)}#body{padding:22px 20px 30px}#body h2{font-size:25px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}#gl{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s;touch-action:none;cursor:default}#gl.hit{cursor:pointer}#gl.on{opacity:1}
-#still{position:fixed;left:0;top:0;width:1600px;height:1000px;transform-origin:0 0;transition:transform 1.2s cubic-bezier(.45,0,.2,1)}#still img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none}#still .room{left:-240px;top:-150px;width:2080px;height:1300px;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}#still .dim,#still .scr{opacity:0;transition:opacity .5s}#still .scr{z-index:1;width:1600px;height:900px;transform-origin:0 0;filter:brightness(.92)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 설명 카드의 첫 수치는 크게 */
+.card{border:1px solid #ffffff14;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.card .m div:first-child{display:block;border:0;padding-top:2px}.card .m div:first-child dt{font-size:38px;letter-spacing:-.03em;color:var(--acc);line-height:1.15}.card .m div:first-child dd{margin-top:4px}
+#gauge,.b{border:1px solid #ffffff12}#body .wall{margin:-26px -32px 22px}#body .wall img{border-radius:0;aspect-ratio:16/9;object-fit:cover}#body .wall+p.when{padding-right:0}
+@media(max-width:820px){.card .m div:first-child dt{font-size:28px}#body .wall{margin:-22px -20px 18px}#body .wall img{border-radius:20px 20px 0 0}h1{font-size:44px}}
+@media(max-height:820px) and (min-width:821px){.hero{bottom:84px}h1{font-size:54px;margin-bottom:8px}.hero .big{font-size:20px;margin-bottom:4px}.go{margin-top:14px;min-height:44px}}
+@media(max-height:720px) and (max-width:820px){h1{font-size:34px;margin-bottom:6px}.hero .big{font-size:17px;margin-bottom:0}.hero .big+p{display:none}.go{margin-top:10px;min-height:44px}}#gl{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s;touch-action:none;cursor:default}#gl.hit{cursor:pointer}#gl.on{opacity:1}
+#still{position:fixed;left:0;top:0;width:1600px;height:1230.77px;transform-origin:0 0;transition:transform 1.2s cubic-bezier(.45,0,.2,1)}#still img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none}#still .room{width:1600px;height:1230.77px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5% 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5% 95%,transparent)}#still .dim,#still .scr{opacity:0;transition:opacity .5s}#still .scr{z-index:1;width:1600px;height:900px;transform-origin:0 0;filter:brightness(.92)}
+#pre{position:fixed;inset:-40px;background:url(data:image/webp;base64,UklGRtoCAABXRUJQVlA4IM4CAADQDQCdASo0ACgAPrVUnkunJSKhqrv7AOAWiWoAwCBGc03cbenb498AgSfTEVyZZWbJuitRvhfN8aBbKFfIjVMbUb1UwW8OinnPTSg1sQIh+D9E8x/eID6sDXlwqDKMfdTJ5wZJxGOjLXp+it21PjFJshIYhZHrUAD+/WuieuDq5xBvGasHe/U+R2pMSLKxFJ8wiSGdcm8dZ82d73aPr1NppP4uPAGlTZVKQE0x4PP/iODo9XYEVxT15HfjaJYFT6bWNQJ0cbWgg9eV4LEjnRKQkk4m3+DP/Ck8jtd5i7YMnoJmR+sVHGf8xQEAh+NrJp0otrPxD/2c5RLq83m52UWEHcGzdqsOVg7u5Mhk6P5fdy9JatY5w3Z3NamG6jgSEEUVVBs1/Mcj//mc/M/pT4Z3py54RXV9R25tS1+AkGkCTGBVHjyz62dCeCDjqMTpdYdJsIcT3y5+ypU1gMT3QAuzp32ov88bXCV5FkpxM8Gnw6Or0PlWJrVyh7Xdu/0r2SGXsAc9Io34eFNCwb83DmNqWp36w/Dhfn3GgmcI3C2Ms0fySZiumWwDomN09cYT4nNA2i/+/RMTMREhPGAaMAP6OlfO9Qho2isNN5gofpJPB+dJD8sfgmLf/boC7S75SxXiCGD9cB3nA1J8kWATntpVRguXLbEU+PEL2567kcruRSrC0lkUlri8Q5W4gBCZLgoVRcxfKiAXHBPqu3rUu9ueqyZVB3wHO7duvbWx6qkYSCiJMQRzLlHRBWfVFG8Ee2nCaJWrFLhRNi6OQVz79LEmuEt1HEukIg8FEQctrClMC4cJ7wdyXq1F+AKo1BqkCKyyBioEldUeTimFmNuQeN2XLQ4lhNatzq+7B4/wySTvrCTBh8/HfrvGgMS3Vm83ptq1cHSIb4FcfKzKg8Wzel0jBk2ezxMQUdAkNRmJE6BJrvhNW61FQcOx1Na8AAAA) 50% 0/auto 100%;filter:blur(18px) brightness(.7)}
 #scrim{position:fixed;inset:0;background:radial-gradient(62% 86% at 0 100%,#0a0d10f0 30%,#0a0d10b0 58%,#0a0d1000);pointer-events:none;transition:opacity .5s}#scrim.off{opacity:0}
 @media(max-width:820px){ #scrim{background:linear-gradient(#0a0d1000 45%,#0a0d10e6 68%)}}
 /* 전체 내용 */
-#all .in{max-width:920px;margin:0 auto;padding:30px 28px 60px}#all h2{font-size:34px;line-height:1.2;letter-spacing:-.03em;margin:0 60px 8px 0}#all h3{font-size:22px;margin:44px 0 6px;letter-spacing:-.02em}#all h4{font-size:16px;margin:22px 0 2px;color:var(--acc)}#all p{margin:0 0 10px;max-width:46em}#all .s,#all li span{color:var(--soft);font-size:15px}
-#all ul{list-style:none;margin:0;padding:0}#all ul.two{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}#all li{padding:10px 0;border-top:1px solid var(--line)}#all li a{display:block;text-decoration:none}#all li b,#all li span{display:block}#all li b{line-height:1.45}#all li a b::after{content:" ↗";color:var(--acc)}#all li a:hover b{color:var(--acc)}
-#all .jump{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}#all .jump a{background:#26313a}#all .own{margin-top:40px;font-size:14px;color:var(--soft)}
-.js #all{position:fixed;inset:0;z-index:8;background:var(--panel);overflow:auto;overscroll-behavior:contain;visibility:hidden;opacity:0;transform:translateY(16px);transition:opacity .25s,transform .25s,visibility 0s .25s}.js #all.on{visibility:visible;opacity:1;transform:none;transition:opacity .25s,transform .25s}
+.js #all{position:fixed;inset:0;z-index:8;background:#0a0f13;overflow:auto;overscroll-behavior:contain;scroll-behavior:smooth;visibility:hidden;opacity:0;transform:translateY(16px);transition:opacity .25s,transform .25s,visibility 0s .25s}.js #all.on{visibility:visible;opacity:1;transform:none;transition:opacity .25s,transform .25s}
+#all .top{position:relative;padding:clamp(96px,19vh,190px) 0 36px;isolation:isolate}#all .top::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0a0f1300 20%,#0a0f13 96%),linear-gradient(90deg,#0a0f13e0,#0a0f1300 75%)}#all.on .top::before,html:not(.js) #all .top::before{background:linear-gradient(#0a0f1326 20%,#0a0f13 96%),linear-gradient(90deg,#0a0f13e6,#0a0f1340 75%),url(control/still_dim.webp) 50% 22%/cover}
+#all .w{width:min(1180px,100% - 48px);margin:0 auto}#all .grid{display:grid;grid-template-columns:168px minmax(0,1fr);gap:0 56px;align-items:start}
+#all h2{font-size:clamp(34px,4.4vw,58px);line-height:1.1;letter-spacing:-.035em;margin:0 0 12px}#all .top p{margin:0 0 8px;max-width:40em}#all .top .big{font-size:clamp(18px,1.7vw,23px);font-weight:700;line-height:1.45}#all .s{color:var(--soft);font-size:15px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}.jump a{background:#26313ad9}.jump a:first-child{background:var(--acc);color:#1a1206;font-weight:700}
+.toc{position:sticky;top:28px;display:grid;gap:2px;font-size:15px;padding-top:6px}.toc a{padding:7px 0 7px 14px;border-left:2px solid var(--line);color:var(--soft);text-decoration:none}.toc a.on,.toc a:hover{border-color:var(--acc);color:var(--ink);font-weight:700}
+#all section{padding:0 0 72px;scroll-margin-top:24px}#all h3{font-size:28px;letter-spacing:-.025em;margin:0 0 18px;line-height:1.25}#all h4{font-size:17px;margin:34px 0 10px}
+.th{border-top:1px solid var(--line);padding:26px 0 40px}.th:first-of-type{border:0;padding-top:0}.th .hd{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:30px;align-items:center;margin-bottom:22px}.th img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:12px;box-shadow:0 0 0 1px #2c3840,0 24px 60px -24px #2f6fb080}.th .hd h4{font-size:25px;line-height:1.25;letter-spacing:-.02em;margin:0 0 10px}.th .hd p{margin:0;color:var(--soft);font-size:15.5px}
+.nums{display:flex;flex-wrap:wrap;gap:14px 28px;margin:18px 0 0}.nums div{flex:1 1 150px}.nums dt{font-size:25px;letter-spacing:-.02em;color:var(--acc);line-height:1.2}.nums dd{font-size:13.5px;margin-top:3px}
+#all ul{list-style:none;margin:0;padding:0}.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cards li{background:#121a20;border-radius:12px}.cards li>a,.cards li>div{display:block;height:100%;padding:16px 18px;text-decoration:none;border-radius:12px;transition:background .2s}.cards li>a:hover{background:#1b262e}.cards b,.cards span{display:block}.cards b{line-height:1.4}.cards span{color:var(--soft);font-size:14.5px;line-height:1.55;margin-top:3px}.cards a b::after,.rows a b::after{content:" ↗";color:var(--acc);font-weight:500}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px!important}.links a{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);font-size:14px;text-decoration:none}.links a:hover{border-color:var(--acc)}.live a::before{content:"";width:7px;height:7px;border-radius:50%;background:#43c59e;margin-right:8px}
+.rows li{display:grid;grid-template-columns:132px 1fr;gap:18px;padding:14px 0;border-top:1px solid var(--line)}.rows li:first-child{border:0}.rows .d{color:var(--acc);font-size:14.5px;font-weight:600;line-height:1.6}.rows a{text-decoration:none}.rows a:hover b{color:var(--acc)}.rows b,.rows span{display:block}.rows b{line-height:1.45}.rows span{color:var(--soft);font-size:14.5px}
+.tags{display:flex;flex-wrap:wrap;gap:7px}.tags li{padding:5px 12px;border-radius:15px;background:#16212a;font-size:14.5px}
+#all .orb{display:grid;grid-template-columns:1fr 1fr;align-items:center;border-radius:16px;overflow:hidden;background:#070c11;text-decoration:none;min-height:300px}#all .orb div{padding:30px}#all .orb b{display:block;font-size:24px;letter-spacing:-.02em}#all .orb span{color:var(--soft)}#all.on .orb::after,html:not(.js) .orb::after{content:"";align-self:stretch;background:url(globe/still.webp) center/cover}
+#all .own{font-size:14px;color:var(--soft);margin:26px 0 0}
 .shut{position:fixed;right:clamp(12px,2.4vw,36px);top:clamp(12px,2.6vh,28px);z-index:2;background:#26313a}
-html:not(.js),html:not(.js) body{height:auto;overflow:auto}html:not(.js) :is(#gl,#scrim,#load,main,#top,#gauge,#sheet,#globe,.shut){display:none}
-#globe{position:fixed;inset:0;z-index:8;background:#0a0d10;display:grid;place-items:center}#globe[hidden]{display:none}#globe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#globe .shut{right:auto;left:clamp(12px,2.4vw,36px)}
-@media(max-width:820px){ #all .in{padding:22px 20px 50px}#all h2{font-size:27px;margin-bottom:24px}#all h3{font-size:20px;margin-top:36px}#all ul.two{display:block}}
+html:not(.js),html:not(.js) body{height:auto;overflow:auto}html:not(.js) :is(#gl,#pre,#scrim,#load,main,#top,#gauge,#sheet,#globe,.shut){display:none}
+#globe{position:fixed;inset:0;z-index:8;background:#0a0d10;display:grid;place-items:center;visibility:hidden;opacity:0;transition:opacity .45s,visibility 0s .45s}#globe.on{visibility:visible;opacity:1;transition:opacity .6s .55s,visibility 0s .5s}#globe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#globe .shut{right:auto;left:clamp(12px,2.4vw,36px)}
+@media(max-width:820px){ #all .w{width:calc(100% - 40px)}#all .grid{display:block}#all .top{padding:84px 0 26px}.toc{top:0;z-index:2;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 26px;padding:10px 20px;background:#0a0f13f2}.toc a{flex:none;border:0;padding:8px 14px;border-radius:18px;background:#16212a;font-size:14px}.toc a.on{background:var(--ink);color:#12181d}
+ #all section{padding-bottom:52px;scroll-margin-top:72px}#all h3{font-size:24px}.th .hd{grid-template-columns:1fr;gap:18px}.th .hd h4{font-size:22px}.cards{grid-template-columns:1fr}.rows li{grid-template-columns:1fr;gap:2px}#all .orb{grid-template-columns:1fr}#all .orb::after{min-height:230px}#all .orb div{padding:24px 22px 4px}}
 @media(max-width:400px){ #top .b{padding:0 9px;font-size:13.5px}}
 </style>
 <style data-wrapfix>:where(html:lang(ko)) :where(body){word-break:keep-all;overflow-wrap:anywhere}:where(body){text-wrap-style:pretty}:where(h1,h2,h3,h4,h5,h6,figcaption,summary,dt,th,caption){text-wrap-style:balance}:where(pre,code,kbd,samp,textarea,input){word-break:normal;text-wrap-style:auto}:where(td,th){overflow-wrap:break-word}</style></head><body>
-<canvas id="gl" role="img" aria-label="어두운 관제실. 앞쪽 벽의 큰 화면 일곱 개에 프로젝트가 하나씩 켜져 있습니다. 화면을 누르거나 아래 단추로 고를 수 있습니다."></canvas><div id="scrim"></div>
+<div id="pre" aria-hidden="true"></div><canvas id="gl" role="img" aria-label="어두운 관제실. 앞쪽 벽의 큰 화면 일곱 개에 프로젝트가 하나씩 켜져 있습니다. 화면을 누르거나 아래 단추로 고를 수 있습니다."></canvas><div id="scrim"></div>
 <div id="load" role="status"><span>관제실을 켜는 중</span><div><i></i></div></div>
 <main><div class="hero"><h1>이영주</h1><p class="big">데이터를 모으고, 모델을 검증하고, 결과로 증명합니다.</p><p>AI · 데이터 엔지니어</p><div class="gos"><button class="go" id="go">화면 둘러보기</button><a class="go alt" href="#globe">지구본 돌려 보기</a></div></div><article class="card off" id="card" aria-live="polite"></article></main>
 <div id="top"><button class="b" id="lamp" aria-pressed="false" aria-label="조명 낮추기">조명</button><a class="b" href="#all">전체 내용</a><a class="b g" href="https://github.com/0Ju12">GitHub</a><a class="b" href="cv.html">이력서</a><a class="b" href="onepage.html">한 장으로 보기</a></div>
 <nav id="gauge" aria-label="화면 고르기"></nav>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="pt"><div id="veil"></div><div id="panel"><button id="x" aria-label="닫기">×</button><div id="body" tabindex="-1"></div></div></div>
-<div id="globe" role="dialog" aria-modal="true" aria-label="지구본" hidden><p>지구본을 불러오는 중</p><button class="b shut" data-shut>관제실로 돌아가기</button></div>
-<section id="all" aria-labelledby="all-t" tabindex="-1"><button class="b shut" data-shut>닫기</button><div class="in">
-  <h2 id="all-t">이영주, AI · 데이터 엔지니어</h2>
-  <p>지구물리 탐사 자료를 다루며 가장 많은 시간을 들인 일은 데이터 계보(lineage)와 품질을 확인하고 결과를 교차 검증하는 것이었습니다. 지금은 같은 원칙으로 공개 데이터를 일 단위 파이프라인으로 수집⁠·​정제하고, 웨어하우스에서 모델링⁠·​분석하며, 결과의 신뢰성을 테스트와 근거 데이터로 입증합니다.</p>
-<p class="s">희망 직무: AI · 데이터 엔지니어 (데이터 엔지니어링 · 분석 · LLM 애플리케이션) · 근무지: 무관 · 입사 가능: 2027년 상반기</p>
-  <nav class="jump" aria-label="바로가기"><a class="b" href="onepage.html">한 장으로 보기</a><a class="b" href="globe/">지구본</a><a class="b" href="resume-1page.pdf" download>이력서 PDF</a><a class="b" href="portfolio.pdf" download>포트폴리오 PDF</a><a class="b" href="mailto:iyju990312@naver.com">메일 보내기</a><a class="b" href="en.html" hreflang="en" lang="en">English</a><a class="b" href="onepage.html?ask=">포트폴리오에 질문하기</a></nav>
-
-  <h3>프로젝트</h3>
-<h4>공개 데이터 플랫폼</h4><p class="s">공개 데이터를 일 단위 배치로 수집⁠·​정제하고, dbt 웨어하우스에서 모델링⁠·​분석하며, 산출물의 신선도(freshness)까지 모니터링합니다. 단일 저장소(모노레포)의 모든 프로젝트에 시계열 분할 검증⁠·​자동 테스트(CI)⁠·​일일 배포라는 공통 원칙을 적용했습니다.</p><ul>
+<div id="globe" role="dialog" aria-modal="true" aria-label="지구본"><p>지구본을 불러오는 중</p><button class="b shut" data-shut>관제실로 돌아가기</button></div>
+<div id="all" role="region" aria-labelledby="all-t" tabindex="-1"><button class="b shut" data-shut>닫기</button>
+<header class="top"><div class="w">
+  <h2 id="all-t">이영주</h2><p class="big">AI · 데이터 엔지니어<br>지구물리 탐사 연구 석사 · SCIE 제1저자</p>
+<p class="s">희망 직무 AI · 데이터 엔지니어 (데이터 엔지니어링 · 분석 · LLM 애플리케이션) · 근무지 무관 · 입사 2027년 상반기</p>
+  <nav class="jump" aria-label="바로가기"><a class="b" href="resume-1page.pdf" download>이력서 PDF</a><a class="b" href="portfolio.pdf" download>포트폴리오 PDF</a><a class="b" href="mailto:iyju990312@naver.com">메일 보내기</a><a class="b" href="onepage.html">한 장으로 보기</a><a class="b" href="onepage.html?ask=">포트폴리오에 질문하기</a><a class="b" href="en.html" hreflang="en" lang="en">English</a></nav>
+</div></header>
+<div class="w grid"><nav class="toc" aria-label="내용 고르기"><a href="#s-work">프로젝트</a><a href="#s-live">대시보드</a><a href="#s-ai">AI 활용</a><a href="#s-career">이력</a><a href="#s-paper">논문 · 발표</a><a href="#s-skill">기술</a><a href="#s-post">글</a><a href="#s-place">지구본</a><a href="#s-contact">연락처</a></nav><div>
+<section id="s-work"><h3>프로젝트</h3>
+<article class="th"><div class="hd"><img src="control/scr/quake.webp" alt="" loading="lazy" width="1600" height="900"><div><h4>공개 데이터 플랫폼</h4><p>공개 데이터를 일 단위 배치로 수집⁠·​정제하고, dbt 웨어하우스에서 모델링⁠·​분석하며, 산출물의 신선도(freshness)까지 모니터링합니다. 단일 저장소(모노레포)의 모든 프로젝트에 시계열 분할 검증⁠·​자동 테스트(CI)⁠·​일일 배포라는 공통 원칙을 적용했습니다.</p><dl class="nums"><div><dt>0.99 → 0.81</dt><dd>무작위 분할 → 시계열 CV 5겹 정확도(RF). 0.18p는 데이터 누수로 부풀려진 몫, LDA는 0.99 유지</dd></div><div><dt>MAPE 3.23%</dt><dd>전력 수요 D-1 예측, 롤링 CV로 모델 선택 (베이스라인 6.17% · 기온 예보 없이 3.44%)</dd></div></dl></div></div>
+  <ul class="cards">
 <li><a href="https://0ju12.github.io/data-projects/warehouse/"><b>분석 웨어하우스 (dbt · Airflow)</b><span>전력 수요⁠·​기상⁠·​채용 공고 데이터로 분석 과제 8개를 정의하고 dbt 마트 모델로 답합니다. 냉방 민감도 1,636 MW/℃, 데이터 품질 테스트 129개.</span></a></li>
 <li><a href="https://0ju12.github.io/data-projects/power/"><b>전력 수요 예측 · 설비 이상 탐지</b><span>시계열 분할 검증과 데이터 누수(leakage) 테스트로 성능을 평가합니다. 무작위 분할에서 0.99였던 정확도가 시계열 교차검증에서는 0.81로 내려가, 그 차이만큼이 데이터 누수였음을 확인했습니다.</span></a></li>
 <li><a href="https://0ju12.github.io/data-projects/tiles/"><b>공간 데이터 지도 (지진 · 산불 · 응급실)</b><span>지진⁠·​산불 위험 레이어는 일 단위로 갱신하고, 1 km 격자별 응급실 접근 시간을 도로 네트워크 분석으로 산출했습니다. 세 레이어를 단일 벡터 타일 파일로 서빙합니다.</span></a></li>
 <li><a href="https://0ju12.github.io/data-projects/status/"><b>데이터 옵저버빌리티 (API Watch · 파이프라인 상태판)</b><span>공개 API 22개의 가용성⁠·​스키마 변경을 주기적으로 모니터링하고, 워크플로는 성공했지만 내부 단계가 실패한 경우(silent failure)와 갱신 기한을 넘긴 산출물을 탐지해 알림 이슈를 생성합니다.</span></a></li>
 <li><a href="https://github.com/0Ju12/data-projects#readme"><b>리팩터링⁠·​고도화 (krgeo · 공공데이터 MCP · 응급실 찾기 앱)</b><span>두 프로젝트에 흩어져 있던 공간 분석 코드를 표준 라이브러리만 쓰는 패키지(krgeo)로 분리하고 테스트 8개를 붙였습니다. 공공데이터포털 API를 인증키 노출 없이 부르는 MCP 서버와, 오프라인에서도 동작하는 응급실 찾기 웹앱으로 기존 결과를 확장했습니다.</span></a></li>
-<li><a href="https://github.com/0Ju12/data-projects"><b>GitHub 저장소</b></a></li>
-<li><a href="https://github.com/0Ju12/data-projects#readme"><b>저장소 README (프로젝트별 설계⁠·​한계)</b></a></li>
-<li><a href="https://0ju12.github.io/data-projects/status/"><b>파이프라인 상태판</b></a></li>
-<li><a href="onepage.html#th-platform"><b>구현 구조와 설계 결정</b><span>왜 이렇게 했는지, 막혔던 곳과 고친 과정</span></a></li></ul>
-<h4>LLM 에이전트 · RAG</h4><p class="s">LLM은 자연어 이해와 응답 생성만 담당하고, 수치 계산과 근거 검증은 규칙 기반 코드가 수행합니다. 환각 인용(hallucinated citation)이나 모델 호출 실패가 발생해도 폴백(fallback) 경로로 서비스가 계속 동작하도록 설계했습니다.</p><ul>
+</ul><p class="links">
+<a href="https://github.com/0Ju12/data-projects">GitHub 저장소</a><a href="https://github.com/0Ju12/data-projects#readme">저장소 README (프로젝트별 설계⁠·​한계)</a><a href="https://0ju12.github.io/data-projects/status/">파이프라인 상태판</a><a href="onepage.html#th-platform">구현 구조와 설계 결정</a></p></article>
+<article class="th"><div class="hd"><img src="control/scr/ssafy.webp" alt="" loading="lazy" width="1600" height="900"><div><h4>결정론적 검증 계층을 갖춘 LLM 서비스</h4><p>LLM은 자연어 이해와 응답 생성만 담당하고, 수치 계산과 근거 검증은 규칙 기반 코드가 수행합니다. 환각 인용(hallucinated citation)이나 모델 호출 실패가 발생해도 폴백(fallback) 경로로 서비스가 계속 동작하도록 설계했습니다.</p><dl class="nums"><div><dt>상황 107가지</dt><dd>어른 연습장 · 자동 테스트 365개</dd></div><div><dt>테스트 110개</dt><dd>한끼 에이전트 자동화 테스트</dd></div></dl></div></div>
+  <ul class="cards">
 <li><a href="projects/adult-lab.html"><b>어른 연습장 — 처음 겪는 일 107가지 시뮬레이션 (SSAFY 최종 프로젝트)</b><span>2026.12 · 2인 팀의 팀장으로 설계와 개발을 맡았습니다. 채점은 Django 서버가 규칙으로 하고 AI는 설명과 힌트만 맡습니다. 상황 82가지는 JSON 파일 하나씩으로 추가했습니다.</span></a></li>
 <li><a href="projects/hankki.html"><b>한끼 — 냉장고 재고 기반 식단⁠·​운동 코치 에이전트</b><span>2026.11 – 진행 중 · LangGraph로 분석 → 계획 → 실행 → 평가 → 재계획(최대 3회) 루프를 구성하고, 재고⁠·​분량 검증은 코드로 수행합니다. 요청 ID 기반 멱등성(idempotency)으로 재시도 시 중복 기록을 방지합니다.</span></a></li>
 <li><a href="projects/heritage.html"><b>국보 RAG 가이드 — 인용 검증 RAG</b><span>2026.10 · 국가유산청 오픈API와 위키백과를 색인하고, 생성 답변의 [근거 N] 인용을 후처리 단계에서 검증해 실제 검색 결과와 일치하는 출처만 노출합니다.</span></a></li>
-<li><a href="demo.html"><b>인용 검증 데모</b></a></li>
-<li><a href="https://github.com/0Ju12/ai-agents"><b>한끼 GitHub</b></a></li>
-<li><a href="https://github.com/0Ju12/ai-agents/blob/main/fridge_agent/docs/design.md"><b>한끼 설계도 (유스케이스⁠·​시스템⁠·​ERD)</b></a></li>
-<li><a href="https://github.com/0Ju12/ai-agents/blob/main/fridge_agent/docs/validation.md"><b>한끼 검증 기록</b></a></li>
-<li><a href="onepage.html#th-llm"><b>구현 구조와 설계 결정</b><span>왜 이렇게 했는지, 막혔던 곳과 고친 과정</span></a></li></ul>
-<h4>석사 연구</h4><p class="s">파수 영역 상관 분석을 기반으로 기반암(SLFI)⁠·​암염(DLFI) 지시자를 설계했습니다. 캐나다 캘거리대 6개월 파견 기간에 3개 기관과 공동연구를 수행했고, 분석 코드는 테스트를 갖춘 Python 패키지로 공개했습니다.</p><ul>
+</ul><p class="links">
+<a href="demo.html">인용 검증 데모</a><a href="https://github.com/0Ju12/ai-agents">한끼 GitHub</a><a href="https://github.com/0Ju12/ai-agents/blob/main/fridge_agent/docs/design.md">한끼 설계도 (유스케이스⁠·​시스템⁠·​ERD)</a><a href="https://github.com/0Ju12/ai-agents/blob/main/fridge_agent/docs/validation.md">한끼 검증 기록</a><a href="onepage.html#th-llm">구현 구조와 설계 결정</a></p></article>
+<article class="th"><div class="hd"><img src="control/scr/research.webp" alt="" loading="lazy" width="1600" height="900"><div><h4>파수 영역 상관 분석으로 중첩된 중력⁠·​자력 이상 분리</h4><p>파수 영역 상관 분석을 기반으로 기반암(SLFI)⁠·​암염(DLFI) 지시자를 설계했습니다. 캐나다 캘거리대 6개월 파견 기간에 3개 기관과 공동연구를 수행했고, 분석 코드는 테스트를 갖춘 Python 패키지로 공개했습니다.</p><dl class="nums"><div><dt>SCIE 제1저자</dt><dd>SPE Journal (2026)</dd></div><div><dt>r ≥ 0.94</dt><dd>독립 모델 3종과의 상관계수</dd></div></dl></div></div>
+  <ul class="cards">
 <li><a href="projects/masters.html"><b>석사 학위논문 · SPE Journal 논문</b><span>2024.03 – 2026.08 · 8~10 km 퇴적층 하부의 중첩 신호를 분리해, 기존 약 6,000 m로 해석되던 암염 심도를 약 9,300 m로 재추정했습니다.</span></a></li>
 <li><a href="projects/calgary-2024.html"><b>캐나다 캘거리대 장기 파견 연구</b><span>2024.06 – 2024.12 · 중력⁠·​자력 자료 복합 해석(joint interpretation)으로 아부다비 가샤 지역의 암염돔과 기반암 구조를 규명했습니다.</span></a></li>
-<li><a href="https://doi.org/10.2118/236968-PA"><b>SPE Journal 논문</b></a></li>
-<li><a href="https://github.com/0Ju12/gravmag-wcf"><b>분석 코드 (gravmag-wcf)</b></a></li>
-<li><a href="https://0ju12.github.io/data-projects/wcf/"><b>WCF 실험실 (브라우저에서 해 보기)</b></a></li>
-<li><a href="onepage.html#th-research"><b>구현 구조와 설계 결정</b><span>왜 이렇게 했는지, 막혔던 곳과 고친 과정</span></a></li></ul>
-<h4>모델링 실험</h4><p class="s">단일 지표 상승보다 샘플 단위 오류 분석(fixes−breaks)과 유형별 성능 회귀 여부를 먼저 확인했습니다. 시공간 딥러닝, LLM 파인튜닝, 멀티모델 앙상블에 동일한 모델 선택 기준을 적용했습니다.</p><ul>
+</ul><p class="links">
+<a href="https://doi.org/10.2118/236968-PA">SPE Journal 논문</a><a href="https://github.com/0Ju12/gravmag-wcf">분석 코드 (gravmag-wcf)</a><a href="https://0ju12.github.io/data-projects/wcf/">WCF 실험실 (브라우저에서 해 보기)</a><a href="onepage.html#th-research">구현 구조와 설계 결정</a></p></article>
+<article class="th"><div class="hd"><img src="control/scr/fire.webp" alt="" loading="lazy" width="1600" height="900"><div><h4>평가 프로토콜을 먼저 설계한 모델링 실험</h4><p>단일 지표 상승보다 샘플 단위 오류 분석(fixes−breaks)과 유형별 성능 회귀 여부를 먼저 확인했습니다. 시공간 딥러닝, LLM 파인튜닝, 멀티모델 앙상블에 동일한 모델 선택 기준을 적용했습니다.</p><dl class="nums"><div><dt>0.96961</dt><dd>SSAFY AI 챌린지(VQA) Public 리더보드</dd></div><div><dt>0.32 → 0.74</dt><dd>BERTScore F1 · 포스코 장려상</dd></div></dl></div></div>
+  <ul class="cards">
 <li><a href="projects/vqa.html"><b>VQA 챌린지 — 멀티모델 확률 앙상블</b><span>2026.09 · Qwen QLoRA⁠·​Gemma⁠·​OCR⁠·​멀티뷰 모델을 확률 기반 소프트 보팅 앙상블로 결합하고, 신규 후보는 fixes−breaks와 문항 유형별 회귀 검증을 통과한 경우에만 채택했습니다.</span></a></li>
 <li><a href="projects/posco-pospeak.html"><b>POSPEAK — 콩글리시를 원어민 표현으로 바꾸는 생성 모델</b><span>2025.06 – 2025.08 · 교정용 병렬 데이터셋을 구축하고 FLAN-T5 LoRA 파인튜닝 전략을 비교했습니다. 순차 학습에서 발생한 파국적 망각(catastrophic forgetting)의 원인도 분석했습니다.</span></a></li>
 <li><a href="projects/wildfire-capstone.html"><b>U-LSTM 산불 확산 경로 예측 (캡스톤)</b><span>2023.09 – 2023.12 · ArcGIS로 산불 4건의 화선⁠·​기상⁠·​지형 래스터 시계열을 구축하고, 다음 시점 화선을 예측하는 U-LSTM(Conv 인코더–LSTM–디코더)을 설계⁠·​학습했습니다. 1건은 학습⁠·​검증에서 제외한 홀드아웃 테스트셋으로 일반화 성능을 평가했습니다.</span></a></li>
-<li><a href="posts/2026-11-vqa-ensemble-fixes-breaks.html"><b>VQA 실험 기록 (글)</b></a></li>
-<li><a href="posts/2026-11-catastrophic-forgetting.html"><b>순차 학습 실험기 (글)</b></a></li>
-<li><a href="onepage.html#th-experiments"><b>구현 구조와 설계 결정</b><span>왜 이렇게 했는지, 막혔던 곳과 고친 과정</span></a></li></ul>
-<h4>그 밖의 작업</h4><ul class="two">
+</ul><p class="links">
+<a href="posts/2026-11-vqa-ensemble-fixes-breaks.html">VQA 실험 기록 (글)</a><a href="posts/2026-11-catastrophic-forgetting.html">순차 학습 실험기 (글)</a><a href="onepage.html#th-experiments">구현 구조와 설계 결정</a></p></article>
+<h4>그 밖의 작업</h4><ul class="cards">
 <li><a href="projects/undergrad-research.html"><b>판구조 형성사로 본 해외 CO2 저장소 탄성파 해석</b><span>학부 제1저자 논문 · 학생 우수논문 발표상</span></a></li>
 <li><a href="projects/portfolio-site.html"><b>YAML 단일 소스 기반 포트폴리오⁠·​이력서 정적 사이트 생성기</b><span>이 사이트 · 국문⁠·​영문 · 이력서 PDF 5종</span></a></li>
 <li><a href="projects/prep-apps.html"><b>암호화한 학습⁠·​면접 준비 앱</b><span>PBKDF2 + AES-GCM · 서버리스 클라이언트 측 암호화</span></a></li>
 <li><a href="posts/2026-11-battle-ssafy-bfs-bot.html"><b>배틀싸피 자동 플레이 봇</b><span>BFS 경로 탐색에서 턴 단위 재계획(replanning)까지 · 글</span></a></li>
 <li><a href="https://github.com/0Ju12/swea-solutions"><b>SWEA 알고리즘 풀이 정리</b><span>39문제 · 유형별 아이디어⁠·​복잡도 · 직접 만든 입력 37개로 검증</span></a></li>
 <li><a href="projects/data-projects.html"><b>공개 데이터 프로젝트 — 지진 파이프라인 · 설비 이상 탐지 · 전력 수요 예측 · DART 데이터 마트 · dbt 웨어하우스</b><span>공개 데이터를 매일 모아 정제⁠·​분석하고, 품질과 API 상태까지 관제하는 프로젝트 9개</span></a></li>
-</ul>
-  <h4>매일 갱신되는 대시보드</h4><ul class="two">
-<li><a href="https://0ju12.github.io/data-projects/warehouse/"><b>분석 웨어하우스</b></a></li>
-<li><a href="https://0ju12.github.io/data-projects/"><b>지진 3D 지도</b></a></li>
-<li><a href="https://0ju12.github.io/data-projects/fire/"><b>산불 위험 지도</b></a></li>
-<li><a href="https://0ju12.github.io/data-projects/near/"><b>가까운 응급실</b></a></li>
-<li><a href="https://0ju12.github.io/data-projects/status/"><b>파이프라인 상태</b></a></li>
-</ul>
-
-<h3>AI와 일하는 방식</h3><p class="s">생성형 AI로 빠르게 만들고, 결과는 그대로 믿지 않고 코드⁠·​테스트⁠·​원본 데이터로 검증한 뒤에만 반영합니다.</p><ul>
+</ul></section>
+<section id="s-live"><h3>매일 갱신되는 대시보드</h3><p class="links live"><a href="https://0ju12.github.io/data-projects/warehouse/">분석 웨어하우스</a><a href="https://0ju12.github.io/data-projects/">지진 3D 지도</a><a href="https://0ju12.github.io/data-projects/fire/">산불 위험 지도</a><a href="https://0ju12.github.io/data-projects/near/">가까운 응급실</a><a href="https://0ju12.github.io/data-projects/status/">파이프라인 상태</a></p></section>
+<section id="s-ai"><h3>AI와 일하는 방식</h3><p class="s">생성형 AI로 빠르게 만들고, 결과는 그대로 믿지 않고 코드⁠·​테스트⁠·​원본 데이터로 검증한 뒤에만 반영합니다.</p><ul class="cards">
 <li><a href="https://github.com/0Ju12/data-projects/pull/9"><b>자동 배포가 사이트 일부를 지움</b><span>새 섹션은 일일 전체 배포에만 추가한다는 규칙을 남김</span></a></li>
-<li><b>AI 에이전트의 시험 실행이 실제 백업을 덮어씀</b><span>토큰이 시험에 넘어가지 않는지 보는 테스트 2개 추가 (가짜 드라이브로 업로드 0번 확인)</span></li>
+<li><div><b>AI 에이전트의 시험 실행이 실제 백업을 덮어씀</b><span>토큰이 시험에 넘어가지 않는지 보는 테스트 2개 추가 (가짜 드라이브로 업로드 0번 확인)</span></div></li>
 <li><a href="https://github.com/0Ju12/data-projects/tree/main/data-agent/reports"><b>LLM 답에 근거 없는 숫자가 섞임</b><span>숫자 대조를 모든 답의 기본 단계로 유지 (두 모델 모두 SQL 26/26)</span></a></li>
-<li><a href="onepage.html#ai-work"><b>다섯 단계와 기록으로 센 숫자</b><span>기준 먼저 · 작게 맡기기 · 자동 검증 · 읽고 고치기 · 교차 검토</span></a></li></ul>
-
-  <h3>학력 · 교육</h3><ul class="two">
-<li><b>삼성 청년 SW⁠·​AI 아카데미 (SSAFY)</b><span>16기 · 교육 과정 · 2026.07 – 진행 중</span></li>
-<li><b>전북대학교 대학원</b><span>환경에너지융합학과 · 석사 · 2024.03 – 2026.08</span></li>
-<li><b>포스코 청년 AI⁠·​BigData 아카데미</b><span>30기 · 수료 · 2025.06 – 2025.08</span></li>
-<li><b>전북대학교</b><span>자원에너지공학과 · 학사 · ~ 2024.02</span></li>
-</ul>
-  <h3>논문</h3><ul>
-<li><a href="https://doi.org/10.2118/236968-PA"><b>Wavenumber Correlation of Gravity and Magnetic Anomalies for Constraining Salt/Basement Structure in Offshore Abu Dhabi</b><span>SPE Journal (SCIE) · 제1저자 · 게재 승인 · 2026</span></a></li>
-<li><a href="https://koreascience.or.kr/article/JAKO202410348585789.page"><b>판구조론적 역사를 고려한 해외 대규모 이산화탄소 지중저장소 탄성파 해석 결과 분석</b><span>지구물리와 물리탐사 27(1), 1–22 · 제1저자 · 2024</span></a></li>
-<li><a href="https://koreascience.or.kr/article/JAKO202335272000266.page"><b>호주 깁스랜드 분지 CarbonNet CCS 프로젝트의 지질학적 분석</b><span>지구물리와 물리탐사 · 제2저자 · 2023</span></a></li>
-</ul>
-  <h3>학회 발표</h3><ul>
-<li><b>인공지능과 디지털 트윈 융합을 통한 스마트 이산화탄소 저장소 운영 혁신 글로벌 인력양성사업</b><span>2024</span></li>
-<li><b>해외 CCS 프로젝트 실증 현황 및 국제공동연구 추진 전략</b><span>2024</span></li>
-<li><b>스마트 이산화탄소 지중저장 부지 운영을 위한 글로벌 인력양성사업</b><span>2024</span></li>
-<li><b>노르웨이 슬라이프너 지구물리 모니터링 적용사례 분석 및 국제공동연구 계획</b><span>2023</span></li>
-<li><b>사우디아라비아 딥러닝 기반 탄성파 영상화 연구 현황과 국제공동연구 계획</b><span>2023</span></li>
-<li><b>GPU를 이용한 4차원 탄성파 모니터링 기술 적용성 검토</b><span>2022</span></li>
-</ul>
-  <h3>수상 · 자격</h3><ul class="two">
-<li><b>포스코 청년 AI⁠·​BigData 아카데미 30기 프로젝트 장려상</b><span>포스코인재창조원 · 포항공과대학교 · 2025.08</span></li>
-<li><b>2024 한국지구물리⁠·​물리탐사학회(KSEG) 봄 학술대회 학생 우수논문 발표상 (포스터 부문 · 「유타 FORGE 지열발전 부지 탄성파 속도 모델과 밀도 모델의 정확성 검토」)</b><span>한국지구물리⁠·​물리탐사학회 · 2024.10</span></li>
-<li><b>SQLD (SQL 개발자)</b><span>한국데이터산업진흥원 · 2026.12</span></li>
-<li><b>ADsP (데이터분석 준전문가)</b><span>한국데이터산업진흥원 · 2022.09</span></li>
-</ul>
-  <h3>기술</h3><ul class="two">
-<li><b>AI⁠·​ML</b><span>PyTorch · TensorFlow · Hugging Face Transformers · LLM 파인튜닝(LoRA⁠·​QLoRA) · RAG(LangGraph⁠·​ChromaDB) · API 서버(Django⁠·​FastAPI)</span></li>
-<li><b>데이터 엔지니어링</b><span>Python · SQL · dbt(DuckDB) · 차원 모델링⁠·​SCD 2형 · 데이터 품질 테스트 · Airflow DAG 작성 · Docker Compose · GitHub Actions</span></li>
-<li><b>데이터 분석</b><span>SQL 분석(윈도우 함수⁠·​CTE) · Pandas · 시계열 예측⁠·​시간 순서 검증 · 이상 탐지 · 통계 분석 · 대시보드 시각화</span></li>
-<li><b>공간⁠·​지구물리 데이터</b><span>ArcGIS · 래스터 데이터 구축 · 중력⁠·​자력 자료 처리 · 파수 상관 분석 · 탄성파 자료 해석 · GPlates</span></li>
-</ul>
-  <h3>일하는 방식</h3><ul>
-<li><b>설계와 의사결정은 직접 합니다</b><span>문제 정의, 데이터 소스 선정, 평가 프로토콜(시계열 분할, fixes−breaks 오류 분석)과 모델 채택 여부를 결정합니다.</span></li>
-<li><b>구현에는 Claude⁠·​GPT 등 생성형 AI를 활용합니다</b><span>코드 초안⁠·​리팩터링⁠·​문서화를 맡기고, 공개 저장소 커밋에 AI 공동 작성자(Co-author)로 명시합니다.</span></li>
-<li><b>검증은 코드로 합니다</b><span>모든 변경은 CI의 자동화 테스트와 UI 회귀 점검을 통과해야 배포되며, 글과 이력서의 수치는 원본 산출물과 대조합니다.</span></li>
-</ul>
-
-  <h3>글</h3><ul class="two">
-<li><a href="posts/2026-11-solar-midday-demand.html"><b>맑은 날 한낮 전력 수요는 정말 더 내려갈까 — 일사량을 붙여 가설을 확인한 과정</b><span>2026-11-23</span></a></li>
-<li><a href="posts/2026-11-power-jobs-analysis.html"><b>전력 수요와 채용 공고로 세운 질문 7개 — 표를 만든 다음에 한 일</b><span>2026-11-20</span></a></li>
-<li><a href="posts/2026-11-warehouse-dbt-airflow.html"><b>수집만 하던 자료를 웨어하우스로 — &#39;24시&#39;와 고쳐지는 지진, 그리고 처음 실행에서만 나는 실패</b><span>2026-11-13</span></a></li>
-<li><a href="posts/2026-11-wavenumber-correlation.html"><b>겹쳐 있는 두 신호를 위상으로 가르기 — 파수 상관 필터링 석사 연구 정리</b><span>2026-11-03</span></a></li>
-<li><a href="posts/2026-11-vqa-ensemble-fixes-breaks.html"><b>점수를 지키면서 올리기 — VQA 챌린지에서 앙상블 후보를 고른 기준</b><span>2026-11-03</span></a></li>
-<li><a href="posts/2026-11-rag-citation-verify.html"><b>LLM이 붙인 [근거 N]을 코드로 다시 검사하기 — 국보 RAG 가이드의 인용 설계</b><span>2026-11-03</span></a></li>
-<li><a href="posts/2026-11-portfolio-one-yaml.html"><b>YAML 파일 하나로 포트폴리오⁠·​이력서⁠·​비공개 페이지까지 — 이 사이트를 만든 방식</b><span>2026-11-03</span></a></li>
-<li><a href="posts/2026-11-plate-tectonics-co2-storage.html"><b>데이터를 해석하기 전에 그 데이터가 만들어진 역사를 본다 — 학부 제1저자 논문 회고</b><span>2026-11-03</span></a></li>
-<li><a href="posts/2026-11-battle-ssafy-bfs-bot.html"><b>길찾기에서 의사결정으로 — 배틀싸피 자동 플레이 봇을 세 번 고친 기록</b><span>2026-11-03</span></a></li>
-<li><a href="posts/2026-11-small-data-spatiotemporal.html"><b>산불 4건으로 시공간 딥러닝 학습하기</b><span>2026-11-02</span></a></li>
-<li><a href="posts/2026-11-catastrophic-forgetting.html"><b>순차 학습이 성능을 떨어뜨린 이유 — catastrophic forgetting 실험기</b><span>2026-11-02</span></a></li>
-<li><a href="posts/ai-trend.html"><b>AI 트렌드 노트 33편</b><span>에이전트 개념부터 순서대로 정리한 학습 노트</span></a></li>  <li><a href="learning-demo.html"><b>알고리즘 학습 앱 공개 체험</b></a></li></ul>
-
-  <h3>공부하고 연구한 곳</h3><ul class="two"><li><a href="globe/"><b>지구본</b><span>장소를 눌러 날아가 보기</span></a></li><li><a href="onepage.html#map"><b>커리어 지도와 여정 영상</b><span>한 장으로 보기 안의 지도</span></a></li></ul>
-
-  <h3 id="all-contact">연락처</h3><ul class="two"><li><a href="mailto:iyju990312@naver.com"><b>iyju990312@naver.com</b><span>메일</span></a></li><li><a href="https://github.com/0Ju12"><b>GitHub</b></a></li><li><a href="https://www.geoverselab.com/ko/research-history/13/"><b>연구 이력</b></a></li><li><a href="https://www.linkedin.com/in/%EC%98%81%EC%A3%BC-%EC%9D%B4-a335ab251/"><b>LinkedIn</b></a></li>  <li><a href="resume.pdf"><b>전체 이력서 PDF</b></a></li><li><a href="resume-data.pdf"><b>데이터 엔지니어 1쪽 이력서</b></a></li><li><a href="resume-ai.pdf"><b>AI 엔지니어 1쪽 이력서</b></a></li><li><a href="brief.html"><b>30초 소개</b></a></li></ul>
-  <p class="own">본인용 · 암호 잠금: <a href="study/index.html" rel="nofollow">준비 공간</a> · <a href="desk/index.html" rel="nofollow">개인 비서 업무실</a> · <a href="private/index.html" rel="nofollow">비공개 자료</a></p>
-</div></section>
+<li><a href="onepage.html#ai-work"><b>다섯 단계와 기록으로 센 숫자</b><span>기준 먼저 · 작게 맡기기 · 자동 검증 · 읽고 고치기 · 교차 검토</span></a></li></ul></section>
+<section id="s-career"><h3>이력</h3><ul class="rows">
+<li><span class="d">2026.07 – 진행 중</span><div><b>삼성 청년 SW⁠·​AI 아카데미 (SSAFY)</b><span>16기 · 교육 과정</span></div></li>
+<li><span class="d">2024.03 – 2026.08</span><div><b>전북대학교 대학원</b><span>환경에너지융합학과 · 석사</span></div></li>
+<li><span class="d">2025.06 – 2025.08</span><div><b>포스코 청년 AI⁠·​BigData 아카데미</b><span>30기 · 수료</span></div></li>
+<li><span class="d">~ 2024.02</span><div><b>전북대학교</b><span>자원에너지공학과 · 학사</span></div></li>
+</ul><h4>수상 · 자격</h4><ul class="rows">
+<li><span class="d">2025.08</span><div><b>포스코 청년 AI⁠·​BigData 아카데미 30기 프로젝트 장려상</b><span>포스코인재창조원 · 포항공과대학교</span></div></li>
+<li><span class="d">2024.10</span><div><b>2024 한국지구물리⁠·​물리탐사학회(KSEG) 봄 학술대회 학생 우수논문 발표상 (포스터 부문 · 「유타 FORGE 지열발전 부지 탄성파 속도 모델과 밀도 모델의 정확성 검토」)</b><span>한국지구물리⁠·​물리탐사학회</span></div></li>
+<li><span class="d">2026.12</span><div><b>SQLD (SQL 개발자)</b><span>한국데이터산업진흥원</span></div></li>
+<li><span class="d">2022.09</span><div><b>ADsP (데이터분석 준전문가)</b><span>한국데이터산업진흥원</span></div></li>
+</ul><h4>일하는 방식</h4><ul class="cards">
+<li><div><b>설계와 의사결정은 직접 합니다</b><span>문제 정의, 데이터 소스 선정, 평가 프로토콜(시계열 분할, fixes−breaks 오류 분석)과 모델 채택 여부를 결정합니다.</span></div></li>
+<li><div><b>구현에는 Claude⁠·​GPT 등 생성형 AI를 활용합니다</b><span>코드 초안⁠·​리팩터링⁠·​문서화를 맡기고, 공개 저장소 커밋에 AI 공동 작성자(Co-author)로 명시합니다.</span></div></li>
+<li><div><b>검증은 코드로 합니다</b><span>모든 변경은 CI의 자동화 테스트와 UI 회귀 점검을 통과해야 배포되며, 글과 이력서의 수치는 원본 산출물과 대조합니다.</span></div></li>
+</ul></section>
+<section id="s-paper"><h3>논문 · 발표</h3><ul class="rows">
+<li><span class="d">2026</span><a href="https://doi.org/10.2118/236968-PA"><b>Wavenumber Correlation of Gravity and Magnetic Anomalies for Constraining Salt/Basement Structure in Offshore Abu Dhabi</b><span>SPE Journal (SCIE) · 제1저자 · 게재 승인</span></a></li>
+<li><span class="d">2024</span><a href="https://koreascience.or.kr/article/JAKO202410348585789.page"><b>판구조론적 역사를 고려한 해외 대규모 이산화탄소 지중저장소 탄성파 해석 결과 분석</b><span>지구물리와 물리탐사 27(1), 1–22 · 제1저자</span></a></li>
+<li><span class="d">2023</span><a href="https://koreascience.or.kr/article/JAKO202335272000266.page"><b>호주 깁스랜드 분지 CarbonNet CCS 프로젝트의 지질학적 분석</b><span>지구물리와 물리탐사 · 제2저자</span></a></li>
+</ul><h4>학회 발표</h4><ul class="rows">
+<li><span class="d">2024</span><div><b>인공지능과 디지털 트윈 융합을 통한 스마트 이산화탄소 저장소 운영 혁신 글로벌 인력양성사업</b></div></li>
+<li><span class="d">2024</span><div><b>해외 CCS 프로젝트 실증 현황 및 국제공동연구 추진 전략</b></div></li>
+<li><span class="d">2024</span><div><b>스마트 이산화탄소 지중저장 부지 운영을 위한 글로벌 인력양성사업</b></div></li>
+<li><span class="d">2023</span><div><b>노르웨이 슬라이프너 지구물리 모니터링 적용사례 분석 및 국제공동연구 계획</b></div></li>
+<li><span class="d">2023</span><div><b>사우디아라비아 딥러닝 기반 탄성파 영상화 연구 현황과 국제공동연구 계획</b></div></li>
+<li><span class="d">2022</span><div><b>GPU를 이용한 4차원 탄성파 모니터링 기술 적용성 검토</b></div></li>
+</ul></section>
+<section id="s-skill"><h3>기술</h3><h4>AI⁠·​ML</h4><ul class="tags"><li>PyTorch</li><li>TensorFlow</li><li>Hugging Face Transformers</li><li>LLM 파인튜닝(LoRA⁠·​QLoRA)</li><li>RAG(LangGraph⁠·​ChromaDB)</li><li>API 서버(Django⁠·​FastAPI)</li></ul><h4>데이터 엔지니어링</h4><ul class="tags"><li>Python</li><li>SQL</li><li>dbt(DuckDB)</li><li>차원 모델링⁠·​SCD 2형</li><li>데이터 품질 테스트</li><li>Airflow DAG 작성</li><li>Docker Compose</li><li>GitHub Actions</li></ul><h4>데이터 분석</h4><ul class="tags"><li>SQL 분석(윈도우 함수⁠·​CTE)</li><li>Pandas</li><li>시계열 예측⁠·​시간 순서 검증</li><li>이상 탐지</li><li>통계 분석</li><li>대시보드 시각화</li></ul><h4>공간⁠·​지구물리 데이터</h4><ul class="tags"><li>ArcGIS</li><li>래스터 데이터 구축</li><li>중력⁠·​자력 자료 처리</li><li>파수 상관 분석</li><li>탄성파 자료 해석</li><li>GPlates</li></ul></section>
+<section id="s-post"><h3>글</h3><ul class="rows">
+<li><span class="d">2026-11-23</span><a href="posts/2026-11-solar-midday-demand.html"><b>맑은 날 한낮 전력 수요는 정말 더 내려갈까 — 일사량을 붙여 가설을 확인한 과정</b></a></li>
+<li><span class="d">2026-11-20</span><a href="posts/2026-11-power-jobs-analysis.html"><b>전력 수요와 채용 공고로 세운 질문 7개 — 표를 만든 다음에 한 일</b></a></li>
+<li><span class="d">2026-11-13</span><a href="posts/2026-11-warehouse-dbt-airflow.html"><b>수집만 하던 자료를 웨어하우스로 — &#39;24시&#39;와 고쳐지는 지진, 그리고 처음 실행에서만 나는 실패</b></a></li>
+<li><span class="d">2026-11-03</span><a href="posts/2026-11-wavenumber-correlation.html"><b>겹쳐 있는 두 신호를 위상으로 가르기 — 파수 상관 필터링 석사 연구 정리</b></a></li>
+<li><span class="d">2026-11-03</span><a href="posts/2026-11-vqa-ensemble-fixes-breaks.html"><b>점수를 지키면서 올리기 — VQA 챌린지에서 앙상블 후보를 고른 기준</b></a></li>
+<li><span class="d">2026-11-03</span><a href="posts/2026-11-rag-citation-verify.html"><b>LLM이 붙인 [근거 N]을 코드로 다시 검사하기 — 국보 RAG 가이드의 인용 설계</b></a></li>
+<li><span class="d">2026-11-03</span><a href="posts/2026-11-portfolio-one-yaml.html"><b>YAML 파일 하나로 포트폴리오⁠·​이력서⁠·​비공개 페이지까지 — 이 사이트를 만든 방식</b></a></li>
+<li><span class="d">2026-11-03</span><a href="posts/2026-11-plate-tectonics-co2-storage.html"><b>데이터를 해석하기 전에 그 데이터가 만들어진 역사를 본다 — 학부 제1저자 논문 회고</b></a></li>
+<li><span class="d">2026-11-03</span><a href="posts/2026-11-battle-ssafy-bfs-bot.html"><b>길찾기에서 의사결정으로 — 배틀싸피 자동 플레이 봇을 세 번 고친 기록</b></a></li>
+<li><span class="d">2026-11-02</span><a href="posts/2026-11-small-data-spatiotemporal.html"><b>산불 4건으로 시공간 딥러닝 학습하기</b></a></li>
+<li><span class="d">2026-11-02</span><a href="posts/2026-11-catastrophic-forgetting.html"><b>순차 학습이 성능을 떨어뜨린 이유 — catastrophic forgetting 실험기</b></a></li>
+<li><span class="d">연재</span><a href="posts/ai-trend.html"><b>AI 트렌드 노트 33편</b><span>에이전트 개념부터 순서대로 정리한 학습 노트</span></a></li>  <li><span class="d">체험</span><a href="learning-demo.html"><b>알고리즘 학습 앱</b></a></li></ul></section>
+<section id="s-place"><h3>공부하고 연구한 곳</h3><a class="orb" href="globe/"><div><b>지구본 돌려 보기</b><span>전주에서 캘거리, 아부다비까지. 장소를 누르면 그곳으로 날아갑니다.</span></div></a><p class="links"><a href="onepage.html#map">커리어 지도와 여정 영상</a></p></section>
+<section id="s-contact"><h3>연락처</h3><ul class="cards"><li><a href="mailto:iyju990312@naver.com"><b>iyju990312@naver.com</b><span>메일</span></a></li><li><a href="https://github.com/0Ju12"><b>GitHub</b><span>github.com</span></a></li><li><a href="https://www.geoverselab.com/ko/research-history/13/"><b>연구 이력</b><span>www.geoverselab.com</span></a></li><li><a href="https://www.linkedin.com/in/%EC%98%81%EC%A3%BC-%EC%9D%B4-a335ab251/"><b>LinkedIn</b><span>www.linkedin.com</span></a></li></ul>
+  <p class="links"><a href="resume.pdf">전체 이력서 PDF</a><a href="resume-data.pdf">데이터 엔지니어 1쪽 이력서</a><a href="resume-ai.pdf">AI 엔지니어 1쪽 이력서</a><a href="brief.html">30초 소개</a></p>
+  <p class="own">본인용 · 암호 잠금: <a href="study/index.html" rel="nofollow">준비 공간</a> · <a href="desk/index.html" rel="nofollow">개인 비서 업무실</a> · <a href="private/index.html" rel="nofollow">비공개 자료</a></p></section>
+</div></div></div>
 <script nomodule>document.documentElement.className=''</script>
 <script type="module" src="control/app.js" onerror="document.documentElement.className=''"></script>
 <script id="wrapfix-js">(function(){var R=[[/ \u00b7 /g,'\u00a0\u00b7 '],[/ \u2014 /g,'\u00a0\u2014 '],[/ \u2192 /g,'\u00a0\u2192 '],[/ \u2013 /g,'\u00a0\u2013\u00a0'],[/([^\s\u00a0\u2060])\u00b7(?=[^\s\u00a0\u200b])/g,'$1\u2060\u00b7\u200b']];

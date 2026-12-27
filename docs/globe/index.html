@@ -29,7 +29,7 @@ if(/resume|cv[./]/.test(u))stat('resume');else if(/github\.com/.test(u))stat('gi
 }catch(e){}})();</script>
 <link rel="stylesheet" href="../assets/vendor/pretendard/pretendardvariable-dynamic-subset.css">
 <style>
-:root{--card:#141a1fee;--ink:#eef3f6;--soft:#9fb0bb;--line:#2c3840;--acc:#f2a541;--panel:#141a1f;color-scheme:dark}
+:root{--card:#0f161ce8;--ink:#eef3f6;--soft:#9fb0bb;--line:#2c3840;--acc:#f2a541;--panel:#141a1f;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html,body{height:100%;overflow:hidden}
 body{margin:0;background:#0a0d10;color:var(--ink);font:16px/1.6 "Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
 button,a{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}:focus-visible{outline:3px solid #f2a541;outline-offset:3px;border-radius:8px}
@@ -42,6 +42,7 @@ h1{font-size:clamp(46px,6.2vw,88px);line-height:1;letter-spacing:-.04em;margin:0
 .act{display:flex;flex-wrap:wrap;gap:8px}.more,.next{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:23px;font-weight:700;text-decoration:none}.more{background:var(--acc);color:#1a1206}.next{background:#26313a}
 #top{position:fixed;right:clamp(12px,2.4vw,36px);top:clamp(12px,2.6vh,28px);display:flex;gap:8px;z-index:3}.b{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--card);font-weight:500;text-decoration:none;font-size:15px;white-space:nowrap}#lamp::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--acc);margin-right:7px}#lamp[aria-pressed=true]::before{background:#4a5964}
 #gauge{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:2px;background:var(--card);border-radius:24px;padding:3px;z-index:3;max-width:calc(100vw - 20px)}
+#gauge.r{-webkit-mask-image:linear-gradient(90deg,#000 82%,#0003);mask-image:linear-gradient(90deg,#000 82%,#0003)}#gauge.l{-webkit-mask-image:linear-gradient(270deg,#000 82%,#0003);mask-image:linear-gradient(270deg,#000 82%,#0003)}#gauge.l.r{-webkit-mask-image:linear-gradient(90deg,#0003,#000 16% 84%,#0003);mask-image:linear-gradient(90deg,#0003,#000 16% 84%,#0003)}
 #gauge button{flex:none;min-height:40px;padding:0 13px;border-radius:20px;font-size:14px;font-weight:500;white-space:nowrap}#gauge button.on{background:var(--ink);color:#12181d}
 #sheet{position:fixed;inset:0;z-index:9;visibility:hidden;transition:visibility 0s .4s}#sheet.on{visibility:visible;transition:none}#veil{position:absolute;inset:0;background:#0007;opacity:0;transition:opacity .35s}.on #veil{opacity:1}
 #panel{position:absolute;right:0;top:0;bottom:0;width:min(600px,100%);background:var(--panel);transform:translateX(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}.on #panel{transform:none}
@@ -59,13 +60,17 @@ h1{font-size:clamp(46px,6.2vw,88px);line-height:1;letter-spacing:-.04em;margin:0
  #gauge{bottom:12px;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}#gauge button{padding:0 12px;min-height:44px}
  #panel{top:9%;width:100%;border-radius:20px 20px 0 0;transform:translateY(100%)}#body{padding:22px 20px 30px}#body h2{font-size:25px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}body{background:radial-gradient(70% 80% at 66% 48%,#1c2b36,#0a0d10 72%)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 설명 카드의 첫 수치는 크게 */
+.card{border:1px solid #ffffff14;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.card .m div:first-child{display:block;border:0;padding-top:2px}.card .m div:first-child dt{font-size:38px;letter-spacing:-.03em;color:var(--acc);line-height:1.15}.card .m div:first-child dd{margin-top:4px}
+#gauge,.b{border:1px solid #ffffff12}#body .wall{margin:-26px -32px 22px}#body .wall img{border-radius:0;aspect-ratio:16/9;object-fit:cover}#body .wall+p.when{padding-right:0}
+@media(max-width:820px){.card .m div:first-child dt{font-size:28px}#body .wall{margin:-22px -20px 18px}#body .wall img{border-radius:20px 20px 0 0}h1{font-size:44px}}
+@media(max-height:820px) and (min-width:821px){.hero{bottom:84px}h1{font-size:54px;margin-bottom:8px}.hero .big{font-size:20px;margin-bottom:4px}.go{margin-top:14px;min-height:44px}}
+@media(max-height:720px) and (max-width:820px){h1{font-size:34px;margin-bottom:6px}.hero .big{font-size:17px;margin-bottom:0}.hero .big+p{display:none}.go{margin-top:10px;min-height:44px}}body{background:#070b0f}body::before{content:"";position:fixed;inset:-30px;background:linear-gradient(#070b0f66,#070b0fb8),radial-gradient(46% 60% at 66% 50%,#2a7fd040,#0000),url(../control/still_dim.webp) 50% 0/cover;filter:blur(9px)}
 #gl{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}#gl.on{opacity:1}
 #pins{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.pin{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;will-change:transform;transition:opacity .25s}.pin.off{opacity:0;pointer-events:none}
-.pin b{display:block;padding:5px 12px;border-radius:16px;background:var(--card);font-weight:700;font-size:14px;line-height:1.5}.pin:hover b{background:var(--ink);color:#12181d}
-.pin.dot{width:32px;height:32px}.pin.dot i{display:block;width:12px;height:12px;margin:10px;border-radius:50%;background:var(--acc);border:2px solid #fff}
-.pin.tag{pointer-events:none}.pin.tag b{font-size:13px;padding:2px 9px}
+.pin{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;will-change:transform;transition:opacity .25s}.pin.off{opacity:0;visibility:hidden}.pin i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;pointer-events:auto}
+.pin b{position:absolute;left:12px;bottom:7px;white-space:nowrap;padding:4px 11px;border-radius:14px;background:#0b1218d9;border:1px solid #ffffff1c;font-weight:600;font-size:14px;line-height:1.4;pointer-events:auto;transition:background .2s}.pin[data-p=l] b,.pin[data-p=k] b{left:auto;right:12px}.pin[data-p=b] b,.pin[data-p=k] b{bottom:auto;top:7px}.pin:hover b,.pin:focus-visible b{background:var(--ink);color:#12181d}.pin.off *{pointer-events:none}
 .hero{bottom:auto;top:clamp(84px,18vh,180px)}h1{font-size:clamp(38px,4.6vw,64px)}
 #places{display:none}.flat #places,html:not(.js) #places{display:block;max-width:920px;margin:0 auto;padding:84px 24px 110px}#places ul{list-style:none;padding:0}#places li{padding:12px 0;border-top:1px solid var(--line)}#places b,#places span{display:block}#places span{color:var(--soft);font-size:15px}
 .flat,.flat body,html:not(.js),html:not(.js) body{height:auto;overflow:auto}:is(.flat,html:not(.js)) :is(#gl,#pins,#load,main,#gauge){display:none}
@@ -74,7 +79,7 @@ h1{font-size:clamp(46px,6.2vw,88px);line-height:1;letter-spacing:-.04em;margin:0
 </style>
 <script type="importmap">{"imports":{"three":"../assets/vendor/three-0.180.0/three.module.min.js"}}</script>
 <style data-wrapfix>:where(html:lang(ko)) :where(body){word-break:keep-all;overflow-wrap:anywhere}:where(body){text-wrap-style:pretty}:where(h1,h2,h3,h4,h5,h6,figcaption,summary,dt,th,caption){text-wrap-style:balance}:where(pre,code,kbd,samp,textarea,input){word-break:normal;text-wrap-style:auto}:where(td,th){overflow-wrap:break-word}</style></head><body>
-<canvas id="gl" role="img" aria-label="장난감처럼 만든 지구본. 공부하고 연구한 곳마다 작은 모형이 서 있습니다. 끌면 돌아가고, 아래 단추로 장소를 고를 수 있습니다."></canvas><div id="pins"></div>
+<canvas id="gl" role="img" aria-label="위성 사진으로 만든 저녁의 지구. 공부하고 연구한 곳마다 표식이 있습니다. 끌면 돌아가고, 아래 단추로 장소를 고를 수 있습니다."></canvas><div id="pins"></div>
 <div id="load" role="status"><span>지구본을 불러오는 중</span><div><i></i></div></div>
 <main><div class="hero"><h1>지구본</h1><p class="big">공부하고 연구한 곳</p><p>끌어서 돌리고, 이름표를 눌러 보세요.</p><button class="go" id="go">첫 장소로 떠나기</button></div><article class="card off" id="card" aria-live="polite"></article></main>
 <div id="top"><a class="b" id="home" href="../index.html">관제실로 가기</a><a class="b" href="../onepage.html#map">커리어 지도</a></div>
