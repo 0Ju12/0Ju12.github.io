@@ -48,11 +48,11 @@ html:not(.js),html:not(.js) body{height:auto;overflow:auto}html:not(.js) :is(#gl
   {% for th in S.themes or [] %}<h4>{{ th.tab or th.title }}</h4><p class="s">{{ th.lead }}</p><ul>
   {% for r in th.rows or [] %}{% set sp = project_lookup.get(r.project) if r.project else none %}{{ item(r.name, (sp.period_str ~ ' · ' if sp and sp.period_str else '') ~ r.text, href(r)) }}
   {% endfor %}{% for l in th.links or [] if l.url %}{{ item(l.label, '', l.url) }}
-  {% endfor %}{% if th.deep %}{% for l in th.deep.docs or [] %}{{ item(l.label, '', href(l)) }}
+  {% endfor %}{% if th.deep %}{% for l in th.deep.docs or [] if l.url not in (th.links or [])|map(attribute='url')|list %}{{ item(l.label, '', href(l)) }}
   {% endfor %}{{ item('구현 구조와 설계 결정', '왜 이렇게 했는지, 막혔던 곳과 고친 과정', 'onepage.html#th-' ~ th.id) }}{% endif %}</ul>
   {% endfor %}<h4>그 밖의 작업</h4><ul class="two">
   {% for o in S.others or [] %}{{ item(o.name, o.note, href(o)) }}
-  {% endfor %}{% for p in rest_projects %}{{ item(p.name, p.tagline or '', 'projects/' ~ p.id ~ '.html') }}
+  {% endfor %}{% for p in rest_projects %}{{ item(p.title or p.name, p.tagline or '', 'projects/' ~ p.id ~ '.html') }}
   {% endfor %}</ul>
   <h4>매일 갱신되는 대시보드</h4><ul class="two">
   {% for l in S.live or [] %}{{ item(l.label, '', l.url) }}
