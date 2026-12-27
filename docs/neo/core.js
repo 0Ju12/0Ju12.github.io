@@ -322,6 +322,23 @@ export function researchRows(value,source='') {
   return (Array.isArray(value?.items)?value.items:[]).filter(c=>c&&['GitHub','YouTube'].includes(c.source)&&(!source||c.source===source)&&typeof c.title==='string'&&researchURL(c.url)).slice(0,30);
 }
 
+export function crossSourceView(item){
+  const x=item?.cross_source;
+  if(!x||typeof x!=='object'||Array.isArray(x)||typeof x.plan_allowed!=='boolean'||!Number.isFinite(Date.parse(x.verified_at)))return null;
+  const repo=typeof x.repo_url==='string'&&/^https:\/\/github\.com\/[a-z0-9-]{1,39}\/[a-z0-9._-]{1,100}$/.test(x.repo_url)?x.repo_url:'';
+  const name=repo.split('/').at(-1);
+  if(!repo||['.','..'].includes(name)||name.endsWith('.git')||typeof x.commit_url!=='string'||!x.commit_url.startsWith(repo+'/commit/')||!/[a-f0-9]{40}$/.test(x.commit_url)||x.commit_url.length!==repo.length+8+40)return null;
+  if(!Array.isArray(x.videos)||!x.videos.length||x.videos.length>100)return null;
+  const videos=x.videos.map(v=>v&&typeof v.url==='string'&&/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/.test(v.url)&&typeof v.digest==='string'&&/^[a-f0-9]{64}$/.test(v.digest)?v.url:'');
+  if(videos.some(v=>!v)||new Set(videos).size!==videos.length)return null;
+  if(item.source==='GitHub'){
+    if(typeof item.url!=='string'||item.url.toLowerCase()!==repo||typeof item.commit_url!=='string'||item.commit_url.toLowerCase()!==x.commit_url)return null;
+  }else if(item.source==='YouTube'){
+    if(videos.length!==1||videos[0]!==item.url||item.report_digest&&item.report_digest!==x.videos[0].digest)return null;
+  }else return null;
+  return {repo,commit:x.commit_url,videos,verified_at:x.verified_at,plan_allowed:x.plan_allowed};
+}
+
 // Optional saved daily briefing from the private PC desk feed. This is not a live claim or a phone action.
 export function researchBriefing(value) {
   if(!value||value.v!==1||typeof value.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value.day)||
@@ -336,7 +353,7 @@ export function researchBriefing(value) {
     source:c.source,title:text(c.title,140),summary:text(c.summary),url:researchURL(c.url),readme_url:researchURL(c.readme_url),
     commit_url:researchURL(c.commit_url),evidence_level:text(c.evidence_level,100),change_label:text(c.change_label,40),
     evidence:texts(c.evidence),why:texts(c.why),hypothesis:text(c.hypothesis),environment:text(c.environment),
-    validation:text(c.validation),effort:text(c.effort),unknowns:texts(c.unknowns)
+    validation:text(c.validation),effort:text(c.effort),unknowns:texts(c.unknowns),cross_source:crossSourceView(c)
   }));
   return {day:value.day,zone:text(value.zone,80),created_at:value.created_at,limited:value.limited,
     read_at:Number.isFinite(Date.parse(value.read_at))?value.read_at:null,

@@ -278,3 +278,17 @@ test('optional private research backup status exposes only counts and recorded v
   assert.match(read('index.html'),/id="research-drive-state"/);
   assert.match(read('desk.js'),/Drive 연구 백업 · PC 저장 상태/);
 });
+
+test('cross-source links are optional private read-only evidence, same repo and video only',()=>{
+ const repo='https://github.com/example/tool',commit=repo+'/commit/'+'1'.repeat(40),video='https://www.youtube.com/watch?v=ABCDEFGHIJK';
+ const cross_source={repo_url:repo,commit_url:commit,verified_at:'2026-12-27T00:00:00Z',plan_allowed:true,videos:[{url:video,digest:'2'.repeat(64)}]};
+ const c={source:'GitHub',title:'fixture',url:repo,commit_url:commit,cross_source};
+ assert.deepEqual(core.crossSourceView(c).videos,[video]);
+ assert.equal(core.crossSourceView({...c,source:'YouTube',url:'https://www.youtube.com/watch?v=ZZZZZZZZZZZ'}),null);
+ assert.equal(core.crossSourceView({...c,cross_source:{...cross_source,repo_url:'https://other.invalid'}}),null);
+ assert.equal(core.crossSourceView({...c,cross_source:{...cross_source,videos:[{url:video+'#x',digest:'2'.repeat(64)}]}}),null);
+ assert.equal(core.crossSourceView({...c,cross_source:undefined}),null);
+ const daily=core.researchBriefing({v:1,day:'2026-12-27',created_at:cross_source.verified_at,limited:false,items:[c]});
+ assert.equal(daily.items[0].cross_source.commit,commit);
+ assert.match(read('desk.js'),/drawCrossSource/);
+});

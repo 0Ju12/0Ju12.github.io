@@ -1,5 +1,5 @@
 // The 소식 and 준비 screens and the saved skills, drawn from desk.json (phone_desk.py on the PC writes it).
-import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL, researchBriefing, researchOutcomes, researchDriveBackup } from './core.js';
+import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL, researchBriefing, researchOutcomes, researchDriveBackup, crossSourceView } from './core.js';
 import { $, node, item, fill, shape } from './dom.js';
 import {pcCandidates, sourceURL, kstTime, filterCareer} from './career.js';
 
@@ -30,6 +30,15 @@ for (const name of newsTabs) {
   $('#tab-' + name).onkeydown = e => { if (/^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); tab = newsTabs[(newsTabs.indexOf(tab)+(e.key==='ArrowRight'?1:2))%newsTabs.length]; again(); $('#tab-' + tab).focus(); } };
 }
 
+function drawCrossSource(host,cross){
+  if(!cross)return;
+  host.append(node('strong','GitHub + YouTube · 명시적 원본 연결'),node('p',cross.plan_allowed?'같은 저장소의 GitHub 고정 커밋 계획부터 검토':'공동 계획 보류 · 문서·라이선스 확인 필요',{class:'muted'}),
+    node('small','연결 확인 '+when(cross.verified_at)+' · PC 기록, 성과 미검증',{class:'muted'}));
+  const links=node('p',null,{class:'acts'});links.append(node('a','연결 저장소 ↗',{href:cross.repo,...out}),node('a','연결 커밋 ↗',{href:cross.commit,...out}));
+  cross.videos.slice(0,8).forEach((url,i)=>links.append(node('a','관련 영상 '+(i+1)+' ↗',{href:url,...out})));
+  if(cross.videos.length>8)links.append(node('small','전체 '+cross.videos.length+'개 · PC에서 확인'));
+  host.append(links);
+}
 function drawDailyResearch(value){
   const d=researchBriefing(value),box=$('#research-daily');box.hidden=!d;box.replaceChildren();if(!d)return;
   const stamp=value=>{try{return new Intl.DateTimeFormat('ko-KR',{timeZone:d.zone||'UTC',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(value));}catch{return new Date(value).toISOString().slice(0,16).replace('T',' ')+' UTC';}};
@@ -45,6 +54,7 @@ function drawDailyResearch(value){
       let value=item[key];if(Array.isArray(value))value=value.join(' · ');
       if(value)details.append(node('strong',label),node('p',value));
     }
+    drawCrossSource(details,item.cross_source);
     const links=node('p',null,{class:'acts'});
     for(const [label,key] of [['원본','url'],['README','readme_url'],['커밋','commit_url']])if(item[key])links.append(node('a',label+' ↗',{href:item[key],...out}));
     details.append(links);box.append(details);
@@ -82,7 +92,8 @@ function drawResearch(data){
       const values=Array.isArray(c[key])?c[key].filter(v=>typeof v==='string'):[];
       card.append(node('strong',label),node('p',values.join(' · ')||'확인 필요',{class:'muted'}));
     }
-    const details=node('details'); details.append(node('summary','실험 계획 · 주의'));
+    const cross=c.review?.active===false?null:crossSourceView(c);drawCrossSource(card,cross);
+    const details=node('details'); details.append(node('summary',cross?.plan_allowed&&c.source==='YouTube'?'개별 영상 계획 · GitHub 계획 우선 검토':'실험 계획 · 주의'));
     for(const [label,key] of [['가설','hypothesis'],['환경','environment'],['성공 판정','validation'],['주의','risks']]){
       let v=c[key]; if(Array.isArray(v))v=v.filter(t=>typeof t==='string').join(' · ');
       if(typeof v==='string'&&v)details.append(node('strong',label),node('p',v));
