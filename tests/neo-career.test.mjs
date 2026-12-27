@@ -60,3 +60,9 @@ test('search and status filters preserve verified priority and exact same-day de
   assert.equal(pcCandidates(rows,NOW+60000).some(p=>p.co==='Alpha'),false);
   assert.equal(filterCareer(rows,'','soon',NOW).length,0);
 });
+
+test('the day is the one in Korea, also before nine in the morning',async()=>{
+  const {today}=await import('../docs/neo/career.js');
+  assert.equal(today(Date.parse('2026-12-27T17:30:00Z')),'2026-12-28');
+  assert.equal(today(Date.parse('2026-12-27T14:59:00Z')),'2026-12-27');
+});

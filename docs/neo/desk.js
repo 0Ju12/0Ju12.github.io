@@ -1,7 +1,7 @@
 // The 소식 and 준비 screens and the saved skills, drawn from desk.json (phone_desk.py on the PC writes it).
 import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL, researchBriefing, researchOutcomes, researchDriveBackup, crossSourceView, researchRecommendation } from './core.js';
 import { $, node, item, fill, shape } from './dom.js';
-import {pcCandidates, sourceURL, kstTime, filterCareer} from './career.js';
+import {pcCandidates, sourceURL, kstTime, filterCareer, today as koreaDay} from './career.js';
 
 const EMPTY = 'PC에서 새 버전의 네오를 켜면 여기에 보여요.';
 const out = { target: '_blank', rel: 'noopener noreferrer' };
@@ -32,7 +32,7 @@ for (const name of newsTabs) {
 
 function drawCrossSource(host,cross){
   if(!cross)return;
-  host.append(node('strong','GitHub + YouTube · 명시적 원본 연결'),node('p',cross.plan_allowed?'같은 저장소의 GitHub 고정 커밋 계획부터 검토':'공동 계획 보류 · 문서·라이선스 확인 필요',{class:'muted'}),
+  host.append(node('strong','같은 기술을 다룬 GitHub과 유튜브'),node('p',cross.plan_allowed?'같은 저장소의 GitHub 고정 커밋 계획부터 검토':'공동 계획 보류 · 문서·라이선스 확인 필요',{class:'muted'}),
     node('small','연결 확인 '+when(cross.verified_at)+' · PC 기록, 성과 미검증',{class:'muted'}));
   const links=node('p',null,{class:'acts'});links.append(node('a','연결 저장소 ↗',{href:cross.repo,...out}),node('a','연결 커밋 ↗',{href:cross.commit,...out}));
   cross.videos.slice(0,8).forEach((url,i)=>links.append(node('a','관련 영상 '+(i+1)+' ↗',{href:url,...out})));
@@ -42,7 +42,7 @@ function drawCrossSource(host,cross){
 function drawDailyResearch(value){
   const d=researchBriefing(value),box=$('#research-daily');box.hidden=!d;box.replaceChildren();if(!d)return;
   const stamp=value=>{try{return new Intl.DateTimeFormat('ko-KR',{timeZone:d.zone||'UTC',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(value));}catch{return new Date(value).toISOString().slice(0,16).replace('T',' ')+' UTC';}};
-  box.append(node('small','DAILY / 저장본 · 실시간 아님',{class:'research-tag'}),node('h3',d.day+' 일일 연구 브리핑'),
+  box.append(node('small','아침에 저장한 요약 · 실시간 아님',{class:'research-tag'}),node('h3',d.day+' 연구 브리핑'),
     node('p','정리 '+stamp(d.created_at)+(d.zone?' · '+d.zone:'')+' · '+(d.read_at?'PC에서 읽음':'PC에서 미확인')),
     node('p',d.limited?'일부 출처에서 최신 데이터 확인 제한 · 이전 저장본은 PC에서 확인':'저장 시점의 최근 성공 기록 기준',{class:'muted'}));
   if(d.total!==null)box.append(node('strong','초기·새/변경 후보 '+d.total+'개 · '+d.items.length+'개 표시'+(d.deferred?' · 다음 후보 '+d.deferred+'개':'')));
@@ -123,7 +123,7 @@ function pips(score) {
 }
 
 function drawRadar(radar) {
-  const today = news.state?.home?.today || new Date().toISOString().slice(0, 10), map = scope(radar.items, today), svg = $('#scope');
+  const today = news.state?.home?.today || koreaDay(), map = scope(radar.items, today), svg = $('#scope');
   const C = [180, 150], R = 116, at = (angle, far) => [C[0] + Math.cos(angle * Math.PI / 180) * R * far, C[1] + Math.sin(angle * Math.PI / 180) * R * far].map(v => +v.toFixed(1));
   if (!map.fields.some(f => f.name === field)) field = '';
   const parts = [];
@@ -205,20 +205,20 @@ function drawGithub(gh) {
 }
 
 // ---- 준비 ------------------------------------------------------------------------------------------------------
-let back = 0, chosen = '';
+let back = 0, chosen = '', tapped = false;
 const prep = { desk: null, state: null, career: null };
 export function drawPrep(desk, state, career=null) {
   prep.desk = desk; prep.state = state; prep.career = career;
-  const home = state?.home || {}, p = desk?.prep || {}, today = home.today || new Date().toISOString().slice(0, 10);
+  const home = state?.home || {}, p = desk?.prep || {}, today = home.today || koreaDay();
   const shown = month(today, back, p.calendar, state?.applications || []);
   $('#month-title').textContent = shown.title; $('#month-back').disabled = back >= 2; $('#month-next').disabled = back <= -1;
-  if (!shown.cells.some(c => c.key === chosen)) chosen = shown.cells.find(c => c.today)?.key || '';
+  if (!tapped || !shown.cells.some(c => c.key === chosen)) chosen = shown.cells.find(c => c.today)?.key || '';
   const cells = shown.cells.map((c, i) => {
     const b = node('button', c.day, { type: 'button', 'data-heat': c.heat, 'aria-label': dayLine(c), 'aria-pressed': c.key === chosen });
     if (!i) share(b, '--col', shown.lead + 1);
     if (c.today) b.classList.add('today');
     if (c.due.length) b.classList.add('due'); else if (c.posts) b.classList.add('posting');
-    b.onclick = () => { chosen = c.key; drawPrep(prep.desk, prep.state, prep.career); $('#month [aria-pressed=true]')?.focus(); };
+    b.onclick = () => { chosen = c.key; tapped = true; drawPrep(prep.desk, prep.state, prep.career); $('#month [aria-pressed=true]')?.focus(); };
     return b;
   });
   $('#month').replaceChildren(...['월', '화', '수', '목', '금', '토', '일'].map(d => node('span', d, { 'aria-hidden': 'true' })), ...cells);
@@ -234,10 +234,10 @@ export function drawPrep(desk, state, career=null) {
   $('#weak').replaceChildren(...((p.weakness || []).length ? p.weakness.map(w => bar(w.c, `${w.solid}/${w.total}`, w.solid / w.total, w.due ? `복습할 질문 ${w.due}개` : '', w.tried / w.total)) : [node('p', '아직 연습한 질문이 없어요.', { class: 'muted' })]));
   fill('#goals', (p.goals || home.goals || []).map(g => node('li', g)), '적어 둔 목표가 없어요.');
 }
-$('#month-back').onclick = () => { back++; drawPrep(prep.desk, prep.state, prep.career); };
-$('#month-next').onclick = () => { back--; drawPrep(prep.desk, prep.state, prep.career); };
+$('#month-back').onclick = () => { back++; tapped = false; drawPrep(prep.desk, prep.state, prep.career); };
+$('#month-next').onclick = () => { back--; tapped = false; drawPrep(prep.desk, prep.state, prep.career); };
 function refilterCareer(){
-  drawCareer('#posts','#posts-status',prep.career,prep.desk?.prep?.posts||[],prep.state?.home?.today||new Date(Date.now()+9*3600000).toISOString().slice(0,10),60);
+  drawCareer('#posts','#posts-status',prep.career,prep.desk?.prep?.posts||[],prep.state?.home?.today||koreaDay(),60);
 }
 $('#posts-query').addEventListener('input',refilterCareer);
 $('#posts-filter').addEventListener('change',refilterCareer);
@@ -263,19 +263,20 @@ export function drawCareer(list, status, current, oldPosts, today, limit=60) {
     : rows.length?'PC 마지막 기록 · 확인된 공고 '+good+'개'+(unknown?' · 확인 필요 '+unknown+'개':''):'새 브리핑을 아직 읽지 못했어요.';
   const isPrep=list==='#posts', selected=isPrep?filterCareer(rows,$('#posts-query').value,$('#posts-filter').value):filterCareer(rows);
   $(status).textContent=desc+(isPrep?' · 표시 '+selected.length+'/'+rows.length+'개':'');
-  fill(list,selected.slice(0,limit).map(x=>post(x,today)),rows.length?'검색·필터에 맞는 공고가 없어요.':current?'오늘 확인된 공고가 없어요.':'다음 브리핑 때 다시 확인해요.');
+  fill(list,selected.slice(0,limit).map(x=>post(x,today,!isPrep)),rows.length?'검색·필터에 맞는 공고가 없어요.':current?'오늘 확인된 공고가 없어요.':'다음 브리핑 때 다시 확인해요.');
 }
-function post(x, today) {
+function post(x, today, brief=false) {      // brief: the home screen, where the briefing's own time stands above
   const li=node('li'), link=sourceURL(x.url), box=node(link?'a':'div',null,{class:'post',...(link?{href:link,...out}:{})});
   const checked=x.verification==='confirmed', open=x.verification==='salary_unknown';
   const flag=node('span',checked?'확인':open?'급여':'후보',{class:'career-flag'+(checked?' verified':'')});
   const text=node('span',null,{class:'career-text'});
   text.append(node('b',x.title),node('small',[x.co,x.location,x.employment].filter(Boolean).join(' · ')));
   text.append(node('small',checked?((x.salary_label||'연봉 조건 확인')+(x.preferred_salary?' · 희망 연봉 충족':'')):open?'접수 확인 · 연봉 확인 필요':'실제 접수·연봉 재확인 필요',{class:checked?'career-pay verified':'career-pay'}));
-  text.append(node('small',[x.deadline_label||(x.end?dday(x.end,today)+' 마감':'마감 미기재'),x.checked_at?'확인 '+kstTime(x.checked_at)+' KST':'',x.new?'새 공고':''].filter(Boolean).join(' · ')));
+  text.append(node('small',[x.deadline_label||(x.end?dday(x.end,today)+' 마감':'마감 미기재'),x.checked_at&&!brief?'확인 '+kstTime(x.checked_at)+' KST':'',x.new?'새 공고':''].filter(Boolean).join(' · ')));
   if(Number.isFinite(x.score))text.append(node('small','기술 매칭 '+x.score+'점 · 합격 확률 아님'));
   if(x.missing?.length)text.append(node('small','더 확인할 기술: '+x.missing.join(', ')));
   box.append(flag,text);li.append(box);
+  if(brief)return li;
   const refs=node('div',null,{class:'career-refs'});
   for(const [value,label] of [[x.evidence_url,'접수 근거'],[checked?x.salary_evidence_url:'','연봉 근거']]){
     const href=sourceURL(value);if(href)refs.append(node('a',label,{href,...out}));
