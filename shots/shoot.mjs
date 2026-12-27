@@ -16,7 +16,7 @@ const box = [['hw-20261228-interview-sql', 'SQL 면접 질문 정리', '데이�
 const research = { checked_at: iso, items: [{ source: 'GitHub', title: 'example/tool', url: 'https://github.com/example/tool', summary: '예시 저장소의 설명입니다.', why: ['데이터 품질 주제와 일치'], evidence: ['README 확인'], hypothesis: '작은 표본에서 검사 시간이 줄어든다', environment: 'Python 3.12', validation: '같은 입력에서 시간 비교', effort: '30분', unknowns: ['실제 성능 미확인'], evidence_level: '문서 확인', review: 'new', review_label: '미검토' }] };
 const desk = { v: 1, radar: { kpi: { channels: 12, found: 40, analysed: 9 }, checked: iso, items: [{ title: '작은 모델로 표 읽기', day: day(-1), field: '데이터', score: 4, summary: '예시 요약입니다.', url: 'https://www.youtube.com/watch?v=ABCDEFGHIJK', fresh: true, channel: '예시 채널' }, { title: '에이전트 평가 방법', day: day(-6), field: '에이전트', score: 3, summary: '예시 요약입니다.', url: '', channel: '예시 채널' }] }, research, skills: [], prep: { picks: [], weakness: [], goals: [], calendar: {}, posts: [] } };
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
-async function shot(name, { st = null, w = 390, h = 844, scheme = 'dark', hash = '', full = false, tab = '', click = '' } = {}) {
+async function shot(name, { st = null, w = 390, h = 844, scheme = 'dark', hash = '', full = false, only = '', tab = '', click = '', click2 = '' } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, colorScheme: scheme, reducedMotion: 'reduce', serviceWorkers: 'block' }), page = await ctx.newPage(), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.route('**/*', r => { const u = r.request().url(); if (u.startsWith(url.split('/neo/')[0])) return r.continue(); const H = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
@@ -26,9 +26,9 @@ async function shot(name, { st = null, w = 390, h = 844, scheme = 'dark', hash =
     return r.fulfill({ status: body ? 200 : 404, headers: H, contentType: 'application/json', body: JSON.stringify(body || {}) }); });
   await page.goto(url + hash); await page.fill('#key', 'github_pat_' + 'x'.repeat(35)); await page.click('#key-form button');
   await page.waitForSelector(tab || hash ? '#tabs:not([hidden])' : '#career-home-list .post'); await page.waitForTimeout(700); if (tab) { await page.click(tab); await page.waitForTimeout(500); } if (click) { await page.click(click); await page.waitForTimeout(400); }
+  if (click2) { await page.click(click2); await page.waitForTimeout(500); }
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), stage = await page.evaluate(() => document.querySelector('#stage')?.getBoundingClientRect().height);
-  await page.screenshot({ path: `${out}/${name}.png`, fullPage: full }); console.log(name, 'overflow', wide, 'stage', stage, 'errors', errors); await ctx.close();
+  await page.evaluate(() => document.querySelectorAll('#tabs,header').forEach(e => { e.style.position = 'static'; })); if (only) await page.locator(only).screenshot({ path: `${out}/${name}.png` }); else await page.screenshot({ path: `${out}/${name}.png`, fullPage: full }); console.log(name, 'overflow', wide, 'stage', stage, 'errors', errors); await ctx.close();
 }
-await shot('home', { st: state(false), full: true });
-if (!root.includes('before')) { await shot('open', { st: state(false), full: true, click: '#haewon summary' }); await shot('w320', { st: state(true), w: 320, h: 640, full: true, click: '#haewon summary' }); await shot('light', { st: state(true), scheme: 'light', full: true, click: '#haewon summary' }); await shot('run', { st: state(false), full: true, click: '#haewon-list button' }); }
+if (!root.includes('before')) { const o = { st: state(false), only: '#haewon' }; await shot('closed', o); await shot('open', { ...o, click: '#haewon summary' }); await shot('light', { ...o, scheme: 'light', click: '#haewon summary' }); await shot('w320', { ...o, w: 320, h: 640, click: '#haewon summary' }); await shot('run', { ...o, click: '#haewon summary', click2: '#haewon details button' }); }
 await browser.close(); srv.close();
