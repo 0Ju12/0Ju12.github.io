@@ -293,3 +293,18 @@ export function pipeline(apps) {
   const place = s => { const i = STAGES.indexOf(s); return i < 0 ? STAGES.length : i; };
   return [...groups].sort((a, b) => place(a[0]) - place(b[0])).map(([stage, list]) => ({ stage, list }));
 }
+
+// The private desk's optional research field. Only canonical GitHub and YouTube URLs may be opened.
+export function researchURL(value) {
+  if(typeof value!=='string')return '';
+  try {
+    const u=new URL(value);
+    if(u.protocol!=='https:'||u.username||u.password||u.port||u.hash)return '';
+    if(u.hostname==='github.com' && !u.search && /^\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+(?:\/(?:blob|commit)\/[0-9a-f]{40}(?:\/[^?#]+)?)?$/.test(u.pathname))return u.href;
+    if(u.hostname==='www.youtube.com'&&u.pathname==='/watch'&&/^\?v=[a-zA-Z0-9_-]{11}$/.test(u.search))return u.href;
+  } catch {}
+  return '';
+}
+export function researchRows(value,source='') {
+  return (Array.isArray(value?.items)?value.items:[]).filter(c=>c&&['GitHub','YouTube'].includes(c.source)&&(!source||c.source===source)&&typeof c.title==='string'&&researchURL(c.url)).slice(0,30);
+}

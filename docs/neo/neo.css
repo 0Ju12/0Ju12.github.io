@@ -169,3 +169,7 @@ body{font-family:Pretendard,"Noto Sans KR",system-ui,"Apple SD Gothic Neo","Malg
 @media(forced-colors:active){#stage[data-presence=compact]{grid-template-columns:minmax(0,1fr)}#stage[data-presence=compact] .core{display:none}}
 
 #prep-deadlines,#prep-career{scroll-margin-top:90px}
+
+.news-switch{grid-template-columns:repeat(3,minmax(0,1fr))}.news-switch button{white-space:nowrap;font-size:14px;padding:8px 4px}
+.research-intro{padding:12px 0 5px}.research-intro small,.research-tag{color:var(--accent);font-weight:650;letter-spacing:.05em}.research-intro h2{margin:3px 0;font-size:27px}
+.research-list li{border:0;padding:6px 0}.research-card{background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:14px}.research-card h3{font-size:19px;margin:3px 0}.research-card p{font-size:14px;margin:3px 0 9px}.research-card strong{font-size:13px;color:var(--accent)}.research-card details{padding:10px 0;border-top:1px solid var(--line);margin-top:10px}.research-card summary{font-weight:600;cursor:pointer}.research-card details strong{display:block;margin-top:9px}.research-card .acts{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:0}

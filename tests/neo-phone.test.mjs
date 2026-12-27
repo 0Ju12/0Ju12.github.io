@@ -165,3 +165,17 @@ test('home summary distinguishes missing state and stored offline counts',()=>{
   assert.deepEqual(core.homeFocus(data,now+13*60*1000),{due:2,active:4,online:false});
   assert.deepEqual(core.homeFocus({home:{upcoming:[]},jobs:[]},now),{due:0,active:0,online:false});
 });
+
+test('research brief is optional for old PCs, filters sources, rejects unsafe links and caps rows',()=>{
+  const {researchRows,researchURL}=core;
+  assert.deepEqual(researchRows(undefined),[]);
+  const g={title:'fixture',source:'GitHub',url:'https://github.com/example/tool'};
+  const y={title:'fixture-video',source:'YouTube',url:'https://www.youtube.com/watch?v=ABCDEFGHIJK'};
+  const evil={...g,url:'https://github.com.evil.test/example/tool'};
+  assert.deepEqual(researchRows({items:[g,y,evil]},'GitHub'),[g]);
+  assert.deepEqual(researchRows({items:[g,y,evil]},'YouTube'),[y]);
+  assert.equal(researchURL('https://github.com/example/tool/blob/'+'1'.repeat(40)+'/README.md'),'https://github.com/example/tool/blob/'+'1'.repeat(40)+'/README.md');
+  for(const u of ['javascript:alert(1)','https://github.com@evil.test/a/b','https://github.com/a/b?redirect=x','https://www.youtube.com/watch?v=ABCDEFGHIJK&redirect=x'])assert.equal(researchURL(u),'');
+  assert.equal(researchRows({items:Array(40).fill(g)}).length,30);
+  assert.match(read('index.html'),/id="tab-research"/);
+});

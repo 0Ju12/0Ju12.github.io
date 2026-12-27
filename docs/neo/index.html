@@ -124,9 +124,10 @@
       <article id="doc-text"></article>
     </section>
     <section id="view-news" hidden>
-      <div class="switch" role="tablist" aria-label="소식 종류">
+      <div class="switch news-switch" role="tablist" aria-label="소식 종류">
         <button type="button" role="tab" id="tab-radar" aria-controls="radar" aria-selected="true">AI 레이더</button>
         <button type="button" role="tab" id="tab-github" aria-controls="github" aria-selected="false" tabindex="-1">GitHub 순위</button>
+        <button type="button" role="tab" id="tab-research" aria-controls="research" aria-selected="false" tabindex="-1">실험 후보</button>
       </div>
       <p id="news-empty" class="muted" hidden></p>
       <div id="radar" role="tabpanel" aria-labelledby="tab-radar">
@@ -134,6 +135,11 @@
         <p id="radar-line" class="muted"></p>
         <div id="fields" class="chips" role="group" aria-label="분야로 보기"></div>
         <ul id="videos" class="list"></ul>
+      </div>
+      <div id="research" role="tabpanel" aria-labelledby="tab-research" hidden>
+        <div class="research-intro"><small>NEO / RESEARCH BRIEF</small><h2>실험 후보함</h2><p id="research-state" class="muted"></p></div>
+        <div id="research-source" class="chips" role="group" aria-label="실험 후보 출처"></div>
+        <ul id="research-items" class="list research-list"></ul><p class="muted">실험 및 승인은 PC의 네오에서 진행하세요.</p>
       </div>
       <div id="github" role="tabpanel" aria-labelledby="tab-github" hidden>
         <ul id="github-brief" class="brief" hidden></ul>

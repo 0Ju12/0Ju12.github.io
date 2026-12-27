@@ -1,5 +1,5 @@
 // The 소식 and 준비 screens and the saved skills, drawn from desk.json (phone_desk.py on the PC writes it).
-import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR } from './core.js';
+import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL } from './core.js';
 import { $, node, item, fill, shape } from './dom.js';
 import {pcCandidates, sourceURL, kstTime, filterCareer} from './career.js';
 
@@ -11,23 +11,48 @@ const share = (el, name, value) => { el.style.setProperty(name, value); return e
 // ---- 소식 ------------------------------------------------------------------------------------------------------
 let field = '', picked = -1, span = 'today', tab = 'radar', swept = false;
 const news = { desk: null, state: null };
+const newsTabs = ['radar','github','research'];
+let researchSource='';
 
 export function drawNews(desk, state) {
   news.desk = desk; news.state = state;
   const has = desk?.[tab];
-  for (const name of ['radar', 'github']) {
+  for (const name of newsTabs) {
     const on = name === tab, button = $('#tab-' + name);
     button.setAttribute('aria-selected', on); button.tabIndex = on ? 0 : -1; $('#' + name).hidden = !on || !has;
   }
   $('#news-empty').hidden = Boolean(has); $('#news-empty').textContent = desk && tab === 'github' ? '아직 모은 GitHub 순위가 없어요. PC의 네오가 하루에 한 번 모아요.' : EMPTY;
-  if (has) (tab === 'radar' ? drawRadar : drawGithub)(has);
+  if (has) ({radar:drawRadar,github:drawGithub,research:drawResearch})[tab](has);
 }
 const again = () => drawNews(news.desk, news.state);
-for (const name of ['radar', 'github']) {
+for (const name of newsTabs) {
   $('#tab-' + name).onclick = () => { tab = name; again(); };
-  $('#tab-' + name).onkeydown = e => { if (/^Arrow(Left|Right)$/.test(e.key)) { tab = tab === 'radar' ? 'github' : 'radar'; again(); $('#tab-' + tab).focus(); } };
+  $('#tab-' + name).onkeydown = e => { if (/^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); tab = newsTabs[(newsTabs.indexOf(tab)+(e.key==='ArrowRight'?1:2))%newsTabs.length]; again(); $('#tab-' + tab).focus(); } };
 }
 
+function drawResearch(data){
+  const items=researchRows(data), list=researchRows(data,researchSource);
+  $('#research-state').textContent=data.updated ? 'PC에서 '+when(data.updated)+' 동기화 · '+items.length+'개 표시'+(Number.isInteger(data.count)&&data.count>items.length?' / 전체 '+data.count+'개':'') : '아직 첫 자동 정리를 기다리고 있어요.';
+  chips('#research-source',[['','전체'],['GitHub','GitHub'],['YouTube','YouTube']],researchSource,key=>{researchSource=key;again()});
+  fill('#research-items',list.map(c=>{
+    const li=node('li'), card=node('article',null,{class:'research-card'});
+    card.append(node('small',c.source+' · '+(c.stamp||''),{class:'research-tag'}),node('h3',c.title),node('p',c.summary||''));
+    for(const [label,key] of [['선정 이유','why'],['확인 근거','evidence']]){
+      const values=Array.isArray(c[key])?c[key].filter(v=>typeof v==='string'):[];
+      card.append(node('strong',label),node('p',values.join(' · ')||'확인 필요',{class:'muted'}));
+    }
+    const details=node('details'); details.append(node('summary','실험 계획 · 주의'));
+    for(const [label,key] of [['가설','hypothesis'],['환경','environment'],['성공 판정','validation'],['주의','risks']]){
+      let v=c[key]; if(Array.isArray(v))v=v.filter(t=>typeof t==='string').join(' · ');
+      if(typeof v==='string'&&v)details.append(node('strong',label),node('p',v));
+    }
+    card.append(details); const links=node('p',null,{class:'acts'});
+    for(const [label,key] of [['원본','url'],['README','readme_url'],['커밋','commit_url']]){
+      const url=researchURL(c[key]); if(url)links.append(node('a',label+' ↗',{href:url,...out}));
+    }
+    card.append(links);li.append(card);return li;
+  }),'아직 해당 출처의 후보가 없어요.');
+}
 function chips(target, list, on, choose) {
   $(target).replaceChildren(...list.map(([key, label]) => {
     const b = node('button', label, { type: 'button', 'aria-pressed': key === on });
