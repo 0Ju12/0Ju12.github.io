@@ -19,7 +19,7 @@ export function drawHaewon(items, state, waiting, sent, run) {
       const wrong = await run(x);
       if (wrong) { go.disabled = false; note.textContent = wrong; }
     };
-    li.append(note, go);
+    more.append(note, go);                                    // 실행 stands under the text, so it is read first
     return li;
   }));
 }
