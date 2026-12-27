@@ -36,8 +36,8 @@
   <div id="app" hidden>
     <p id="problem" class="note" role="alert" hidden></p>
     <section id="view-home" hidden>
-    <section class="stage" id="stage" data-phase="offline">
-      <div class="core" aria-hidden="true">
+    <section class="stage" id="stage" data-phase="offline" data-presence="compact">
+      <div class="core" id="phone-core" aria-hidden="true">
         <svg class="dial" viewBox="0 0 312 240">
           <circle cx="120" cy="120" r="74"/><circle class="ticks" cx="120" cy="120" r="81"/>
           <g class="turn"><circle class="arcs" cx="120" cy="120" r="93"/></g><g class="turn back"><circle class="cells" cx="120" cy="120" r="108"/></g>
@@ -46,17 +46,25 @@
         </svg>
         <canvas id="neo"></canvas>
       </div>
-      <p class="status"><b id="doing"></b> <span id="doing-line"></span></p>
+      <div class="stage-summary"><span class="eyebrow">NEO · 개인 비서</span><h2>오늘의 업무실</h2><p class="status" role="status"><b id="doing"></b> <span id="doing-line"></span></p><button type="button" id="presence-toggle" aria-controls="phone-core" aria-expanded="false">전체 계기판</button></div>
       <form id="quick"><input id="quick-task" aria-label="맡길 일" placeholder="맡길 일을 적어 주세요" autocomplete="off" maxlength="12000"><button>요청서 쓰기</button></form>
     </section>
+      <section class="phone-focus" aria-labelledby="phone-focus-title">
+        <h2 id="phone-focus-title">오늘의 핵심</h2>
+        <div class="phone-focus-grid">
+          <a href="#prep/deadlines" class="phone-focus-card"><span>오늘 할 일</span><strong id="focus-due">—</strong><small id="focus-due-note">마감 일정 확인</small></a>
+          <a href="#jobs" class="phone-focus-card"><span>업무 진행</span><strong id="focus-work">—</strong><small id="focus-work-note">업무 기록 확인</small></a>
+          <a href="#prep/career" class="phone-focus-card"><span>채용 브리핑</span><strong id="focus-career">확인 전</strong><small id="focus-career-note">접수 · 연봉 확인</small></a>
+          <a href="#notes" class="phone-focus-card"><span>메모 정리</span><strong id="focus-notes">—</strong><small>PC와 동기화되는 메모</small></a>
+        </div>
+      </section>
       <section class="career-home" aria-labelledby="career-home-title"><div class="row-head"><h2 id="career-home-title">맞춤 채용 브리핑</h2><a href="#prep">모두 보기</a></div><p id="career-home-status" class="muted" role="status">브리핑을 불러오는 중…</p><ul id="career-home-list" class="list"></ul></section>
-      <div class="row-head"><h2>메모</h2><a href="#notes" id="notes-all">모두 보기</a></div>
+      <section class="home-panel"><div class="row-head"><h2>메모</h2><a href="#notes" id="notes-all">모두 보기</a></div>
       <form class="jot" data-jot><textarea rows="1" maxlength="1000" aria-label="새 메모" placeholder="떠오른 생각을 한 줄로"></textarea><button>남기기</button></form>
-      <ul id="notes-top" class="notes"></ul>
-      <h2>다가오는 마감</h2><ul id="due" class="list"></ul>
-      <h2>일정</h2><ul id="events" class="list"></ul>
-      <h2>최근 업무</h2><ul id="recent" class="list"></ul>
-      <p id="practice" class="muted"></p>
+      <ul id="notes-top" class="notes"></ul></section>
+      <section class="home-panel"><h2>다가오는 마감</h2><ul id="due" class="list"></ul></section>
+      <section class="home-panel"><h2>일정</h2><ul id="events" class="list"></ul></section>
+      <section class="home-panel"><div class="row-head"><h2>최근 업무</h2><a href="#jobs">모두 보기</a></div><ul id="recent" class="list"></ul><p id="practice" class="muted"></p></section>
     </section>
     <section id="view-jobs" hidden>
       <h2>업무 기록</h2><ul id="jobs" class="list"></ul>
@@ -140,8 +148,8 @@
       <div id="month" class="month"></div>
       <p id="month-day" class="day-line" role="status"></p>
       <p class="muted key">진한 날일수록 기록이 많고, 점은 마감이 있는 날이에요.</p>
-      <h2>지원 현황</h2><div id="apply"></div>
-      <h2>맞춤 채용 브리핑</h2><div class="career-filters"><label>공고 검색<input id="posts-query" type="search" placeholder="회사 · 직무 · 기술 · 지역" autocomplete="off"></label><label>보기<select id="posts-filter"><option value="all">전체</option><option value="preferred">희망 연봉 충족</option><option value="confirmed">연봉 확인</option><option value="salary_unknown">연봉 확인 필요</option><option value="unverified">접수 미확인</option><option value="soon">3일 이내 마감</option></select></label></div><p id="posts-status" class="muted" role="status"></p><ul id="posts" class="list"></ul>
+      <h2 id="prep-deadlines" tabindex="-1">지원 현황</h2><div id="apply"></div>
+      <h2 id="prep-career" tabindex="-1">맞춤 채용 브리핑</h2><div class="career-filters"><label>공고 검색<input id="posts-query" type="search" placeholder="회사 · 직무 · 기술 · 지역" autocomplete="off"></label><label>보기<select id="posts-filter"><option value="all">전체</option><option value="preferred">희망 연봉 충족</option><option value="confirmed">연봉 확인</option><option value="salary_unknown">연봉 확인 필요</option><option value="unverified">접수 미확인</option><option value="soon">3일 이내 마감</option></select></label></div><p id="posts-status" class="muted" role="status"></p><ul id="posts" class="list"></ul>
       <p id="prep-note" class="muted" hidden></p>
       <div id="prep-desk">
       <h2>오늘의 연습</h2><ul id="picks" class="list"></ul>

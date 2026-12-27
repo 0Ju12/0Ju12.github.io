@@ -87,6 +87,15 @@ export function pcStatus(state, now = Date.now()) {
   return { on: false, text: `PC 꺼짐 · ${when(seen)}부터` };
 }
 
+// Counts describe the synchronized snapshot, not the live PC when it is offline.
+export function homeFocus(state, now=Date.now()) {
+  const online=pcStatus(state,now).on, upcoming=state?.home?.upcoming, jobs=state?.jobs;
+  const due=Array.isArray(upcoming)?upcoming.length:null;
+  const active=Array.isArray(jobs)?jobs.filter(j=>j&&(['queued','running','cancelling'].includes(j.state)||
+    (!j.state&&j.status&&!['완료','중단','서버 재시작으로 중단','취소됨'].includes(j.status)))).length:null;
+  return {due,active,online};
+}
+
 // ---- notes: each change is one small file that the PC writes into its inbox ----
 export const isNote = id => id.startsWith('note-');
 export const MAX_NOTE = 1000;

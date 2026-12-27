@@ -126,3 +126,46 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line)}
 .career-filters label{flex:1;min-width:min(100%,130px);font-size:13px}
 .career-filters input,.career-filters select{display:block;width:100%;box-sizing:border-box;margin-top:4px}
 .career-refs{display:flex;gap:12px;flex-wrap:wrap;padding:4px 8px 8px;font-size:12px}
+
+/* Calm Mission Control · phone. Same palette, hierarchy and compact default as desktop. */
+@media(prefers-color-scheme:dark){
+  :root{--bg:#0b151f;--panel:#111e2a;--line:#263a49;--text:#edf6fc;--muted:#8ea8ba;--accent:#75ddf2;--ink:#09222b;--on:#80dfb1;--off:#f8c97d}
+}
+body{font-family:Pretendard,"Noto Sans KR",system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.top,#tabs{background:#0b151f;border-color:#263a49}
+.top h1{font-size:19px;letter-spacing:-.03em}
+.top .pc{font-size:12px;max-width:48%;line-height:1.45;overflow-wrap:anywhere}
+#view-home #stage{border:1px solid #263a49;border-radius:16px;background:radial-gradient(70% 110% at 100% 10%,rgb(var(--live)/.1),transparent 75%),#101e2a}
+#stage[data-presence=compact]{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;padding:14px;align-items:start}
+#stage[data-presence=compact] .core{grid-column:2;grid-row:1;width:90px;margin:4px 0 0;aspect-ratio:1;overflow:hidden;border-radius:50%;border:1px solid rgb(var(--live)/.38)}
+#stage[data-presence=compact] .dial{width:116px;height:90px;margin-left:-8px;overflow:hidden}
+#stage[data-presence=compact] .dial .seat{display:none}
+#stage[data-presence=compact] #neo{left:17%;top:17%;width:66%}
+#stage[data-presence=compact] .stage-summary{grid-column:1;grid-row:1;min-width:0}
+#stage[data-presence=compact] #quick{grid-column:1/-1;margin:0}
+.stage-summary .eyebrow{display:block;color:#9bb8c5;font-size:11px;font-weight:650;letter-spacing:.08em}
+.stage-summary h2{font-size:23px;line-height:1.35;margin:4px 0 8px;letter-spacing:-.035em}
+.stage-summary .status{display:flex;flex-wrap:wrap;gap:2px 8px;margin:5px 0;font-size:13px;white-space:normal}
+.stage-summary .status span{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+#presence-toggle{min-height:44px;font-size:12px;padding:5px 9px;color:#b4d3df;background:transparent;border:1px solid #365263;border-radius:8px}
+#stage #quick{min-width:0;border-radius:11px;padding:4px 5px 4px 11px;box-shadow:none}
+#stage #quick button{padding:0 11px;border-radius:8px;font-size:13px;min-height:44px}
+#stage #quick input{min-width:0;font-size:15px}
+#stage[data-presence=expanded] .stage-summary{margin-bottom:12px}
+.phone-focus{margin:17px 0 14px}
+.phone-focus h2{margin:0 0 9px;font-size:18px;letter-spacing:-.025em}
+.phone-focus-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.phone-focus-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;min-height:110px;padding:12px 13px;text-decoration:none;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.phone-focus-card:hover,.phone-focus-card:focus-visible{border-color:var(--accent)}
+.phone-focus-card>span{font-size:13px;color:var(--muted);font-weight:650}
+.phone-focus-card strong{font-size:24px;letter-spacing:-.035em;line-height:1.3;color:var(--accent)}
+.phone-focus-card small{color:var(--muted);font-size:12px;line-height:1.5}
+.home-panel,.career-home{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0;min-width:0}
+.home-panel>h2,.home-panel .row-head h2,.career-home h2{font-size:17px;margin:2px 0 9px}
+.home-panel .row-head a,.career-home .row-head a{min-height:44px}
+#tabs a[aria-current]{color:#75ddf2;background:#142633;box-shadow:inset 0 2px 0 #75ddf2}
+#tabs .main svg{background:#75ddf2}
+@media(max-width:380px){.phone-focus-card{padding:11px 10px}.phone-focus-grid{gap:8px}#stage[data-presence=compact]{grid-template-columns:minmax(0,1fr) 70px}#stage[data-presence=compact] .core{width:70px}#stage[data-presence=compact] .dial{width:90px;height:70px;margin-left:-6px}}
+@media(forced-colors:active){#stage[data-presence=compact]{grid-template-columns:minmax(0,1fr)}#stage[data-presence=compact] .core{display:none}}
+
+#prep-deadlines,#prep-career{scroll-margin-top:90px}

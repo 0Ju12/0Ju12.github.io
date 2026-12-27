@@ -155,3 +155,13 @@ test('a quota-held job is not displayed as actively executing',()=>{
   assert.equal(doing(state,[],now).phase,'thinking');
   assert.equal(jobStatus({status:'완료'}),'완료');
 });
+
+test('home summary distinguishes missing state and stored offline counts',()=>{
+  const now=Date.parse('2026-01-01T00:00:00Z');
+  assert.deepEqual(core.homeFocus(null,now),{due:null,active:null,online:false});
+  const data={pc:{on:true,seen:new Date(now).toISOString()},home:{upcoming:[{},{}]},jobs:[
+    {state:'queued'},{state:'running'},{state:'cancelling'},{state:'done'},{status:'Claude 작성'},{status:'완료'}]};
+  assert.deepEqual(core.homeFocus(data,now),{due:2,active:4,online:true});
+  assert.deepEqual(core.homeFocus(data,now+13*60*1000),{due:2,active:4,online:false});
+  assert.deepEqual(core.homeFocus({home:{upcoming:[]},jobs:[]},now),{due:0,active:0,online:false});
+});

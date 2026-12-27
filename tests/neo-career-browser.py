@@ -44,6 +44,18 @@ with sync_playwright() as pw:
         assert '확인된 공고 2개' in page.locator('#career-home-status').inner_text()
         assert 'PC와 아직 연결되지 않았어요' in page.locator('#pc').inner_text()
         assert page.locator('.career-home').is_visible()
+        assert page.locator('.phone-focus-card').count()==4
+        assert page.locator('#focus-career').inner_text()=='2건'
+        assert page.locator('#focus-work').inner_text()=='—'
+        assert page.locator('#stage').get_attribute('data-presence')=='compact'
+        compact_height=page.locator('#stage').bounding_box()['height']
+        page.locator('#presence-toggle').click()
+        assert page.locator('#stage').get_attribute('data-presence')=='expanded'
+        assert page.locator('#stage').bounding_box()['height']>compact_height
+        page.locator('#presence-toggle').click()
+        assert page.locator('#stage').get_attribute('data-presence')=='compact'
+        assert page.locator('.phone-focus-grid').evaluate('(e)=>e.scrollWidth<=e.clientWidth')
+
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.locator('#career-home-title').scroll_into_view_if_needed()
         if os.getenv('SHOTS'): page.screenshot(path=str(Path(os.environ['SHOTS'])/f'neo-phone-home-{w}.png'))

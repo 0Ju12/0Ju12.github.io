@@ -1,4 +1,4 @@
-import { hub, newRequest, pcStatus, requestList, dday, doing, dbTime, jobStatus } from './core.js';
+import { hub, newRequest, pcStatus, homeFocus, requestList, dday, doing, dbTime, jobStatus } from './core.js';
 import { $, node, item, fill, article } from './dom.js';
 import { drawNews, drawPrep, drawSkills, drawCareer } from './desk.js';
 import {briefing} from './career.js';
@@ -47,6 +47,18 @@ async function forgetKey() {
 const sent = () => { try { return JSON.parse(localStorage.getItem(SENT)) || []; } catch { return []; } };
 
 // ---- NEO itself: the look, one line on what it is doing, and the models at work ---------------------------------
+const presenceButton = $('#presence-toggle');
+function setPresence(expanded) {
+  $('#stage').dataset.presence = expanded ? 'expanded' : 'compact';
+  presenceButton.setAttribute('aria-expanded', String(expanded));
+  presenceButton.textContent = expanded ? '간단한 화면' : '전체 계기판';
+}
+try { setPresence(localStorage.getItem('neo.phone.presence') === 'expanded'); } catch { setPresence(false); }
+presenceButton.onclick = () => {
+  const expanded = presenceButton.getAttribute('aria-expanded') !== 'true';
+  setPresence(expanded);
+  try { localStorage.setItem('neo.phone.presence', expanded ? 'expanded' : 'compact'); } catch {}
+};
 const neo = presence($('#neo'));
 document.documentElement.toggleAttribute('data-still', !neo);
 const WORDS = { idle: '대기 중', thinking: '확인하는 중', working: '처리하는 중', done: '보냈어요', offline: 'PC 꺼짐' };
@@ -65,6 +77,12 @@ function draw() {
   const pc = pcStatus(state);
   $('#pc').hidden = false; $('#pc').textContent = pc.text; $('#pc').dataset.on = pc.on ? '1' : '';
   const home = state?.home || {}, jobs = state?.jobs || [];
+  // Only report counts from the actual synchronized snapshot. Offline PC counts are explicitly historical.
+  const focus = homeFocus(state);
+  $('#focus-due').textContent = focus.due === null ? '—' : focus.due + '건';
+  $('#focus-due-note').textContent = focus.due === null ? '일정 연결 전' : focus.online ? '30일 이내 마감' : '마지막 PC 기록';
+  $('#focus-work').textContent = focus.active === null ? '—' : focus.active + '건';
+  $('#focus-work-note').textContent = focus.active === null ? '업무 연결 전' : focus.online ? '최근 기록 중 진행 · 대기' : '마지막 PC 기록';
   const auto=$('#mode option[value=auto]'), ready=state?.capabilities?.auto_route===true;auto.disabled=!ready;auto.textContent=ready?'자동 (요청에 맞춰 선택)':'자동 (PC 업데이트 후 사용)';if(!ready&&$('#mode').value==='auto')$('#mode').value='debate';
   fill('#due', (home.upcoming || []).map(a => item(`${a.name} ${a.role || ''}`.trim(), `${dday(a.due, home.today)} · ${a.due} · ${a.stage}`)), '30일 안에 마감이 없어요.');
   fill('#events', (home.events || []).map(e => item(e.title, [e.day, e.time].filter(Boolean).join(' '))), '연결한 일정이 없어요.');
@@ -79,7 +97,10 @@ function draw() {
 let desk = null, deskAt = 0, deskMark = '';
 let careerRaw=null, careerAt=0;
 function drawHomeCareer(){
-  drawCareer('#career-home-list','#career-home-status',briefing(careerRaw),desk?.prep?.posts,state?.home?.today||new Date().toISOString().slice(0,10),3);
+  const feed = briefing(careerRaw);
+  $('#focus-career').textContent = feed ? feed.rows.filter(p=>p.verification==='confirmed').length+'건' : '확인 전';
+  $('#focus-career-note').textContent = feed ? '연봉 확인 필요 '+feed.rows.filter(p=>p.verification==='salary_unknown').length+'건' : '새 브리핑 확인 중';
+  drawCareer('#career-home-list','#career-home-status',feed,desk?.prep?.posts,state?.home?.today||new Date().toISOString().slice(0,10),3);
 }
 async function lookCareer(){
   if(!gate||!['home','prep'].includes(view())||Date.now()-careerAt<300000)return;
@@ -153,6 +174,11 @@ function show() {
   if (name === 'job') drawJob(id);
   if (name === 'search' || name === 'doc') { giveSearch(index, state); if (name === 'search') { drawSearch(); scrollTo(0, searchAt); if (!$('#q').value) $('#q').focus(); } else drawDoc(id); lookIndex(); }
   drawHomeCareer();drawDesk(); lookDesk(); lookCareer();
+  if (name === 'prep' && ['deadlines','career'].includes(id)) {
+    const target = $('#prep-' + id);
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'start',behavior:'auto'});
+  }
 }
 async function look() {
   clearTimeout(timer);
