@@ -155,8 +155,10 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line)}
 #link-pc p{margin:4px 0 2px;font-size:15px}
 @media(max-width:359px){.phone-focus-card{padding:10px}.phone-focus-grid{gap:8px}}
 /* 해원이 맡긴 일 */
-.handed li{display:grid;gap:8px}.handed summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
-.handed-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh;overflow:auto}.handed li>button{justify-self:start;min-height:44px}.handed small:empty{display:none}
+.handed>p{margin:0 0 8px}.handed .list li{padding:2px 0}
+.handed summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-weight:600;cursor:pointer;overflow-wrap:anywhere;list-style:none}.handed summary::-webkit-details-marker{display:none}
+.handed summary:after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border:solid var(--accent);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.handed details[open]>summary:after{transform:translateY(2px) rotate(-135deg)}
+.handed-text{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh;overflow:auto}.handed details>small{display:block;margin-bottom:8px}.handed small:empty{display:none}.handed details>button{min-height:44px;margin-bottom:12px}
 @media(forced-colors:active){#stage[data-presence=compact]{grid-template-columns:minmax(0,1fr)}}
 
 #prep-deadlines,#prep-career{scroll-margin-top:90px}
