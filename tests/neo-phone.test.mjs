@@ -250,7 +250,7 @@ test('daily research archive is optional and read-only; source URLs and limits a
   assert.equal(parsed.read_at,null);assert.equal(parsed.items[0].commit_url,candidate.commit_url);
   assert.equal(researchBriefing({...report,created_at:'invalid'}),null);
   assert.match(read('index.html'),/id="research-daily"/);
-  assert.match(read('desk.js'),/저장본 · 실시간 아님/);
+  assert.match(read('desk.js'),/저장한 요약 · 실시간 아님/);
 });
 
 test('optional private outcomes distinguish job completion from test evidence and reject unsafe links',()=>{

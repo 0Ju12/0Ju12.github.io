@@ -2,6 +2,8 @@
 // Salary policy is received from the private document, not published in website source.
 const HOUR = 3600000, MAX_AGE = 30 * HOUR, SKEW = 5 * 60000;
 const day = ms => new Date(ms + 9 * HOUR).toISOString().slice(0,10);
+// The day in Korea, also between midnight and nine when UTC still has yesterday.
+export const today = (now=Date.now()) => day(now);
 const stamp = value => typeof value === 'string' && /(?:Z|[+-]\d\d:\d\d)$/.test(value) ? Date.parse(value) : NaN;
 const safeDate = value => typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value) &&
   Number.isFinite(Date.parse(value)) && new Date(Date.parse(value)).toISOString().slice(0,10) === value;

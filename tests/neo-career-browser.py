@@ -40,27 +40,27 @@ with sync_playwright() as pw:
         page.on('pageerror',lambda e: errors.append(str(e)))
         page.route('**/*',route)
         page.goto(url);page.locator('#key').fill('github_pat_'+'x'*35);page.locator('#key-form button').click()
-        page.wait_for_function("document.querySelectorAll('#career-home-list .post').length===3")
+        page.locator('#career-home-list .post').nth(2).wait_for()
         assert '확인된 공고 2개' in page.locator('#career-home-status').inner_text()
         assert 'PC와 아직 연결되지 않았어요' in page.locator('#pc').inner_text()
         assert page.locator('.career-home').is_visible()
-        assert page.locator('.phone-focus-card').count()==4
-        assert page.locator('#focus-career').inner_text()=='2건'
-        assert page.locator('#focus-work').inner_text()=='—'
-        assert page.locator('#stage').get_attribute('data-presence')=='compact'
-        compact_height=page.locator('#stage').bounding_box()['height']
-        page.locator('#presence-toggle').click()
+        # No PC records yet: no row of dashes, one card says what is missing. NEO's figure stands in its dial.
+        assert page.locator('#link-pc').is_visible() and not page.locator('#phone-focus').is_visible()
+        assert page.locator('[data-from-pc]:visible').count()==0
         assert page.locator('#stage').get_attribute('data-presence')=='expanded'
-        assert page.locator('#stage').bounding_box()['height']>compact_height
+        full=page.locator('#stage').bounding_box()['height']
+        assert full<400, full
         page.locator('#presence-toggle').click()
         assert page.locator('#stage').get_attribute('data-presence')=='compact'
-        assert page.locator('.phone-focus-grid').evaluate('(e)=>e.scrollWidth<=e.clientWidth')
-
+        assert page.locator('#stage').bounding_box()['height']<full
+        page.reload();page.locator('#career-home-list .post').nth(2).wait_for()
+        assert page.locator('#stage').get_attribute('data-presence')=='compact'          # remembered
+        page.locator('#presence-toggle').click()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.locator('#career-home-title').scroll_into_view_if_needed()
         if os.getenv('SHOTS'): page.screenshot(path=str(Path(os.environ['SHOTS'])/f'neo-phone-home-{w}.png'))
         page.locator('#tabs a[href="#prep"]').click()
-        page.wait_for_function("document.querySelectorAll('#posts .post').length===3")
+        page.locator('#posts .post').nth(2).wait_for()
         assert '연봉 확인 필요 1개' in page.locator('#posts-status').inner_text()
         assert not page.get_by_text('테스트 회사 4',exact=False).count()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
