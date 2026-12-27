@@ -166,7 +166,7 @@ def globe():
              groups=[dict(h="그 밖의 개인 프로젝트", items=[project("portfolio-site"), project("prep-apps")])]),
         S.me,
     ]
-    return dict(name=S.P["profile"]["name"], stops=stops, spots=[spot(i) for i in MAP], quakes=scene["quakes"])
+    return dict(name=S.P["profile"]["name"], stops=stops, spots=[spot(i) for i in MAP], quakes=scene["quakes"], isles=scene["isles"])
 
 
 def build(env, data):
