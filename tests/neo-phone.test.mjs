@@ -210,3 +210,15 @@ test('optional private outcomes distinguish job completion from test evidence an
   assert.equal(researchOutcomes([{...r,pr:'https://github.com.evil.test/sample/lab/pull/7'}])[0].pr,'');
   assert.match(read('index.html'),/id="research-outcomes"/);assert.match(read('desk.js'),/업무 완료와 성공 기준 충족은 별개/);
 });
+
+test('optional private research backup status exposes only counts and recorded verification time',()=>{
+  const {researchDriveBackup}=core;
+  assert.equal(researchDriveBackup(undefined),null);
+  const fake={enabled:true,configured:false,counts:{verified:0,pending:5,uploading:0,retry:1},legacy_count:3,last_verified:null,error_label:'Drive 인증 설정 필요',root_id:'private',body:'private content'};
+  const state=researchDriveBackup(fake);
+  assert.equal(state.configured,false);assert.equal(state.counts.verified,0);assert.equal(state.last_verified,null);
+  assert.equal(state.root_id,undefined);assert.equal(state.body,undefined);
+  assert.equal(researchDriveBackup({...fake,counts:{...fake.counts,verified:-1}}),null);
+  assert.match(read('index.html'),/id="research-drive-state"/);
+  assert.match(read('desk.js'),/Drive 연구 백업 · PC 저장 상태/);
+});

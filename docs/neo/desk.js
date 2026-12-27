@@ -1,5 +1,5 @@
 // The 소식 and 준비 screens and the saved skills, drawn from desk.json (phone_desk.py on the PC writes it).
-import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL, researchBriefing, researchOutcomes } from './core.js';
+import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL, researchBriefing, researchOutcomes, researchDriveBackup } from './core.js';
 import { $, node, item, fill, shape } from './dom.js';
 import {pcCandidates, sourceURL, kstTime, filterCareer} from './career.js';
 
@@ -68,6 +68,11 @@ function drawResearch(data){
   const items=researchRows(data), list=researchRows(data,researchSource);
   $('#research-state').textContent=data.updated ? 'PC에서 '+when(data.updated)+' 동기화 · '+items.length+'개 표시'+(Number.isInteger(data.count)&&data.count>items.length?' / 전체 '+data.count+'개':'') : '아직 첫 자동 정리를 기다리고 있어요.';
   const stats=data.stats;if(stats&&Number.isInteger(stats.new_24h))$('#research-state').textContent+=' · 최근 24시간 새 후보 '+stats.new_24h+'개 · 검토 완료 '+(stats.ready||0)+'개';
+  const backup=researchDriveBackup(data.drive_backup);
+  if(backup){
+    const box=$('#research-drive-state');box.hidden=false;box.replaceChildren(node('strong','Drive 연구 백업 · PC 저장 상태'),node('p',!backup.enabled?'새 연구 파일 자동 백업 꺼짐':!backup.configured?'Drive 인증 설정 필요':'검증 '+backup.counts.verified+'개 · 미완료 '+(backup.counts.pending+backup.counts.uploading+backup.counts.retry)+'개'),
+      node('small','마지막 원격 확인 '+(backup.last_verified?when(backup.last_verified):'확인 전')+(backup.legacy_count!==null?' · 기존 원문 영수증 '+backup.legacy_count+'개':'')+(backup.error_label?' · '+backup.error_label:''),{class:'muted'}));
+  }else{$('#research-drive-state').hidden=true;$('#research-drive-state').replaceChildren();}
   chips('#research-source',[['','전체'],['GitHub','GitHub'],['YouTube','YouTube']],researchSource,key=>{researchSource=key;again()});
   fill('#research-items',list.map(c=>{
     const li=node('li'), card=node('article',null,{class:'research-card'});

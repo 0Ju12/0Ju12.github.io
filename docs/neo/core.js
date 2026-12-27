@@ -343,3 +343,16 @@ export function researchOutcomes(value){
       pr:typeof r.pr==='string'&&/^https:\/\/github\.com\/[a-zA-Z0-9-]+\/[a-zA-Z0-9._-]+\/pull\/[1-9][0-9]*$/.test(r.pr)?r.pr:''
     }));
 }
+
+// Optional private Drive backup summary; no credential, folder ID, file body or live Drive access.
+export function researchDriveBackup(value){
+  if(!value||typeof value.enabled!=='boolean'||typeof value.configured!=='boolean'||!value.counts)return null;
+  const counts={};
+  for(const key of ['verified','pending','uploading','retry']){
+    const n=value.counts[key];if(!Number.isSafeInteger(n)||n<0)return null;counts[key]=n;
+  }
+  const legacy=Number.isSafeInteger(value.legacy_count)&&value.legacy_count>=0?value.legacy_count:null;
+  return {enabled:value.enabled,configured:value.configured,counts,legacy_count:legacy,
+    last_verified:typeof value.last_verified==='string'&&Number.isFinite(Date.parse(value.last_verified))?value.last_verified:null,
+    error_label:typeof value.error_label==='string'?value.error_label.slice(0,150):''};
+}

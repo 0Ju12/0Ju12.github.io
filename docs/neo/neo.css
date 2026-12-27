@@ -184,3 +184,6 @@ body{font-family:Pretendard,"Noto Sans KR",system-ui,"Apple SD Gothic Neo","Malg
 #research-outcomes{margin:14px 0;padding:14px;border:1px solid var(--line,#30464c);border-radius:12px}
 #research-outcomes[hidden]{display:none!important}#research-outcomes details{padding:9px 0;border-top:1px solid var(--line,#30464c)}
 #research-outcomes summary{cursor:pointer;overflow-wrap:anywhere}#research-outcomes p{overflow-wrap:anywhere}
+
+#research-drive-state{margin:12px 0;padding:13px;border:1px solid var(--line,#30464c);border-radius:12px}
+#research-drive-state[hidden]{display:none!important}#research-drive-state p{margin:5px 0}
