@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://0ju12.github.io/</loc></url>
+  <url><loc>https://0ju12.github.io/onepage.html</loc></url>
+  <url><loc>https://0ju12.github.io/globe/</loc></url>
   <url><loc>https://0ju12.github.io/en.html</loc></url>
   <url><loc>https://0ju12.github.io/projects/data-projects.html</loc></url>
   <url><loc>https://0ju12.github.io/projects/data-projects-en.html</loc></url>
@@ -75,5 +77,4 @@
   <url><loc>https://0ju12.github.io/demo-en.html</loc></url>
   <url><loc>https://0ju12.github.io/brief.html</loc></url>
   <url><loc>https://0ju12.github.io/brief-en.html</loc></url>
-  <url><loc>https://0ju12.github.io/control/</loc></url>
 </urlset>

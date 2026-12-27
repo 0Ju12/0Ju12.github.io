@@ -92,6 +92,6 @@ document.getElementById('ask-form').addEventListener('submit',function(e){e.prev
 inp.addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(function(){if(docs)render(inp.value)},180)});
 document.querySelectorAll('#ask-ex button').forEach(function(b){b.addEventListener('click',function(){open(b.textContent)})});
 document.addEventListener('keydown',function(e){if(e.key==='/'&&!dlg.open&&!/input|textarea|select/i.test((document.activeElement||{}).tagName||'')){e.preventDefault();open()}});
-var q0=new URLSearchParams(location.search).get('ask');if(q0)open(q0);
+var q0=new URLSearchParams(location.search).get('ask');if(q0!==null)open(q0||null);
 })();
 </script>
