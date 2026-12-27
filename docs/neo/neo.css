@@ -154,6 +154,9 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line)}
 .home-panel li:last-child,.career-home li:last-child{padding-bottom:4px}
 #link-pc p{margin:4px 0 2px;font-size:15px}
 @media(max-width:359px){.phone-focus-card{padding:10px}.phone-focus-grid{gap:8px}}
+/* 해원이 맡긴 일 */
+.handed li{display:grid;gap:8px}.handed summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
+.handed-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh;overflow:auto}.handed li>button{justify-self:start;min-height:44px}.handed small:empty{display:none}
 @media(forced-colors:active){#stage[data-presence=compact]{grid-template-columns:minmax(0,1fr)}}
 
 #prep-deadlines,#prep-career{scroll-margin-top:90px}

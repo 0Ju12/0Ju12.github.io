@@ -14,7 +14,7 @@ test('the page is public: only its own scripts, only the GitHub API, nothing pri
   assert.match(html, /script-src 'self';/);
   assert.match(html, /noindex,nofollow/);
   assert.doesNotMatch(html, /<script(?![^>]*src=)|\son\w+=|\sstyle=/);
-  for (const f of ['index.html', 'app.js', 'core.js', 'look.js', 'dom.js', 'desk.js', 'notes.js', 'search.js']) assert.doesNotMatch(read(f), /github_pat_[A-Za-z0-9]|innerHTML|insertAdjacentHTML/);
+  for (const f of ['index.html', 'app.js', 'core.js', 'look.js', 'dom.js', 'desk.js', 'notes.js', 'search.js', 'haewon.js']) assert.doesNotMatch(read(f), /github_pat_[A-Za-z0-9]|innerHTML|insertAdjacentHTML/);
 });
 
 test('a key is accepted only for the private repository and with write access', async () => {
@@ -43,6 +43,26 @@ test('a request goes out once, in the shape the PC accepts, and a repeat counts 
   assert.deepEqual(sent, { v: 1, id: request.id, task: '한전 지원서 "다시" 봐줘\n둘째 줄', mode: 'debate', web: true });
 });
 
+test('what 해원 left is shown as text, read once, and starts only as a normal request with its own number', async () => {
+  const { handedItem, handedView } = core, id = 'hw-20261228-sql';
+  const entry = { v: 1, id, title: ' SQL\n질문 ', text: '정리해 줘', repo: 'x/y' }, reads = [];
+  const gate = hub('k', async url => {
+    if (url.endsWith('/neo-data')) return reply(200, { private: true, permissions: { push: true } });
+    if (url.endsWith('/contents/inbox?ref=haewon')) return reply(200, [{ type: 'file', name: id + '.json', sha: 'a', size: 90 }, { type: 'file', name: '../x.json', sha: 'b', size: 9 }]);
+    reads.push(url); return reply(200, entry);
+  });
+  const items = await gate.handed();
+  assert.deepEqual(items, [{ id, sha: 'a', title: 'SQL 질문', text: '정리해 줘', mode: 'auto', web: false }]);
+  await gate.handed(new Map(items.map(x => [x.id, x])));
+  assert.equal(reads.length, 1);
+  for (const bad of [{ ...entry, id: 'hw-other' }, { ...entry, mode: 'project-dev' }, { ...entry, text: '' }, { ...entry, web: 1 }, null]) assert.equal(handedItem(id, 'a', bad), null);
+  assert.equal(newRequest(items[0].text, 'debate', false, id).id, id);
+  assert.equal(handedView(items, null, [], [])[0].sent, false);
+  assert.equal(handedView(items, null, [id], [])[0].sent, true);
+  assert.equal(handedView(items, { requests: [{ id, job: 3 }] }, [], [{ id }]).length, 0);
+  assert.deepEqual(await hub('k', async url => url.endsWith('/neo-data') ? reply(200, { private: true, permissions: { push: true } }) : reply(404, {})).handed(), []);
+});
+
 test('a connected phone rechecks privacy before writing or reading records', async () => {
   const calls = [];
   let privateRepo = true;
@@ -54,7 +74,7 @@ test('a connected phone rechecks privacy before writing or reading records', asy
   await gate.state();
   privateRepo = false;
   calls.length = 0;
-  for (const action of [() => gate.send(newRequest('private draft','auto',false)), gate.state,gate.waiting,gate.desk,gate.search,() => gate.job(1),gate.career]) {
+  for (const action of [() => gate.send(newRequest('private draft','auto',false)), gate.state,gate.waiting,gate.desk,gate.search,gate.handed,() => gate.job(1),gate.career]) {
     await assert.rejects(action(), e => e.status === 1);
   }
   assert.ok(calls.length > 0 && calls.every(([url,method]) => url.endsWith('/neo-data') && method === 'GET'));
