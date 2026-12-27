@@ -438,7 +438,7 @@ def analytics():
 def sitemap(data):
     """검색 노출용 docs/sitemap.xml · docs/robots.txt (잠긴 이력서·강의 노트는 제외)"""
     base = "https://0ju12.github.io/"
-    urls = ["", "onepage.html", "globe/", "en.html"]
+    urls = ["", "onepage.html", "globe/", "strata/", "en.html"]
     for g in data.get("featured") or []:
         for sp in g.get("projects") or []:
             urls += [f"projects/{sp['id']}.html", f"projects/{sp['id']}-en.html"]

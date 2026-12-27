@@ -53,7 +53,7 @@ if not list((DOCS / "projects").glob("*.html")):
     errors.append("프로젝트 상세 페이지(docs/projects/*.html)가 없습니다")
 
 # 4) 링크 미리보기(Open Graph) 태그
-for rel in ["index.html", "en.html", "onepage.html", "globe/index.html"] + [f"projects/{p.name}" for p in (DOCS / "projects").glob("*.html")]:
+for rel in ["index.html", "en.html", "onepage.html", "globe/index.html", "strata/index.html"] + [f"projects/{p.name}" for p in (DOCS / "projects").glob("*.html")]:
     html = (DOCS / rel).read_text(encoding="utf-8") if (DOCS / rel).exists() else ""
     for prop in ["og:title", "og:description", "og:image"]:
         if f'property="{prop}"' not in html:
