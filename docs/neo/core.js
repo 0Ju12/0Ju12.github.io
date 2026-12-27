@@ -339,6 +339,12 @@ export function crossSourceView(item){
   return {repo,commit:x.commit_url,videos,verified_at:x.verified_at,plan_allowed:x.plan_allowed};
 }
 
+export function researchRecommendation(value){
+  const labels={eligible:'추천 대상',topic:'뮤트 주제',source:'뮤트 출처',age:'기간 범위 밖',hold:'보류',skipped:'건너뜀',inactive:'이전 후보',lab:'기존 실험 기록'};
+  if(!value||!Object.hasOwn(labels,value.status)||!Number.isInteger(value.priority_count)||value.priority_count<0||value.priority_count>20)return null;
+  return {status:value.status,label:labels[value.status],priority_count:value.priority_count};
+}
+
 // Optional saved daily briefing from the private PC desk feed. This is not a live claim or a phone action.
 export function researchBriefing(value) {
   if(!value||value.v!==1||typeof value.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value.day)||
@@ -349,15 +355,16 @@ export function researchBriefing(value) {
   const sources=(Array.isArray(value.sources)?value.sources:[]).filter(x=>x&&['github','youtube','inbox'].includes(x.source))
     .slice(0,3).map(s=>({source:s.source,name:{github:'GitHub',youtube:'YouTube',inbox:'실험 후보함'}[s.source],label:text(s.label,80),
       fresh:s.fresh===true,last_success:Number.isFinite(Date.parse(s.last_success))?s.last_success:null}));
-  const items=researchRows(value).slice(0,5).map(c=>({
+  const max=Number.isInteger(value.max_daily)&&value.max_daily>=1&&value.max_daily<=15?value.max_daily:5;
+  const items=researchRows(value).slice(0,max).map(c=>({
     source:c.source,title:text(c.title,140),summary:text(c.summary),url:researchURL(c.url),readme_url:researchURL(c.readme_url),
     commit_url:researchURL(c.commit_url),evidence_level:text(c.evidence_level,100),change_label:text(c.change_label,40),
     evidence:texts(c.evidence),why:texts(c.why),hypothesis:text(c.hypothesis),environment:text(c.environment),
-    validation:text(c.validation),effort:text(c.effort),unknowns:texts(c.unknowns),cross_source:crossSourceView(c)
+    validation:text(c.validation),effort:text(c.effort),unknowns:texts(c.unknowns),cross_source:crossSourceView(c),recommendation:researchRecommendation(c.recommendation)
   }));
   return {day:value.day,zone:text(value.zone,80),created_at:value.created_at,limited:value.limited,
     read_at:Number.isFinite(Date.parse(value.read_at))?value.read_at:null,
-    total:count(value.total),counts:{initial:count(value.counts?.initial),new:count(value.counts?.new),changed:count(value.counts?.changed)},sources,items};
+    total:count(value.total),deferred:count(value.deferred),counts:{initial:count(value.counts?.initial),new:count(value.counts?.new),changed:count(value.counts?.changed)},sources,items};
 }
 
 // Optional private experimental outcomes. Job completion and test evidence are kept distinct.

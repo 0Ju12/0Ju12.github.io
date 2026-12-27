@@ -292,3 +292,15 @@ test('cross-source links are optional private read-only evidence, same repo and 
  assert.equal(daily.items[0].cross_source.commit,commit);
  assert.match(read('desk.js'),/drawCrossSource/);
 });
+
+test('optional recommendation labels ignore raw terms and support explicit daily cap',()=>{
+ const r=core.researchRecommendation({status:'topic',label:'injected',priority_count:2,priority_matches:['private']});
+ assert.deepEqual(r,{status:'topic',label:'뮤트 주제',priority_count:2});
+ assert.equal(core.researchRecommendation({status:'bad',priority_count:2}),null);
+ assert.equal(core.researchRecommendation({status:'eligible',priority_count:100}),null);
+ const item={source:'GitHub',title:'fixture',url:'https://github.com/example/tool',recommendation:r};
+ const day={v:1,day:'2026-12-27',created_at:'2026-12-27T00:00:00Z',limited:false,items:Array(15).fill(item),max_daily:12,deferred:3};
+ assert.equal(core.researchBriefing(day).items.length,12);
+ assert.equal(core.researchBriefing(day).deferred,3);
+ assert.equal(core.researchBriefing({...day,max_daily:100}).items.length,5);
+});

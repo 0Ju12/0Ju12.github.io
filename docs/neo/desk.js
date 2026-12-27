@@ -1,5 +1,5 @@
 // The 소식 and 준비 screens and the saved skills, drawn from desk.json (phone_desk.py on the PC writes it).
-import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL, researchBriefing, researchOutcomes, researchDriveBackup, crossSourceView } from './core.js';
+import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL, researchBriefing, researchOutcomes, researchDriveBackup, crossSourceView, researchRecommendation } from './core.js';
 import { $, node, item, fill, shape } from './dom.js';
 import {pcCandidates, sourceURL, kstTime, filterCareer} from './career.js';
 
@@ -45,7 +45,7 @@ function drawDailyResearch(value){
   box.append(node('small','DAILY / 저장본 · 실시간 아님',{class:'research-tag'}),node('h3',d.day+' 일일 연구 브리핑'),
     node('p','정리 '+stamp(d.created_at)+(d.zone?' · '+d.zone:'')+' · '+(d.read_at?'PC에서 읽음':'PC에서 미확인')),
     node('p',d.limited?'일부 출처에서 최신 데이터 확인 제한 · 이전 저장본은 PC에서 확인':'저장 시점의 최근 성공 기록 기준',{class:'muted'}));
-  if(d.total!==null)box.append(node('strong','초기·새/변경 후보 '+d.total+'개 · 최대 '+d.items.length+'개 표시'));
+  if(d.total!==null)box.append(node('strong','초기·새/변경 후보 '+d.total+'개 · '+d.items.length+'개 표시'+(d.deferred?' · 다음 후보 '+d.deferred+'개':'')));
   for(const s of d.sources)box.append(node('small',s.name+' · '+(s.label||'상태 확인 필요')+' · 전체 성공 '+(s.last_success?stamp(s.last_success):'확인 전'),{class:'muted'}));
   for(const item of d.items){
     const details=node('details');details.append(node('summary',item.source+' · '+item.change_label+' · '+item.title),
@@ -54,6 +54,7 @@ function drawDailyResearch(value){
       let value=item[key];if(Array.isArray(value))value=value.join(' · ');
       if(value)details.append(node('strong',label),node('p',value));
     }
+    if(item.recommendation)details.append(node('small','추천 규칙 · '+item.recommendation.label+(item.recommendation.priority_count?' · 우선 주제 '+item.recommendation.priority_count+'개 일치':''),{class:'research-tag'}));
     drawCrossSource(details,item.cross_source);
     const links=node('p',null,{class:'acts'});
     for(const [label,key] of [['원본','url'],['README','readme_url'],['커밋','commit_url']])if(item[key])links.append(node('a',label+' ↗',{href:item[key],...out}));
@@ -78,6 +79,7 @@ function drawResearch(data){
   const items=researchRows(data), list=researchRows(data,researchSource);
   $('#research-state').textContent=data.updated ? 'PC에서 '+when(data.updated)+' 동기화 · '+items.length+'개 표시'+(Number.isInteger(data.count)&&data.count>items.length?' / 전체 '+data.count+'개':'') : '아직 첫 자동 정리를 기다리고 있어요.';
   const stats=data.stats;if(stats&&Number.isInteger(stats.new_24h))$('#research-state').textContent+=' · 최근 24시간 새 후보 '+stats.new_24h+'개 · 검토 완료 '+(stats.ready||0)+'개';
+  const pref=data.recommendations;if(pref&&Number.isSafeInteger(pref.eligible)&&pref.eligible>=0&&Number.isSafeInteger(pref.excluded)&&pref.excluded>=0)$('#research-state').textContent+=' · 추천 '+pref.eligible+' / 제외·이전 '+pref.excluded;
   const backup=researchDriveBackup(data.drive_backup);
   if(backup){
     const box=$('#research-drive-state');box.hidden=false;box.replaceChildren(node('strong','Drive 연구 백업 · PC 저장 상태'),node('p',!backup.enabled?'새 연구 파일 자동 백업 꺼짐':!backup.configured?'Drive 인증 설정 필요':'검증 '+backup.counts.verified+'개 · 미완료 '+(backup.counts.pending+backup.counts.uploading+backup.counts.retry)+'개'),
@@ -92,6 +94,7 @@ function drawResearch(data){
       const values=Array.isArray(c[key])?c[key].filter(v=>typeof v==='string'):[];
       card.append(node('strong',label),node('p',values.join(' · ')||'확인 필요',{class:'muted'}));
     }
+    const rec=researchRecommendation(c.recommendation);if(rec)card.append(node('small','추천 규칙 · '+rec.label+(rec.priority_count?' · 우선 주제 '+rec.priority_count+'개 일치':''),{class:'research-tag'}));
     const cross=c.review?.active===false?null:crossSourceView(c);drawCrossSource(card,cross);
     const details=node('details'); details.append(node('summary',cross?.plan_allowed&&c.source==='YouTube'?'개별 영상 계획 · GitHub 계획 우선 검토':'실험 계획 · 주의'));
     for(const [label,key] of [['가설','hypothesis'],['환경','environment'],['성공 판정','validation'],['주의','risks']]){
