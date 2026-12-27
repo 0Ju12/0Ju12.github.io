@@ -180,3 +180,7 @@ body{font-family:Pretendard,"Noto Sans KR",system-ui,"Apple SD Gothic Neo","Malg
 #research-daily[hidden]{display:none!important}#research-daily>small,#research-daily>strong{display:block;margin:6px 0}
 #research-daily details{margin:10px 0;padding:8px 0;border-top:1px solid var(--line,#30464c)}
 #research-daily summary{cursor:pointer;overflow-wrap:anywhere}#research-daily p{overflow-wrap:anywhere}
+
+#research-outcomes{margin:14px 0;padding:14px;border:1px solid var(--line,#30464c);border-radius:12px}
+#research-outcomes[hidden]{display:none!important}#research-outcomes details{padding:9px 0;border-top:1px solid var(--line,#30464c)}
+#research-outcomes summary{cursor:pointer;overflow-wrap:anywhere}#research-outcomes p{overflow-wrap:anywhere}

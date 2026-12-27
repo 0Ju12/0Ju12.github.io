@@ -1,5 +1,5 @@
 // The 소식 and 준비 screens and the saved skills, drawn from desk.json (phone_desk.py on the PC writes it).
-import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL, researchBriefing } from './core.js';
+import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL, researchBriefing, researchOutcomes } from './core.js';
 import { $, node, item, fill, shape } from './dom.js';
 import {pcCandidates, sourceURL, kstTime, filterCareer} from './career.js';
 
@@ -51,8 +51,20 @@ function drawDailyResearch(value){
   }
   if(!d.items.length)box.append(node('p','표시할 새 근거가 없습니다. 검토 및 설정은 PC에서 진행하세요.',{class:'muted'}));
 }
+function drawResearchOutcomes(value){
+  const list=researchOutcomes(value),box=$('#research-outcomes');box.hidden=!list.length;box.replaceChildren();if(!list.length)return;
+  box.append(node('small','EXPERIMENT / PC 저장 기록 · 실시간 아님',{class:'research-tag'}),node('h3','실험 결과·기록'),
+    node('p','업무 완료와 성공 기준 충족은 별개예요. 계획 및 검토 메모는 PC에서 확인하세요.',{class:'muted'}));
+  for(const r of list){
+    const details=node('details');details.append(node('summary',r.source+' · '+r.phase_label+' · '+r.title),
+      node('strong',r.state_label),node('p','접수 '+(r.created?when(r.created):'확인 전')+' · 종료 기록 '+(r.finished?when(r.finished):'확인 전')));
+    if(r.test_label)details.append(node('strong',r.test_label),node('p',[r.test_evidence,r.criterion_status].filter(Boolean).join(' · '),{class:'muted'}));
+    const links=node('p',null,{class:'acts'});links.append(node('a','출처 원본 ↗',{href:r.url,...out}));
+    if(r.pr)links.append(node('a','저장된 초안 PR ↗',{href:r.pr,...out}));details.append(links);box.append(details);
+  }
+}
 function drawResearch(data){
-  drawDailyResearch(data.briefing);
+  drawDailyResearch(data.briefing);drawResearchOutcomes(data.outcomes);
   const items=researchRows(data), list=researchRows(data,researchSource);
   $('#research-state').textContent=data.updated ? 'PC에서 '+when(data.updated)+' 동기화 · '+items.length+'개 표시'+(Number.isInteger(data.count)&&data.count>items.length?' / 전체 '+data.count+'개':'') : '아직 첫 자동 정리를 기다리고 있어요.';
   const stats=data.stats;if(stats&&Number.isInteger(stats.new_24h))$('#research-state').textContent+=' · 최근 24시간 새 후보 '+stats.new_24h+'개 · 검토 완료 '+(stats.ready||0)+'개';

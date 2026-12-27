@@ -196,3 +196,17 @@ test('daily research archive is optional and read-only; source URLs and limits a
   assert.match(read('index.html'),/id="research-daily"/);
   assert.match(read('desk.js'),/저장본 · 실시간 아님/);
 });
+
+test('optional private outcomes distinguish job completion from test evidence and reject unsafe links',()=>{
+  const {researchOutcomes}=core;
+  assert.deepEqual(researchOutcomes(undefined),[]);
+  const r={source:'GitHub',title:'sample',url:'https://github.com/sample/tool',phase_label:'실험',state:'done',state_label:'업무 완료',
+    test_label:'테스트 실행 안 함',test_evidence:'저장된 결과 보고서',criterion_status:'개별 성공 기준 미검토',
+    created:'2026-12-27T00:00:00Z',finished:'2026-12-27T01:00:00Z',pr:'https://github.com/sample/lab/pull/7',
+    note:'private note',signature:'private',output:'raw log'};
+  const rows=researchOutcomes([{...r,url:'https://evil.test/sample/tool'},...Array(13).fill(r),{...r,state:'invented'}]);
+  assert.equal(rows.length,12);assert.equal(rows[0].state,'done');assert.equal(rows[0].test_label,'테스트 실행 안 함');
+  assert.equal(rows[0].pr,r.pr);assert.equal(rows[0].note,undefined);assert.equal(rows[0].signature,undefined);assert.equal(rows[0].output,undefined);
+  assert.equal(researchOutcomes([{...r,pr:'https://github.com.evil.test/sample/lab/pull/7'}])[0].pr,'');
+  assert.match(read('index.html'),/id="research-outcomes"/);assert.match(read('desk.js'),/업무 완료와 성공 기준 충족은 별개/);
+});

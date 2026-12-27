@@ -329,3 +329,17 @@ export function researchBriefing(value) {
     read_at:Number.isFinite(Date.parse(value.read_at))?value.read_at:null,
     total:count(value.total),counts:{initial:count(value.counts?.initial),new:count(value.counts?.new),changed:count(value.counts?.changed)},sources,items};
 }
+
+// Optional private experimental outcomes. Job completion and test evidence are kept distinct.
+export function researchOutcomes(value){
+  const text=(v,n=180)=>typeof v==='string'?v.slice(0,n):'';
+  const stamp=v=>typeof v==='string'&&Number.isFinite(Date.parse(v))?v:null;
+  const allowed=['queued','running','cancelling','done','failed','cancelled'];
+  return (Array.isArray(value)?value:[]).filter(x=>x&&['GitHub','YouTube'].includes(x.source)&&allowed.includes(x.state)&&researchURL(x.url)&&typeof x.title==='string')
+    .slice(0,12).map(r=>({
+      source:r.source,title:text(r.title,140),url:researchURL(r.url),phase_label:text(r.phase_label,15),state:r.state,
+      state_label:text(r.state_label,30),test_label:text(r.test_label,60),test_evidence:text(r.test_evidence,60),
+      criterion_status:text(r.criterion_status,100),created:stamp(r.created),finished:stamp(r.finished),
+      pr:typeof r.pr==='string'&&/^https:\/\/github\.com\/[a-zA-Z0-9-]+\/[a-zA-Z0-9._-]+\/pull\/[1-9][0-9]*$/.test(r.pr)?r.pr:''
+    }));
+}
