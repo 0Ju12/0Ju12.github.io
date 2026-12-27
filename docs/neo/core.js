@@ -308,3 +308,24 @@ export function researchURL(value) {
 export function researchRows(value,source='') {
   return (Array.isArray(value?.items)?value.items:[]).filter(c=>c&&['GitHub','YouTube'].includes(c.source)&&(!source||c.source===source)&&typeof c.title==='string'&&researchURL(c.url)).slice(0,30);
 }
+
+// Optional saved daily briefing from the private PC desk feed. This is not a live claim or a phone action.
+export function researchBriefing(value) {
+  if(!value||value.v!==1||typeof value.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value.day)||
+      !Number.isFinite(Date.parse(value.created_at))||typeof value.limited!=='boolean')return null;
+  const text=(v,n=300)=>typeof v==='string'?v.slice(0,n):'';
+  const texts=v=>Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,8).map(x=>text(x,160)):[];
+  const count=v=>Number.isSafeInteger(v)&&v>=0?v:null;
+  const sources=(Array.isArray(value.sources)?value.sources:[]).filter(x=>x&&['github','youtube','inbox'].includes(x.source))
+    .slice(0,3).map(s=>({source:s.source,name:{github:'GitHub',youtube:'YouTube',inbox:'실험 후보함'}[s.source],label:text(s.label,80),
+      fresh:s.fresh===true,last_success:Number.isFinite(Date.parse(s.last_success))?s.last_success:null}));
+  const items=researchRows(value).slice(0,5).map(c=>({
+    source:c.source,title:text(c.title,140),summary:text(c.summary),url:researchURL(c.url),readme_url:researchURL(c.readme_url),
+    commit_url:researchURL(c.commit_url),evidence_level:text(c.evidence_level,100),change_label:text(c.change_label,40),
+    evidence:texts(c.evidence),why:texts(c.why),hypothesis:text(c.hypothesis),environment:text(c.environment),
+    validation:text(c.validation),effort:text(c.effort),unknowns:texts(c.unknowns)
+  }));
+  return {day:value.day,zone:text(value.zone,80),created_at:value.created_at,limited:value.limited,
+    read_at:Number.isFinite(Date.parse(value.read_at))?value.read_at:null,
+    total:count(value.total),counts:{initial:count(value.counts?.initial),new:count(value.counts?.new),changed:count(value.counts?.changed)},sources,items};
+}

@@ -179,3 +179,20 @@ test('research brief is optional for old PCs, filters sources, rejects unsafe li
   assert.equal(researchRows({items:Array(40).fill(g)}).length,30);
   assert.match(read('index.html'),/id="tab-research"/);
 });
+
+test('daily research archive is optional and read-only; source URLs and limits are validated',()=>{
+  const {researchBriefing}=core;
+  assert.equal(researchBriefing(undefined),null);assert.equal(researchBriefing({v:1}),null);
+  const candidate={source:'GitHub',title:'fixture',url:'https://github.com/example/tool',
+    readme_url:'https://evil.example/a',commit_url:'https://github.com/example/tool/commit/'+'a'.repeat(40),evidence:['fixture'],unknowns:['unknown']};
+  const report={v:1,day:'2026-12-27',zone:'Asia/Seoul',created_at:'2026-12-27T01:00:00Z',limited:true,total:6,
+    counts:{initial:0,new:3,changed:3},sources:[{source:'github',fresh:false,label:'실패',last_success:null},{source:'bad',fresh:true}],
+    items:[{...candidate,url:'javascript:alert(1)'},...Array(6).fill(candidate)]};
+  const parsed=researchBriefing(report);
+  assert.equal(parsed.limited,true);assert.equal(parsed.total,6);assert.equal(parsed.items.length,5);
+  assert.equal(parsed.items[0].readme_url,'');assert.equal(parsed.sources.length,1);assert.equal(parsed.sources[0].fresh,false);
+  assert.equal(parsed.read_at,null);assert.equal(parsed.items[0].commit_url,candidate.commit_url);
+  assert.equal(researchBriefing({...report,created_at:'invalid'}),null);
+  assert.match(read('index.html'),/id="research-daily"/);
+  assert.match(read('desk.js'),/저장본 · 실시간 아님/);
+});

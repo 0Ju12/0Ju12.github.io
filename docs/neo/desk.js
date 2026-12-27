@@ -1,5 +1,5 @@
 // The 소식 and 준비 screens and the saved skills, drawn from desk.json (phone_desk.py on the PC writes it).
-import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL } from './core.js';
+import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL, researchBriefing } from './core.js';
 import { $, node, item, fill, shape } from './dom.js';
 import {pcCandidates, sourceURL, kstTime, filterCareer} from './career.js';
 
@@ -30,7 +30,29 @@ for (const name of newsTabs) {
   $('#tab-' + name).onkeydown = e => { if (/^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); tab = newsTabs[(newsTabs.indexOf(tab)+(e.key==='ArrowRight'?1:2))%newsTabs.length]; again(); $('#tab-' + tab).focus(); } };
 }
 
+function drawDailyResearch(value){
+  const d=researchBriefing(value),box=$('#research-daily');box.hidden=!d;box.replaceChildren();if(!d)return;
+  const stamp=value=>{try{return new Intl.DateTimeFormat('ko-KR',{timeZone:d.zone||'UTC',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(value));}catch{return new Date(value).toISOString().slice(0,16).replace('T',' ')+' UTC';}};
+  box.append(node('small','DAILY / 저장본 · 실시간 아님',{class:'research-tag'}),node('h3',d.day+' 일일 연구 브리핑'),
+    node('p','정리 '+stamp(d.created_at)+(d.zone?' · '+d.zone:'')+' · '+(d.read_at?'PC에서 읽음':'PC에서 미확인')),
+    node('p',d.limited?'일부 출처에서 최신 데이터 확인 제한 · 이전 저장본은 PC에서 확인':'저장 시점의 최근 성공 기록 기준',{class:'muted'}));
+  if(d.total!==null)box.append(node('strong','초기·새/변경 후보 '+d.total+'개 · 최대 '+d.items.length+'개 표시'));
+  for(const s of d.sources)box.append(node('small',s.name+' · '+(s.label||'상태 확인 필요')+' · 전체 성공 '+(s.last_success?stamp(s.last_success):'확인 전'),{class:'muted'}));
+  for(const item of d.items){
+    const details=node('details');details.append(node('summary',item.source+' · '+item.change_label+' · '+item.title),
+      node('p',item.summary),node('small',item.evidence_level,{class:'research-tag'}));
+    for(const [label,key] of [['선정 이유','why'],['확인 근거','evidence'],['가설','hypothesis'],['환경','environment'],['성공 판정','validation'],['예상 검토','effort'],['미확인','unknowns']]){
+      let value=item[key];if(Array.isArray(value))value=value.join(' · ');
+      if(value)details.append(node('strong',label),node('p',value));
+    }
+    const links=node('p',null,{class:'acts'});
+    for(const [label,key] of [['원본','url'],['README','readme_url'],['커밋','commit_url']])if(item[key])links.append(node('a',label+' ↗',{href:item[key],...out}));
+    details.append(links);box.append(details);
+  }
+  if(!d.items.length)box.append(node('p','표시할 새 근거가 없습니다. 검토 및 설정은 PC에서 진행하세요.',{class:'muted'}));
+}
 function drawResearch(data){
+  drawDailyResearch(data.briefing);
   const items=researchRows(data), list=researchRows(data,researchSource);
   $('#research-state').textContent=data.updated ? 'PC에서 '+when(data.updated)+' 동기화 · '+items.length+'개 표시'+(Number.isInteger(data.count)&&data.count>items.length?' / 전체 '+data.count+'개':'') : '아직 첫 자동 정리를 기다리고 있어요.';
   const stats=data.stats;if(stats&&Number.isInteger(stats.new_24h))$('#research-state').textContent+=' · 최근 24시간 새 후보 '+stats.new_24h+'개 · 검토 완료 '+(stats.ready||0)+'개';
