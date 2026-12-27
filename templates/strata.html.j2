@@ -4,10 +4,10 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a1120">
 <script>document.documentElement.className='js'</script>
 {% set title = profile.name ~ ' — 지층으로 보는 포트폴리오' %}<title>{{ title }}</title>
-{{ h.meta(title, '지표에서 시작해 아래로 내려갈수록 예전에 한 일이 나옵니다. 공개 데이터부터 학부 연구까지.', 'strata/', '../', image='og/strata.png') }}
+{{ h.meta(title, '지표에서 시작해 아래로 내려갈수록 예전에 한 일이 나옵니다. 공개 데이터부터 학부 연구까지.', 'strata/', '../', image='og/strata.jpg') }}
 <link rel="stylesheet" href="../assets/vendor/pretendard/pretendardvariable-dynamic-subset.css">
 <style>
-:root{--ink:#f3efe8;--soft:#b9b2a8;--acc:#ffb35c;--line:#ffffff1f;--u:calc(100vw/12);--bx:45.5vw}
+:root{--ink:#f3efe8;--soft:#cfc8be;--acc:#ffb35c;--line:#ffffff1f;--u:calc(100vw/12);--bx:45.5vw}
 *{box-sizing:border-box}html{background:#101014;color-scheme:dark}body{margin:0;color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,system-ui,sans-serif;word-break:keep-all;overflow-x:hidden}
 a{color:inherit}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #stage{position:relative;overflow:hidden;background:#17120e}
@@ -18,7 +18,7 @@ a{color:inherit}button{font:inherit;color:inherit;border:0;background:none;curso
 .hero{position:absolute;z-index:3;left:clamp(20px,5vw,96px);top:clamp(96px,17vh,190px)}h1{font-size:clamp(46px,5.6vw,96px);line-height:1;letter-spacing:-.045em;margin:0 0 16px}.hero .big{font-size:clamp(19px,1.7vw,28px);font-weight:700;line-height:1.4;margin:0 0 6px}.hero p{margin:0}
 .btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:23px;background:#ffffff1c;border:1px solid #ffffff1a;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;transition:background .2s}.btn:hover{background:#ffffff30}.btn.on{background:var(--acc);border-color:var(--acc);color:#1d1204;font-weight:700}.btn.on:hover{background:#ffc583}.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .card{position:absolute;z-index:3;left:clamp(20px,5vw,96px);top:14%;width:min(410px,33vw)}.card .when{color:var(--acc);font-weight:700;margin:0 0 4px}.card h2{font-size:clamp(28px,2.7vw,46px);line-height:1.15;letter-spacing:-.03em;margin:0 0 6px;text-wrap:balance}.card .place{color:var(--soft);margin:0 0 14px}.card .line{margin:0;font-size:17px;text-wrap:pretty}
-.card,.hero{text-shadow:0 1px 14px #000a}.card .btn,.hero .btn{text-shadow:none}
+.card,.hero{text-shadow:0 1px 3px #000a,0 1px 14px #000a}.card .btn,.hero .btn{text-shadow:none}
 .nums{display:grid;gap:12px;margin:22px 0 0}.nums div{border-top:1px solid var(--line);padding-top:12px}.nums dt{font-size:27px;font-weight:700;letter-spacing:-.02em;line-height:1.2}.nums dd{margin:2px 0 0;font-size:14.5px;line-height:1.5;color:var(--soft)}.nums div:first-child dt{font-size:40px;color:var(--acc)}
 .js .card>*{opacity:0;transform:translateY(14px);transition:opacity .7s,transform .7s}.js .lit .card>*{opacity:1;transform:none}.lit .card>:nth-child(2){transition-delay:.06s}.lit .card>:nth-child(3){transition-delay:.12s}.lit .card>:nth-child(4){transition-delay:.18s}.lit .card>:nth-child(5){transition-delay:.24s}.lit .card>:nth-child(6){transition-delay:.3s}
 /* 시추공과 드릴 */
@@ -35,7 +35,7 @@ dialog{margin:0 0 0 auto;width:min(600px,100%);height:100dvh;max-height:none;max
 footer{padding:26px clamp(20px,5vw,96px) 40px;font-size:14px;color:#a49d95}
 @media(max-width:820px){
  :root{--u:calc(100vw/.60/12);--bx:calc(100vw*.095/.60)}
- .tile>img{left:calc(100vw/.60*-.36)}#stage{padding-top:33vh;padding-top:33svh;background:linear-gradient(var(--sky) 40vh,#17120e 0)}.tile.sky{margin-top:0}
+ .tile>img{left:calc(100vw/.60*-.36)}#stage{padding-top:33vh;padding-top:33svh;background:linear-gradient(var(--sky) 40vh,#17120e 0)}.tile.sky{margin-top:0}.tile.sky>img{-webkit-mask:linear-gradient(#0000,#000 14%);mask:linear-gradient(#0000,#000 14%)}#me{margin-bottom:56px}#me>img{-webkit-mask:linear-gradient(#000 86%,#0000);mask:linear-gradient(#000 86%,#0000)}
  .hero{left:22px;right:22px;top:92px}.hero .act{margin-top:16px}.js .cave::before{left:0;right:-6%;top:6%;height:52%}
  .card{left:20px;right:34px;width:auto;top:58.5%}.card .when{font-size:14px;margin:0}.card h2{font-size:26px;margin:0}.card .place{display:none}.card .line{font-size:15px;line-height:1.5;margin-top:4px}.nums{margin-top:10px;gap:0}.nums div:nth-child(n+2){display:none}.nums div{border:0;padding:0;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}.nums div:first-child dt{font-size:25px;white-space:nowrap}.nums dd{font-size:13px;line-height:1.4;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.card .act{margin-top:12px}.card .btn{min-height:44px}
  .card{padding:14px 16px 16px;margin-left:-8px;border-radius:18px;background:#0c0a09b3;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -44,7 +44,7 @@ footer{padding:26px clamp(20px,5vw,96px) 40px;font-size:14px;color:#a49d95}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style></head><body>
 <nav id="top" aria-label="다른 화면"><a class="btn" href="../index.html">관제실</a><a class="btn" href="../index.html#all">전체 내용</a><a class="btn" href="../cv.html">이력서</a></nav>
-<main id="stage" style="--sky:{{ sky|default('#0b1730') }}">
+<main id="stage" style="--sky:{{ sky|default('#0f1d3c') }}">
 <section class="tile sky" id="top0"><img src="0.webp" srcset="0_s.webp 1500w, 0.webp 2200w" sizes="(max-width:820px) 167vw, 100vw" width="2200" height="1943" alt="해 진 뒤의 시추 현장. 붉은 시추탑과 불 켜진 연구 컨테이너 뒤로 풍력기가 서 있고, 그 아래로 흙과 바위가 드러나 있습니다." fetchpriority="high">
 </section>
 <div class="hero"><h1>{{ profile.name }}</h1><p class="big">{{ pitch.h1[:2]|join(' ') }}<br>{{ pitch.h1[2:]|join(' ') }}</p><p>{{ profile.title }}</p><div class="act"><a class="btn on" href="#{{ levels[0].id }}">아래로 내려가기</a></div></div>
