@@ -25,7 +25,7 @@
       <div class="th-side">
         {% if ns.img %}{% set im = ns.img.src|thumb %}<figure class="th-img"><img src="{{ im.src }}"{% if im.w %} width="{{ im.w }}" height="{{ im.h }}"{% endif %} alt="{{ ns.img.caption or tx(th, 'title') }}" loading="lazy"></figure>{% endif %}
         <ul class="th-rows">{% for r in th.rows or [] %}{% set sp = project_lookup.get(r.project) if r.project else none %}
-          <li><a href="{{ href(r) }}"{{ ext(r) }}><span class="th-rt"><b>{{ tx(r, 'name') }}</b>{% if sp and sp.period_str %}<small>{{ sp.period_str }}</small>{% endif %}</span><span class="th-rx">{{ tx(r, 'text')|hl }}</span><i aria-hidden="true">{{ '→' if r.project else '↗' }}</i></a></li>{% endfor %}
+          <li><a href="{{ href(r) }}"{{ ext(r) }}><span class="th-rt"><b>{{ tx(r, 'name') }}</b>{% if sp and sp.period_str %}<small>{{ sp.period_str }}</small>{% endif %}</span><span class="th-rx">{{ tx(r, 'text')|hl }}</span><i aria-hidden="true">{{ '↗' if (r.url or '').startswith('http') else '→' }}</i></a></li>{% endfor %}
         </ul>
       </div>
       {% set dp = th.deep or {} %}{% if dp %}

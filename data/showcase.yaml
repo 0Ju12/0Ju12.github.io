@@ -19,6 +19,11 @@ themes:
       - { v: "MAPE 3.23%", k: "전력 수요 D-1 예측, 롤링 CV로 모델 선택 (베이스라인 6.17% · 기온 예보 없이 3.44%)", k_en: "Day-ahead load forecast, model chosen by rolling CV (baseline 6.17% · 3.44% without a temperature forecast)" }
       - { v: "R² 0.83", k: "평일 수요–기온 구간 선형 회귀", k_en: "Weekday load vs. temperature, piecewise regression" }
     rows:
+      - name: "전력 데이터 사례 — 수집부터 채점까지 한 장"
+        name_en: "Power data case study, from ingestion to scoring (in Korean)"
+        text: "가장 많이 틀린 하루(2025년 10월 13일)를 따라가며 수집 → dbt 모델링 → 예측 → 채점을 그림으로 설명합니다. 아직 안 되는 것도 함께 적었습니다."
+        text_en: "Follows the single worst-forecast day (13 Oct 2025) through ingestion, dbt modelling, forecasting and scoring, including what is not done yet."
+        url: "projects/power.html"
       - name: "분석 웨어하우스 (dbt · Airflow)"
         name_en: "Analytics warehouse (dbt · Airflow)"
         text: "전력 수요·기상·채용 공고 데이터로 분석 과제 8개를 정의하고 dbt 마트 모델로 답합니다. 냉방 민감도 1,636 MW/℃, 데이터 품질 테스트 129개."
@@ -45,6 +50,7 @@ themes:
         text_en: "Extracted spatial-analysis code scattered across two projects into a dependency-free package (krgeo) with 8 tests, and extended existing results with an MCP server for public-data APIs (no key leakage) and an offline-capable ER finder web app."
         url: "https://github.com/0Ju12/data-projects#readme"
     links:
+      - { label: "전력 데이터 사례 보기", label_en: "Power case study (Korean)", url: "projects/power.html" }
       - { label: "아키텍처·검증 상세", label_en: "Architecture & validation", project: data-projects }
       - { label: "GitHub 저장소", label_en: "GitHub", url: "https://github.com/0Ju12/data-projects" }
 

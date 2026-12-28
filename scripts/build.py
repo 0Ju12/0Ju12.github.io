@@ -442,6 +442,7 @@ def sitemap(data):
     for g in data.get("featured") or []:
         for sp in g.get("projects") or []:
             urls += [f"projects/{sp['id']}.html", f"projects/{sp['id']}-en.html"]
+    urls.append("projects/power.html")
     urls += [f"posts/{w['slug']}.html" for w in (data.get("posts") or []) + (data.get("trend_posts") or [])]
     if data.get("trend_posts"):
         urls.append("posts/ai-trend.html")
@@ -610,6 +611,8 @@ def main():
     control_room.build(env, data)
     import stage_pages   # 같은 내용의 다른 모습: 구슬 기계 docs/marble/ · 팝업북 docs/popup/
     stage_pages.build(env, data)
+    import power_case   # 전력 데이터 사례 한 장: 수집부터 채점까지 docs/projects/power.html
+    power_case.build(env, data)
     import build_en
     build_en.main()
     import lock_resumes
