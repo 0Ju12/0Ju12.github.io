@@ -393,3 +393,37 @@ test('the dial holds today in Korea: jobs, events and the next look, each at its
   assert.doesNotMatch(core.when('2026-12-28T05:00:00Z') + core.clockText(Date.parse('2026-12-28T00:00:00Z')), /AM|PM/);
   assert.deepEqual(core.comingDays(labState().home).map(x => [x.title, x.left]), [['모임', 'D-day'], ['예시 분석', 'D-2']]);
 });
+
+test('유튜브 and GitHub say what was analysed, what waits and why, and a request for one is found again', async () => {
+  const { watchView, videoTask, repoTask, repoJob, docFacts, newRequest } = await import('../docs/neo/core.js');
+  const now = Date.now(), pc = { on: true, seen: new Date(now).toISOString() }, url = 'https://www.youtube.com/watch?v=aaaaaaaaaa1';
+  const v = { title: '새 모델로 만든 데이터 파이프라인을 처음부터 끝까지 아주 길게 설명하는 영상 제목 👩‍💻', channel: '예시 채널', field: 'AI', day: '2026-01-02', url, score: null, summary: '', fresh: true };
+  const desk = (more = {}) => ({ radar: { items: [v], kpi: { channels: 35, found: 145, analysed: 0 } }, github: { today: [{}, {}] }, ...more });
+  const lab = needs => ({ v: 1, auto: { on: false, min_score: 0 }, needs, collect: [] });
+  // nothing analysed yet: the count, the reason the PC sent, and nothing invented when an older PC sends none
+  assert.match(watchView(desk(), { pc }, now).title, /아직 분석한 영상이 없어요/);
+  assert.match(watchView(desk(), { pc }, now).text, /새 영상 145개를 찾았어요.*아직 시작하지 못했어요/);
+  assert.match(watchView(desk({ lab: lab(['models']) }), { pc }, now).text, /남은 한도를 확인하지 못해/);
+  assert.match(watchView(desk({ lab: lab(['programs']) }), { pc }, now).text, /실행 프로그램을 찾지 못해/);
+  assert.match(watchView(desk(), { pc: { ...pc, on: false } }, now).text, /다시 연결되면/);
+  assert.equal(watchView(desk(), { pc }, now).short, '새 영상 145개, 저장소 2개');
+  assert.equal(watchView(null, null, now).short, '아직 모은 것이 없어요');
+  // the request is one the PC's own list of analyses recognises (radar.py: TAG … 새 영상 분석, 영상:, youtube link)
+  const task = newRequest(videoTask(v), 'debate', true).task, [head, title] = task.split('\n');
+  assert.match(head, /^\[AI 기술 레이더\] 예시 채널 새 영상 분석/); assert.equal(title, '영상: ' + v.title); assert.ok(task.includes('링크: ' + url));
+  assert.ok([...head].length <= 120, 'the PC sends the first 120 letters of the first line'); assert.ok(task.isWellFormed?.() ?? true);
+  assert.equal(videoTask({ ...v, url: 'https://example.com/watch?v=aaaaaaaaaa1' }), '');
+  const job = (state, text, detail = true) => ({ pc, jobs: [{ id: 7, task: text, state, status: '', detail }] });
+  assert.equal(watchView(desk(), job('running', head), now).items[0].asked, '지금 분석하고 있어요.');
+  assert.match(watchView(desk(), job('running', head), now).title, /지금 영상을 분석하고/);
+  const read = watchView(desk(), job('done', head), now); assert.equal(read.items[0].job, 7); assert.equal(read.items[0].fresh, false); assert.equal(read.done, 1);
+  assert.equal(watchView(desk(), job('failed', head), now).items[0].asked, undefined);      // a stopped one can be asked again
+  // the same video is not shown twice once its analysis is on the PC's list
+  const both = desk(); both.radar.items = [{ ...v, fresh: undefined, score: 4, summary: '요약', job: 7 }, v];
+  assert.equal(watchView(both, { pc }, now).items.length, 1);
+  assert.equal(repoTask('a/b c'), ''); const line = repoTask('sample-lab/tiny-etl').split('\n')[0];
+  assert.deepEqual(repoJob(job('done', line), 'sample-lab/tiny-etl'), { id: 7, done: true, text: '' });
+  assert.equal(repoJob(job('done', line), 'sample-lab/tiny'), null); assert.equal(repoJob(job('failed', line), 'sample-lab/tiny-etl'), null);
+  assert.equal(docFacts({ status: 'documented', purpose: '데이터 파이프라인 언급 (README 5행)', features: ['문서 기능 구체 확인 전'], usage: ['명령줄 사용 언급 (README 9행)'] }), '데이터 파이프라인 언급 (README 5행), 명령줄 사용 언급 (README 9행)');
+  assert.equal(docFacts({ status: 'pending', purpose: '원문 분석 대기' }), '');
+});

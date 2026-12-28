@@ -61,6 +61,7 @@
           <li><a href="#prep/deadlines"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v17M6 5h11l-2.5 3.5L17 12H6"/></svg><span><small>마감</small><b id="focus-due-note"></b></span><strong id="focus-due">—</strong></a></li>
           <li><a href="#jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span><small>업무</small><b id="focus-work-note"></b></span><strong id="focus-work">—</strong></a></li>
           <li><a href="#lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3.5h5M10.5 3.5v6L5 18.4A1.8 1.8 0 0 0 6.6 21h10.8a1.8 1.8 0 0 0 1.6-2.6L13.5 9.5v-6M7.6 15h8.8"/></svg><span><small>실험실</small><b id="focus-lab-note"></b></span><strong id="focus-lab">—</strong></a></li>
+          <li><a href="#lab/radar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17v12h-17zM10 9.2v5.6l5-2.8z"/></svg><span><small>유튜브와 GitHub 분석</small><b id="focus-watch-note"></b></span><strong id="focus-watch"></strong></a></li>
           <li><a href="#prep/career"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/></svg><span><small>채용</small><b id="focus-career-note"></b></span><strong id="focus-career">—</strong></a></li>
           <li><a href="#prep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V6l8 3 8-3v13l-8 2.5zM12 9v12.5"/></svg><span><small>연습</small><b id="focus-practice-note"></b></span><strong id="focus-practice">—</strong></a></li>
           <li><a href="#notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v12l-4 4H5zM15 20v-4h4M8.5 9h7M8.5 13h4"/></svg><span><small>메모</small><b id="focus-notes-note"></b></span><strong id="focus-notes">—</strong></a></li>
@@ -134,9 +135,9 @@
     <section id="view-lab" hidden>
       <div class="switch" role="tablist" aria-label="실험실 메뉴">
         <button type="button" role="tab" id="tab-lab" aria-controls="lab-panel" aria-selected="true">상황</button>
-        <button type="button" role="tab" id="tab-research" aria-controls="research" aria-selected="false" tabindex="-1">후보</button>
-        <button type="button" role="tab" id="tab-radar" aria-controls="radar" aria-selected="false" tabindex="-1">AI 영상</button>
+        <button type="button" role="tab" id="tab-radar" aria-controls="radar" aria-selected="false" tabindex="-1">유튜브</button>
         <button type="button" role="tab" id="tab-github" aria-controls="github" aria-selected="false" tabindex="-1">GitHub</button>
+        <button type="button" role="tab" id="tab-research" aria-controls="research" aria-selected="false" tabindex="-1">후보</button>
       </div>
       <p id="news-empty" class="muted" hidden></p>
       <div id="lab-panel" role="tabpanel" aria-labelledby="tab-lab" hidden>
@@ -155,13 +156,17 @@
         <section id="research-drive-state" hidden aria-label="Google Drive 연구 백업 상태"></section>
       </div>
       <div id="radar" role="tabpanel" aria-labelledby="tab-radar" hidden>
+        <section class="watch-head"><h2 id="watch-title"></h2><p id="watch-text"></p></section>
+        <section id="watch-done" hidden><h2>분석한 영상</h2><ul id="videos-done" class="list"></ul></section>
         <section class="scope"><svg id="scope" viewBox="0 0 360 300" role="group" aria-label="분야와 날짜로 놓은 새 영상"></svg><div id="scope-pick" aria-live="polite"></div></section>
-        <p id="radar-line" class="muted"></p>
+        <h2 id="watch-list">새 영상</h2>
         <div id="fields" class="chips" role="group" aria-label="분야로 보기"></div>
         <ul id="videos" class="list"></ul>
+        <p id="radar-line" class="muted"></p>
       </div>
       <div id="github" role="tabpanel" aria-labelledby="tab-github" hidden>
         <ul id="github-brief" class="brief" hidden></ul>
+        <p id="github-none" class="muted" hidden>AI가 쓴 오늘의 요약은 아직 없어요. 궁금한 저장소는 아래에서 분석을 맡겨 보세요.</p>
         <div id="spans" class="chips" role="group" aria-label="순위 기준"></div>
         <ol id="repos" class="ranks"></ol>
         <h2>오늘 별이 늘어난 언어</h2><div id="languages" class="bars"></div>

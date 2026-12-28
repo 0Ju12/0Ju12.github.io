@@ -500,6 +500,60 @@ export function labView(desk, state, now = Date.now()) {
   return { on, known: Boolean(lab), auto: lab ? lab.auto.on : null, title, sub, short, line, going, past, last: past[0] || null, next, needs, collect, tone: !on ? 'off' : running ? 'live' : lab?.auto.on && !cannot ? 'on' : 'idle' };
 }
 
+// ---- 유튜브 and GitHub: what was analysed, what waits, why it waits, and the words of a request for one of them ----
+const RADAR_TAG = '[AI 기술 레이더]';                                        // radar.py: a finished job with this first line is listed as an analysis
+const VIDEO_URL = /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/, REPO_NAME = /^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/;
+const flat = (v, n) => [...String(v || '').replace(/\s+/g, ' ').trim()].slice(0, n).join('');       // whole characters: half an emoji would spoil the file
+const videoHead = v => `${RADAR_TAG} ${flat(v.channel, 40) || 'YouTube'} 새 영상 분석: ${flat(v.title, 40)}`;
+export function videoTask(v) {
+  if (!VIDEO_URL.test(v?.url || '') || !flat(v.title, 120)) return '';
+  return `${videoHead(v)}
+영상: ${flat(v.title, 120)}
+링크: ${v.url}
+
+이 영상이 다루는 AI 기술을 분석하고, 데이터 엔지니어 취업 준비와 내 프로젝트에 시험해 볼 가치가 있는지 판단해 주세요. 영상을 직접 보거나 자막을 읽지 못했다면 첫 줄에 '자막 없이 분석함'이라고 적고, 공식 문서와 출처를 웹에서 확인해 주세요.
+아래 제목을 그대로 써서 답해 주세요.
+## 한 줄 요약
+## 핵심 기술
+3개 이내, 각 2~3문장.
+## 관련도 점수
+"관련도 점수: N/5" 한 줄과 이유.
+## 주의점`;
+}
+export const repoTask = name => REPO_NAME.test(name || '') ? `GitHub 저장소 https://github.com/${name} 를 분석해 주세요.
+무엇을 하는 저장소인지, 최근 별이 늘어난 이유, 데이터 분석 취업 준비에 쓸 수 있는 점을 출처와 함께 알려 주세요.` : '';
+const WAITS = { queued: '분석 차례를 기다려요.', running: '지금 분석하고 있어요.' };
+function askedJob(state, starts) {                                          // the newest request for the same thing; a stopped one can be asked again
+  const job = (state?.jobs || []).find(j => typeof j?.task === 'string' && starts(j.task)), kind = job && jobKind(job);
+  return kind === 'done' && job.detail ? { id: job.id, done: true, text: '' } : WAITS[kind] ? { id: job.id, done: false, text: WAITS[kind] } : null;
+}
+export const repoJob = (state, name) => askedJob(state, t => t.startsWith(`GitHub 저장소 https://github.com/${name} `));
+export function watchView(desk, state, now = Date.now()) {
+  const radar = desk?.radar || {}, all = (Array.isArray(radar.items) ? radar.items : []).map((x, n) => ({ ...x, n }));
+  const read = new Set(all.filter(x => !x.fresh && x.url).map(x => x.url));
+  const items = all.filter(x => !x.fresh || !read.has(x.url)).map(x => {    // a video analysed on request is still on the PC's waiting list
+    const job = x.fresh ? askedJob(state, t => t === videoHead(x)) : null;
+    return job?.done ? { ...x, fresh: false, job: job.id } : job ? { ...x, asked: job.text } : x;
+  });
+  const found = count(radar.kpi?.found) || 0, done = Math.max(count(radar.kpi?.analysed) || 0, items.filter(x => !x.fresh).length);
+  const pc = pcStatus(state, now), needs = labRecord(desk?.lab)?.needs.map(n => n.key), busy = (state?.jobs || []).filter(j => String(j?.task).startsWith(RADAR_TAG) && jobKind(j) === 'running').length;
+  const repos = Array.isArray(desk?.github?.today) ? desk.github.today.length : 0;
+  const title = busy ? '지금 영상을 분석하고 있어요' : done ? `영상 ${number(done)}개를 분석했어요` : found ? '아직 분석한 영상이 없어요' : '아직 찾은 영상이 없어요';
+  const why = !pc.on ? 'PC의 네오가 다시 연결되면 이어서 해요.' : busy ? '끝나면 여기에 나타나요.'
+    : needs?.includes('programs') ? 'PC의 네오가 ChatGPT와 Claude 실행 프로그램을 찾지 못해 자동 분석이 멈춰 있어요.'
+    : needs?.includes('models') ? 'PC의 네오가 ChatGPT와 Claude의 로그인이나 남은 한도를 확인하지 못해 자동 분석이 기다리고 있어요.'
+    : done ? '' : found ? 'PC의 네오가 자동 분석을 아직 시작하지 못했어요.' : '';
+  const text = [found && `채널 ${number(radar.kpi?.channels)}개에서 새 영상 ${number(found)}개를 찾았어요.`, why, found && pc.on && !busy && '보고 싶은 영상은 아래에서 바로 맡길 수 있어요.'].filter(Boolean).join(' ');
+  const short = [found ? done ? `영상 ${number(done)}개 분석함` : `새 영상 ${number(found)}개` : '', repos && `저장소 ${repos}개`].filter(Boolean).join(', ') || '아직 모은 것이 없어요';
+  return { items, found, done, title, text, short };
+}
+// What the PC read in a repository's README. The PC writes "… 확인 전" for a part it found nothing on; those stay out.
+export function docFacts(a) {
+  if (!a || !['documented', 'limited'].includes(a.status)) return '';
+  return [...new Set([a.purpose, ...(Array.isArray(a.features) ? a.features : []), ...(Array.isArray(a.usage) ? a.usage : [])])]
+    .filter(t => typeof t === 'string' && t && !/확인 전$/.test(t)).slice(0, 6).map(t => t.slice(0, 200)).join(', ');
+}
+
 // ---- the day on NEO's dial: midnight at the top, one turn is 24 hours, Korea time ----
 export function dayMarks(state, desk, now = Date.now()) {
   const local = new Date(now + KST), today = local.toISOString().slice(0, 10), part = ms => ((ms + KST) % DAY) / DAY, same = ms => new Date(ms + KST).toISOString().slice(0, 10) === today;

@@ -1,4 +1,4 @@
-import { hub, newRequest, pcStatus, homeFocus, requestList, doing, dbTime, jobStatus, jobKind, stuck, comingDays, dayText } from './core.js';
+import { hub, newRequest, pcStatus, homeFocus, requestList, doing, dbTime, jobStatus, jobKind, stuck, comingDays, dayText, watchView } from './core.js';
 import { $, node, item, fill, article } from './dom.js';
 import { drawNews, drawPrep, drawSkills, drawCareer } from './desk.js';
 import { labShort } from './lab.js';
@@ -107,6 +107,8 @@ function drawToday() {
   $('#focus-work-note').textContent = focus.active === null ? '업무 연결 전' : (focus.active ? `${focus.active}건 하는 중` : '하는 일이 없어요') + old;
   const lab = labShort(desk, state);
   $('#focus-lab').textContent = lab.made ? `${lab.passed}/${lab.made}` : ''; $('#focus-lab-note').textContent = desk ? lab.text : deskSeen ? 'PC에서 네오를 켜면 보여요' : '불러오는 중…';
+  const watch = watchView(desk, state);
+  $('#focus-watch').textContent = watch.done || ''; $('#focus-watch-note').textContent = desk ? watch.short : deskSeen ? 'PC에서 네오를 켜면 보여요' : '불러오는 중…';
   $('#focus-practice').textContent = home.due || ''; $('#focus-practice-note').textContent = home.due ? `복습할 문제 ${home.due}개` : `최근 7일 연습 ${home.week || 0}개`;
 }
 
@@ -188,7 +190,7 @@ async function runHanded(x) {
 }
 const view = () => { const name = (location.hash.slice(1) || 'home').split('/')[0]; return { apply: 'prep', news: 'lab' }[name] || name; };
 function drawDesk(always = true) {
-  const mark = JSON.stringify([view(), location.hash, deskSeen, pcStatus(state).on, desk, briefing(careerRaw), state?.applications, state?.home?.today, state?.home?.goals]);
+  const mark = JSON.stringify([view(), location.hash, deskSeen, pcStatus(state).on, desk, briefing(careerRaw), state?.applications, state?.home?.today, state?.home?.goals, view() === 'lab' && (state?.jobs || []).map(j => [j.id, jobKind(j)])]);
   if (!always && mark === deskMark) return;                                 // a look that found nothing new leaves the screen alone
   deskMark = mark;
   if (view() === 'lab') drawNews(desk, state, location.hash.split('/')[1], deskSeen);
@@ -215,6 +217,9 @@ function useSkill(skill) {
   mode.value = [...mode.options].some(o => o.value === skill.mode) ? skill.mode : 'debate';
   $('#ask-note').textContent = ''; scrollTo(0, 0); $('#task').focus();
 }
+
+// 분석 맡기기 on a video or a repository: the words are put in the form, sending stays a press of its own.
+document.addEventListener('neo:ask', e => { location.hash = '#ask'; setTimeout(() => useSkill({ ...e.detail, mode: 'debate' })); });
 
 // The search index is a bigger file: read when the search opens, then at most every five minutes.
 let index = null, indexAt = 0;
