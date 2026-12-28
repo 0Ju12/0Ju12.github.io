@@ -19,8 +19,8 @@ const server = http.createServer((q, r) => {
 await new Promise(ok => server.listen(0, '127.0.0.1', ok));
 const site = `http://localhost:${server.address().port}`, gh = github(), KEY = 'github_pat_' + 'A'.repeat(30);
 const browser = await chromium.launch();
-async function phone() {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+async function phone(colorScheme = 'light') {
+  const context = await browser.newContext({ colorScheme, viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   const errors = [];
   await context.route('https://api.github.com/**', async route => {
     const q = route.request(), url = new URL(q.url()), rel = url.pathname.replace('/repos/0Ju12/neo-data', '') + (url.search || '');
@@ -65,7 +65,7 @@ try {
   assert(!JSON.stringify(kept).includes(KEY));
   // 3. A new phone, the old page gone: NEO's key alone opens everything, records included.
   closed = true;
-  const b = await phone(); await b.connect();
+  const b = await phone('dark'); await b.connect();
   f = await b.tool('#prep/t/deep/dp-split', '#dv-answer');
   await b.page.waitForFunction(() => JSON.parse(localStorage.getItem('interview-app-v1') || '{}').essay?.e1?.t === '자소서 글', null, { timeout: 20000 });
   assert.equal(await f.locator('#dv-answer').inputValue(), '네오에서 쓴 답'); assert.equal(await f.locator('#pw').count(), 0); await shot(b.page, '3-new-phone');
@@ -73,8 +73,8 @@ try {
   const inner = b.page.frames().find(x => x.url().includes('/prep/'));
   await inner.goto(site + '/prep/notes/py-01.html'); assert.equal(await inner.locator('h1').innerText(), '첫 판 노트');
   await inner.goto(site + '/prep/lab/index.html'); assert.equal(await inner.locator('#pw').count(), 0);
-  const part = await inner.evaluate(async () => { const r = await fetch('app.js'); return `${r.status} ${r.url} ${location.href}`; });
-  assert.match(part, /^200 /, part + ' · ' + asked.slice(-6));
+  await inner.waitForURL(/#\/algo/);                 // opened alone, the lab leads back to its tool, inside NEO's copy
+  assert(inner.url().startsWith(site + '/prep/index.html')); assert(asked.includes('/study/lab/app.js'));
   // 4. A later edition comes by itself.
   closed = false; edition = 'study-next'; asked.length = 0;
   await b.page.reload(); f = await b.tool('#prep/t/deep', '.deep-i');

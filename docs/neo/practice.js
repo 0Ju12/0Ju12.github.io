@@ -32,7 +32,9 @@ function dress() {
   if (!doc?.head || doc.getElementById('neo-skin')) return;
   const skin = doc.createElement('style'), from = getComputedStyle(document.documentElement), light = matchMedia('(prefers-color-scheme:light)').matches;
   skin.id = 'neo-skin';
+  doc.documentElement.dataset.theme = light ? 'light' : 'dark';        // the tool's own dark default would leave dark patches on a light phone
   skin.textContent = ':root,:root[data-theme]{' + Object.entries(COLORS).map(([k, v]) => `--${k}:${from.getPropertyValue('--' + v).trim()}!important`).join(';') +
+    ';' + ['ink', 'gold', 'ok', 'bad', 'mid'].map(k => `--${k}-soft:color-mix(in srgb,var(--${k}) 14%,var(--card))!important`).join(';') +
     ';color-scheme:' + (light ? 'light' : 'dark') + '}header.top,#subnav,.storage-bar{display:none!important}main#app{padding:4px 16px 40px}.back{display:none!important}';
   doc.head.append(skin);
 }
