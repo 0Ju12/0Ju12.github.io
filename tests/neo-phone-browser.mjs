@@ -6,7 +6,7 @@ import { serve } from './neo-phone-server.mjs';
 
 const { chromium } = createRequire((process.env.PLAYWRIGHT || process.cwd()) + '/x.js')('playwright-core');
 const site = await serve(fileURLToPath(new URL('../docs', import.meta.url)));
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox', '--no-zygote'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox', '--no-zygote'], env: { ...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' } });   // Korean file names
 async function open(name, { width = 390, height = 844, hash = '', key = true } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion: 'reduce', locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
   const page = await context.newPage(); page.wrong = []; page.setDefaultTimeout(5000);
@@ -22,7 +22,7 @@ const checks = {
   async 'every screen fits, starts at the top and has touchable controls'() {
     await Promise.all([320, 360, 390, 600].map(async width => {
       const page = await open('busy', { width }); await page.waitForSelector('#phone-focus:visible');
-      for (const at of ['home', 'jobs', 'job/41', 'job/40', 'ask', 'notes', 'search', 'lab', 'lab/research', 'lab/radar', 'lab/github', 'report/2026-12-27-gh-tiny-etl', 'news', 'prep', 'prep/t/cs', 'guide', 'guide/research', 'guide/experiment']) {
+      for (const at of ['home', 'jobs', 'job/41', 'job/40', 'ask', 'notes', 'search', 'lab', 'lab/research', 'lab/radar', 'lab/github', 'report/2026-12-27-gh-tiny-etl', 'news', 'prep', 'prep/t/cs', 'guide', 'guide/research', 'guide/make', 'guide/experiment']) {
         await page.go(at);
         const seen = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - innerWidth, top: scrollY,
           small: [...document.querySelectorAll('button,main a,select,nav a')].filter(e => e.offsetParent && !e.closest('#scope,#when-bars,p.muted,article') && e.getBoundingClientRect().height < 38).map(e => e.id || e.textContent.slice(0, 20)) }));
@@ -117,6 +117,39 @@ const checks = {
     await page.go('report/2026-12-19-not-run'); assert.match(await page.text('.learns'), /배울 결과가 없어요/); await page.go('report/none'); assert.match(await page.text('#report-body'), /찾지 못했어요/);
     await page.end();
     const old = await open('normal'); await old.go('lab/lab'); await old.waitForSelector('#lab-panel:visible'); assert.match(await old.text('#lab-reports'), /새 버전으로 바꾸면/); assert.ok(!await old.locator('#lab-reports-list a').count()); await old.end();
+  },
+  async 'photos and documents go with a request, and nothing is lost on a bad line'() {
+    const page = await open('slowfiles', { width: 360 }); await page.waitForSelector('#phone-focus:visible'); await page.go('ask');
+    await page.waitForSelector('#files-box:visible'); assert.ok(!await page.isVisible('#files-way'));
+    const png = await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 2600; c.height = 1300; const g = c.getContext('2d'); g.fillStyle = '#2a6'; g.fillRect(0, 0, 2600, 1300); g.fillStyle = '#fff'; g.font = '120px sans-serif'; g.fillText('made-up sheet', 200, 600); return c.toDataURL('image/png').split(',')[1]; });
+    await page.setInputFiles('#photos', [{ name: 'image.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') }]);
+    await page.waitForSelector('#files img');
+    await page.setInputFiles('#docs', [{ name: '지난달 표.csv', mimeType: 'text/csv', buffer: Buffer.from('달,값\n1월,3\n') }, { name: '옛 문서.hwp', mimeType: '', buffer: Buffer.from('x') }, { name: '앱.exe', mimeType: '', buffer: Buffer.from('x') }]);
+    await page.waitForFunction(() => document.querySelectorAll('#files li').length === 2);
+    assert.match(await page.text('#files-note'), /HWPX나 PDF/); assert.match(await page.text('#files-note'), /읽을 수 없는 종류/); assert.match(await page.text('#files-way'), /비공개 저장소/);
+    assert.ok(await page.evaluate(() => { const i = document.querySelector('#files img'); return i.complete && i.naturalWidth === 2000; }), 'the photo is smaller and can be seen');
+    assert.ok(!await page.evaluate(() => document.querySelector('#mode option[value=analyze]').disabled));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.fill('#task', '표를 발표 자료로'); await page.selectOption('#make', 'pptx'); await page.tap('#send');
+    await page.waitForFunction(() => /그대로 있어요/.test(document.querySelector('#ask-note').textContent)); assert.equal(await page.locator('#files li').count(), 2);
+    await page.tap('#send'); await page.waitForFunction(() => /보냈어요/.test(document.querySelector('#ask-note').textContent));
+    assert.equal(await page.locator('#files li').count(), 0); assert.ok(!await page.isVisible('#files-way'));
+    const box = site.seen.get('slowfiles'), sent = box.sent.at(-1);
+    assert.equal(sent.make, 'pptx'); assert.deepEqual(sent.files.map(f => f.name), ['image.jpg', '지난달 표.csv']); assert.ok(sent.files[0].size <= 1048576);
+    assert.deepEqual(box.refs, ['refs/heads/phone-files/' + sent.id]); assert.ok(box.blobs.at(-2).subarray(0, 3).equals(Buffer.from([255, 216, 255])));
+    await page.end();
+    const old = await open('normal'); await old.go('ask'); await old.waitForSelector('#files-old:visible'); assert.ok(!await old.isVisible('#files-box')); assert.ok(!await old.isVisible('#make-box')); await old.end();
+  },
+  async 'a finished file is fetched and saved, and a change asks for the next version'() {
+    const page = await open('files'); await page.waitForSelector('#phone-focus:visible'); await page.go('job/41');
+    await page.waitForSelector('#job-files li'); assert.match(await page.text('#job-files'), /PowerPoint, 82KB/); await page.locator('#job-files summary').first().tap(); assert.match(await page.text('#job-files'), /세 숫자로 보는/);
+    const first = page.locator('#job-files>li').first().locator('button'); await first.tap(); await page.waitForFunction(() => /폰에 저장/.test(document.querySelector('#job-files button').textContent));
+    const [down] = await Promise.all([page.waitForEvent('download'), first.tap()]); assert.equal(down.suggestedFilename(), '이번 주 배운 것.pptx');
+    await page.locator('#job-files>li').nth(1).locator('button').tap(); await page.waitForFunction(() => /최근 파일만/.test(document.querySelector('#job-files').textContent));
+    await page.fill('#change', '제목을 짧게'); await page.tap('#change-send'); await page.waitForFunction(() => /보냈어요/.test(document.querySelector('#change-note').textContent));
+    const sent = site.seen.get('files').sent.at(-1); assert.equal(sent.parent, 41); assert.equal(sent.task, '제목을 짧게');
+    await page.go('job/40'); await page.waitForTimeout(200); assert.ok(!await page.isVisible('#job-files')); assert.ok(!await page.isVisible('#job-change'));
+    await page.end();
   },
   async 'a look that finds nothing new leaves the screen, an open entry and the practice tool alone'() {
     const page = await open('normal'); await page.waitForSelector('#phone-focus:visible'); await page.go('jobs');

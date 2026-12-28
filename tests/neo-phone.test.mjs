@@ -1,6 +1,7 @@
 // 폰용 네오(docs/neo)의 규칙 점검: 접속 키 확인, 요청은 한 번만, PC 상태, 결과를 글자로만 보여 주기
 import './neo-guide.test.mjs';
 import test from 'node:test';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
@@ -487,4 +488,25 @@ test('experiment reports: only known results, known bases and https links get th
   assert.deepEqual([one.measures, one.told, one.url, one.pr], [[['검출률', '9/10건']], ['AI 설명'], '', 'https://github.com/a/b/pull/1']);
   assert.equal(read1({ learned: 'yes' })[0].learned, false);
   assert.deepEqual([read1({ result: 'amazing' }), read1({ id: '../x' }), read1({ title: null }), core.labReports({ lab: {} }), core.labReports(null)], [[], [], [], [], []]);
+});
+
+test('files go on a branch of their own, and the request names exactly those bytes', async () => {
+  const calls = []; let broken = false;
+  const answer = (status, value) => ({ ok: status < 400, status, json: async () => value });
+  const gate = hub('k', async (url, how = {}) => {
+    const path = url.split('neo-data')[1], sent = how.body ? JSON.parse(how.body) : null; calls.push([how.method, path, sent]);
+    if (!path) return answer(200, { private: true, permissions: { push: true } });
+    if (path === '/git/blobs') return answer(201, { sha: broken ? 'f'.repeat(40) : createHash('sha1').update(`blob ${Buffer.from(sent.content, 'base64').length}\0`).update(Buffer.from(sent.content, 'base64')).digest('hex') });
+    if (path === '/git/refs') return answer(422, {});                       // it is there from the try before
+    return answer(201, { sha: 'c'.repeat(40) });
+  });
+  const bytes = new TextEncoder().encode('달,값\n1월,3\n'), sha = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
+  const request = newRequest('표로', 'pair', false, 'req-00000009', { files: [{ name: '표.csv', sha, size: bytes.length }], make: 'xlsx' });
+  await gate.send(request, [{ name: '표.csv', bytes, sha }]);
+  assert.deepEqual(calls.map(c => c[1]), ['', '/git/blobs', '/git/trees', '/git/commits', '/git/refs', '/contents/requests/req-00000009.json']);
+  assert.deepEqual(calls[3][2].parents, []); assert.equal(calls[4][2].ref, 'refs/heads/phone-files/req-00000009');
+  assert.deepEqual(JSON.parse(Buffer.from(calls[5][2].content, 'base64')).files, [{ name: '표.csv', sha, size: bytes.length }]);
+  assert.doesNotMatch(Buffer.from(calls[5][2].content, 'base64').toString(), /1월,3/, 'the request itself holds no contents');
+  broken = true; calls.length = 0;
+  await assert.rejects(gate.send(request, [{ name: '표.csv', bytes, sha }]), /온전히 가지 않았어요/); assert.ok(!calls.some(c => String(c[1]).includes('requests')));
 });

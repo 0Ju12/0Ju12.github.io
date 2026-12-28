@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { FIELDS, JOBS, LATER, NEED, ready } from '../docs/neo/guide.js';
 
 const page = readFileSync(new URL('../docs/neo/index.html', import.meta.url), 'utf8');
-const live = (pc = 'on', needs = [], here = 'phone') => ({ here, pc, needs, done: {} });
+const live = (pc = 'on', needs = [], here = 'phone', files = true) => ({ here, pc, needs, files, done: {} });
 const tone = (id, l) => ready(JOBS.find(j => j.id === id), l).tone;
 
 test('every job is complete, in a known field, and unique', () => {
@@ -24,7 +24,7 @@ test('what the phone asks for is a way the phone offers, and every link leads to
 });
 test('ready follows the PC: on, off, only there, and what is still missing', () => {
   assert.equal(tone('essay', live()), 'on'); assert.equal(tone('essay', live('off')), 'wait'); assert.equal(tone('notes', live('off')), 'on');
-  assert.equal(tone('data', live()), 'pc'); assert.equal(tone('data', live('on', [], 'pc')), 'on'); assert.equal(tone('videos', live('off')), 'wait');
+  assert.equal(tone('data', live()), 'on'); assert.equal(tone('data', live('on', [], 'phone', false)), 'pc', 'a PC that takes no files from the phone yet'); assert.equal(tone('make', live('on', [], 'phone', false)), 'off'); assert.equal(tone('make', live()), 'on'); assert.equal(tone('data', live('on', [], 'pc')), 'on'); assert.equal(tone('videos', live('off')), 'wait');
   assert.equal(tone('experiment', live('on', ['github', 'sandbox'])), 'off'); assert.equal(tone('experiment', live('on', null)), 'off', 'unknown is not ready');
   assert.deepEqual(ready(JOBS.find(j => j.id === 'experiment'), live('on', ['sandbox'])).missing, ['sandbox']); assert.equal(tone('experiment', live()), 'pc');
   assert.equal(tone('essay', live('on', ['programs'])), 'off', 'no AI on the PC'); assert.equal(tone('briefing', live('on', ['programs'])), 'on');

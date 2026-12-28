@@ -12,6 +12,7 @@ import { drawRoom, leavePrep } from './practice.js';
 import { drawPeriods, forgetPeriods } from './period.js';
 import { presence } from './look.js';
 import { drawGuide } from './guide.js';
+import { attached, preparing, clearFiles, allowFiles, extras, drawMade } from './files.js';
 
 const LOOK = 20000;
 let gate = null, state = null, looked = false, waiting = [], timer = 0, round = 0, session = 0, draft = null, burst = 0;
@@ -143,7 +144,7 @@ function draw() {
   // Only report counts from the actual synchronized snapshot. Offline PC counts are explicitly historical.
   for (const el of document.querySelectorAll('[data-from-pc], #phone-focus')) el.hidden = !state;
   $('#link-pc').hidden = Boolean(state) || !looked;                         // only after a real look found no PC records
-  drawToday(); drawUsage(); drawStuck();
+  drawToday(); drawUsage(); drawStuck(); allowFiles(state);
   const auto=$('#mode option[value=auto]'), ready=state?.capabilities?.auto_route===true;auto.disabled=!ready;auto.textContent=ready?'자동 (요청에 맞춰 선택)':'자동 (PC 업데이트 후 사용)';if(!ready&&$('#mode').value==='auto')$('#mode').value='debate';
   $('#coming').hidden = !comingDays(home).length;
   fill('#due', comingDays(home).slice(0, 6).map(x => {
@@ -227,13 +228,13 @@ let guideMark = '', guideAt = 0, guideText = '';
 function showGuide() {
   const id = location.hash.split('/')[1] || '', pc = pcStatus(state), done = state ? {} : null;
   for (const j of state?.jobs || []) if (jobKind(j) === 'done') done[j.mode] = (done[j.mode] || 0) + 1;
-  const live = { here: 'phone', pc: pc.on ? 'on' : state?.pc ? 'off' : '', needs: desk?.lab?.needs || null, done }, mark = JSON.stringify([id, live]);
+  const live = { here: 'phone', files: state?.capabilities?.files === true, pc: pc.on ? 'on' : state?.pc ? 'off' : '', needs: desk?.lab?.needs || null, done }, mark = JSON.stringify([id, live]);
   if (mark === guideMark) return;
   guideMark = mark;
   drawGuide($('#view-guide'), id, live, {
     start: job => {
       const typed = $('#task').value.trim(), task = typed && typed !== guideText.trim() ? typed + '\n\n' + job.task : job.task;   // words already typed stay
-      guideText = task; document.dispatchEvent(new CustomEvent('neo:ask', { detail: { task, web: Boolean(job.web), mode: job.mode } }));
+      guideText = task; document.dispatchEvent(new CustomEvent('neo:ask', { detail: { task, web: Boolean(job.web), mode: job.mode, make: job.make } }));
     },
     open: job => { location.hash = job.open.phone; },
   });
@@ -256,7 +257,9 @@ async function lookDesk() {
 function useSkill(skill) {
   const mode = $('#mode');
   $('#task').value = skill.task; $('#web').checked = skill.web;
-  mode.value = [...mode.options].some(o => o.value === skill.mode) ? skill.mode : 'debate';
+  mode.value = [...mode.options].some(o => o.value === skill.mode && !o.disabled) ? skill.mode : 'debate';
+  mode.dataset.wish = skill.mode;                                            // 데이터 분석 opens once a table is attached
+  if (skill.make !== undefined) $('#make').value = skill.make;
   $('#ask-note').textContent = ''; scrollTo(0, 0); $('#task').focus();
 }
 
@@ -299,7 +302,7 @@ async function lookIndex() {
 async function drawJob(id) {
   const listed = (state?.jobs || []).find(j => String(j.id) === id);
   $('#job-title').textContent = listed?.task || '업무'; $('#job-meta').textContent = listed ? [jobStatus(listed), dbTime(listed.created), listed.route_reason].filter(Boolean).join(', ') : '';
-  $('#job-task').textContent = ''; $('#job-copy').hidden = $('#job-again').hidden = true; $('#job-copy').textContent = '결과 복사';
+  $('#job-task').textContent = ''; $('#job-copy').hidden = $('#job-again').hidden = $('#job-files').hidden = $('#job-change').hidden = true; $('#job-copy').textContent = '결과 복사';
   $('#job-result').replaceChildren(node('p', '불러오는 중…', { class: 'muted' }));
   let job; const current = gate;
   if (!current) return;
@@ -313,6 +316,8 @@ async function drawJob(id) {
   if (!job) { $('#job-result').replaceChildren(node('p', '폰에서는 최근 업무의 결과만 볼 수 있어요. 이 업무는 PC에서 열어 주세요.')); return; }
   $('#job-task').textContent = job.task;
   article('#job-result', job.result);
+  drawMade($('#job-files'), job, async f => { try { return await current.file(f); } catch (e) { if (gate === current && lostConnection(e)) setup(e.message); throw e; } });
+  drawChange(job);
   const kind = jobKind(job);
   if (!job.result) $('#job-result').replaceChildren(kind === 'failed' ? node('p', job.reason ? '결과를 내지 못하고 멈췄어요. ' + job.reason : '결과를 내지 못하고 멈췄어요. 이유는 PC의 업무 기록에 남아 있어요.', { class: 'alert' })
     : node('p', kind === 'cancelled' ? '끝나기 전에 취소한 업무예요.' : kind === 'queued' ? '차례를 기다리고 있어요. 끝나면 여기에 결과가 나와요.' : '아직 하는 중이에요. 끝나면 여기에 결과가 나와요.', { class: 'muted' }));
@@ -322,6 +327,31 @@ async function drawJob(id) {
   if (job.result && Array.isArray(job.reports) && job.reports.length) $('#job-result').append(node('p', '네오가 참고한 실험 보고서: ' + job.reports.filter(t => typeof t === 'string').slice(0, 3).join(' / '), { class: 'muted' }));
   $('#job-copy').hidden = !job.result;
   $('#job-copy').onclick = async () => { try { await navigator.clipboard.writeText(job.result); $('#job-copy').textContent = '복사했어요'; } catch { $('#job-copy').textContent = '복사하지 못했어요'; } };
+}
+
+// A change to a finished job: the PC makes the next version from the one shown here. One try keeps one number, as on 새 요청.
+let change = null;
+function drawChange(job) {
+  $('#job-change').hidden = !(job.parent_ok === true && state?.capabilities?.files === true && jobKind(job) === 'done');
+  if (change?.parent !== job.id) { change = null; $('#change').value = ''; $('#change-note').textContent = ''; }
+  $('#job-change').onsubmit = async e => {
+    e.preventDefault();
+    const task = $('#change').value, note = $('#change-note'), current = gate; note.dataset.ok = '';
+    if (!task.trim() || !current) return;
+    if (!change || change.task !== task.trim()) change = newRequest(task, 'auto', false, undefined, { parent: job.id });
+    const asked = change;
+    $('#change-send').disabled = true; note.textContent = '보내는 중…';
+    try {
+      await current.send(asked);
+      if (gate !== current) return;
+      localStorage.setItem(SENT, JSON.stringify([{ id: asked.id, title: asked.task.split('\n')[0].slice(0, 80) }, ...sent().filter(s => s.id !== asked.id)].slice(0, 20)));
+      change = null; $('#change').value = ''; note.dataset.ok = '1'; note.textContent = pcStatus(state).on ? '보냈어요. 새 버전이 업무 목록에 나타나요.' : '남겨 뒀어요. PC를 켜면 시작해요.'; look();
+    } catch (err) {
+      if (gate !== current) return;
+      if (lostConnection(err)) { setup(err.message); return; }
+      note.textContent = err.message + ' 쓴 내용은 그대로 있어요.';
+    } finally { $('#change-send').disabled = false; }
+  };
 }
 
 // ---- moving around and looking again --------------------------------------------------------------------------
@@ -378,7 +408,7 @@ function setup(message = '') {
   deskMark = ''; searchAt = 0; draft = null; burst = 0; giveSearch(null, null);
   $('#send').disabled = false;
   $('#job-copy').onclick = $('#job-again').onclick = null; $('#job-copy').hidden = $('#job-again').hidden = true;
-  $('#job-task').textContent = ''; $('#job-result').replaceChildren();
+  $('#job-task').textContent = ''; $('#job-result').replaceChildren(); $('#job-files').replaceChildren(); $('#change').value = ''; change = null; $('#job-change').onsubmit = null; clearFiles();
   $('#app').hidden = $('#pc').hidden = $('#find').hidden = true; $('#key-note').textContent = message;
   alone();
 }
@@ -408,17 +438,18 @@ $('#ask-form').onsubmit = async e => {
   e.preventDefault();
   const task = $('#task').value, note = $('#ask-note'); note.dataset.ok = '';
   if (!task.trim()) return;
+  if (preparing()) { note.textContent = '파일을 준비하고 있어요. 잠깐 뒤에 눌러 주세요.'; return; }
   // The same words keep the same request number until they arrive, so trying again cannot start the work twice.
-  const mode = $('#mode').value, web = $('#web').checked;
-  if (!draft || JSON.stringify(draft) !== JSON.stringify(newRequest(task, mode, web, draft.id))) draft = newRequest(task, mode, web);
+  const mode = $('#mode').value, web = $('#web').checked, more = extras(), files = more.files ? attached().slice() : [];
+  if (!draft || JSON.stringify(draft) !== JSON.stringify(newRequest(task, mode, web, draft.id, more))) draft = newRequest(task, mode, web, undefined, more);
   $('#send').disabled = true; note.textContent = '보내는 중…';
   const current = gate, requested = draft;
   if (!current) { $('#send').disabled = false; return; }
   try {
-    await current.send(requested);
+    await current.send(requested, files, (n, all) => { if (gate === current) note.textContent = `파일 보내는 중… ${n}/${all}`; });
     if (gate !== current) return;
     localStorage.setItem(SENT, JSON.stringify([{ id: requested.id, title: requested.task.split('\n')[0].slice(0, 80) }, ...sent()].slice(0, 20)));
-    draft = null; $('#task').value = '';
+    draft = null; $('#task').value = ''; clearFiles();
     note.dataset.ok = '1'; note.textContent = pcStatus(state).on ? '보냈어요. PC가 곧 시작해요.' : '남겨 뒀어요. PC를 켜면 시작해요.';
     burst = Date.now() + 5000; drawNeo(); setTimeout(drawNeo, 5100);
     look();
