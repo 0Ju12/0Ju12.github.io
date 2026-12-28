@@ -454,3 +454,26 @@ test('what is left of each plan is what the PC read, and an old number is not sh
   assert.match(rows[0].windows[0].text, /에 갱신$/); assert.equal(rows[0].windows[1].text, ''); assert.match(rows[0].windows[2].text, /갱신됐어요/);
   assert.equal(rows[1].note, '다시 로그인이 필요해요.'); assert.equal(rows[2].name, 'Claude 계정 2'); assert.equal(rows[2].windows[0].left, 0);
 });
+
+test('a collecting period is worded, counted and sent as the PC reads it', async () => {
+  const { label, held, problem, periodRequest, progress, same, seoul } = await import('../docs/neo/period.js');
+  const now = Date.UTC(2026, 11, 28, 16);                                      // already the 29th in Korea
+  assert.equal(seoul(now), '2026-12-29');
+  assert.deepEqual([3, 7, 14, 30, 90, 10].map(days => label({ days })), ['최근 3일', '최근 1주', '최근 2주', '최근 1개월', '최근 3개월', '최근 10일']);
+  assert.equal(label({ start: '2026-12-01', end: null }, now), '12월 1일부터'); assert.equal(label({ start: '2025-12-30', end: '2026-01-02' }, now), '2025년 12월 30일부터 1월 2일까지'); assert.equal(label(null), '');
+  const days = { '2026-12-29': 1, '2026-12-23': 2, '2026-12-22': 4, '2026-11-01': 8 };
+  assert.equal(held(days, { days: 7 }, now), 3); assert.equal(held(days, { days: 1 }, now), 1); assert.equal(held(days, { start: '2026-11-01', end: '2026-12-22' }, now), 12); assert.equal(held(days, { start: '2026-12-22', end: null }, now), 7); assert.equal(held(undefined, { days: 7 }, now), 0);
+  assert.equal(problem({ days: 7 }, now), ''); assert.equal(problem({ start: '2026-12-01', end: '' }, now), '');
+  for (const wrong of [{ start: null }, { start: '2026-12-30' }, { start: '2026-12-10', end: '2026-12-01' }, { start: '2025-01-01' }]) assert.ok(problem(wrong, now));
+  // phone_bridge.parse_period: period-<13 digits>-<8 letters or digits>
+  const sent = periodRequest('youtube', { days: 30 }, now); assert.match(sent.id, /^period-\d{13}-[a-z0-9]{8}$/); assert.deepEqual({ ...sent, id: '' }, { v: 1, id: '', source: 'youtube', days: 30 });
+  assert.deepEqual({ ...periodRequest('github', { start: '2026-12-01', end: '' }, now), id: '' }, { v: 1, id: '', source: 'github', start: '2026-12-01', end: null });
+  assert.ok(periodRequest('youtube', { days: 3 }, now).id < periodRequest('youtube', { days: 3 }, now + 1).id);
+  const mine = { id: 'period-1', at: now }, state = (requests, later) => ({ requests, pc: { seen: new Date(now + later).toISOString() } });
+  assert.equal(progress(undefined, state([], 0)), ''); assert.equal(progress(mine, state([], 60e3)), 'going'); assert.equal(progress(mine, null), 'going'); assert.equal(progress(mine, state([], 2 * 3600e3)), 'lost');
+  assert.equal(progress(mine, state([{ id: 'period-1', error: '' }], 0)), 'taken'); assert.equal(progress(mine, state([{ id: 'period-1', error: '안 돼요' }], 0)), '안 돼요');
+  assert.ok(same({ days: 7 }, { days: 7 })); assert.ok(!same({ days: 7 }, null)); assert.ok(same({ start: 'a', end: '' }, { start: 'a', end: null }));
+  // a period is no request of its own in 보낸 요청, and NEO is not "receiving a request" because of it
+  assert.deepEqual(core.requestList({ requests: [{ id: sent.id, job: null, error: '' }] }, [sent.id], []), []);
+  assert.equal(core.doing({ pc: { on: true, seen: new Date(now).toISOString() }, jobs: [] }, [sent.id], now).phase, 'idle');
+});

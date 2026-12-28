@@ -8,6 +8,7 @@ import { drawNotes, sendNotes, forgetNotes, unsentNotes } from './notes.js';
 import { drawHaewon } from './haewon.js';
 import { drawSearch, drawDoc, giveSearch } from './search.js';
 import { drawRoom, leavePrep } from './practice.js';
+import { drawPeriods, forgetPeriods } from './period.js';
 import { presence } from './look.js';
 
 const LOOK = 20000;
@@ -45,7 +46,7 @@ async function loadKey() {
   } catch { return ''; }
 }
 async function forgetKey() {
-  forgetNotes(); localStorage.removeItem(KEY); localStorage.removeItem(SENT);
+  forgetNotes(); forgetPeriods(); localStorage.removeItem(KEY); localStorage.removeItem(SENT);
   try { await store(keys => keys.clear()); } catch { /* nothing kept */ }
   await leavePrep();
 }
@@ -152,6 +153,7 @@ function draw() {
   fill('#job-list', jobDays(jobs), state || looked ? '아직 업무 기록이 없어요. 가운데 요청 버튼으로 첫 일을 맡겨 보세요.' : '불러오는 중…');
   fill('#asked', requestList(state, waiting, sent()).slice(0, 20).map(r => item(r.title, r.text, r.job ? '#job/' + r.job : '')), '아직 보낸 요청이 없어요.');
   drawNotes(state, waiting); showHaewon(); drawHomeCareer(); drawDesk(false);
+  if (drawPeriods(desk, state)) deskAt = 0;                                  // the PC took a new period: its records changed with it
   if (view() === 'job') {                                                    // an open job follows its own progress
     const id = location.hash.split('/')[1], listed = jobs.find(j => String(j.id) === id), mark = id + jobStatus(listed);
     if (jobMark && mark !== jobMark) drawJob(id);
@@ -228,7 +230,7 @@ async function lookDesk() {
     deskAt = 0;
     if (lostConnection(e)) { setup(e.message); return; }
   }
-  drawNeo(); drawToday(); drawUsage(); drawHomeCareer();drawDesk(false);
+  drawNeo(); drawToday(); drawUsage(); drawHomeCareer();drawDesk(false);drawPeriods(desk, state);
 }
 function useSkill(skill) {
   const mode = $('#mode');
@@ -239,6 +241,17 @@ function useSkill(skill) {
 
 // 분석 맡기기 on a video or a repository: the words are put in the form, sending stays a press of its own.
 document.addEventListener('neo:ask', e => { location.hash = '#ask'; setTimeout(() => useSkill({ ...e.detail, mode: 'debate' })); });
+
+// A new collecting period from 실험실 (period.js). It changes a setting on the PC and starts nothing here.
+document.addEventListener('neo:period', async e => {
+  const { request, done } = e.detail, current = gate;
+  if (!current) return;
+  try { await current.send(request); if (gate !== current) return; done(''); look(); } catch (err) {
+    if (gate !== current) return;
+    if (lostConnection(err)) { setup(err.message); return; }
+    done(err.message);
+  }
+});
 
 // The search index is a bigger file: read when the search opens, then at most every five minutes.
 let index = null, indexAt = 0;

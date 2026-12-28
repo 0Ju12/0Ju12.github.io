@@ -156,7 +156,7 @@ export function homeFocus(state, now=Date.now()) {
 }
 
 // ---- notes: each change is one small file that the PC writes into its inbox ----
-export const isNote = id => id.startsWith('note-');
+export const isNote = id => /^(note|period)-/.test(id);                       // small changes, a period (period.js) included: no job comes of them
 export const MAX_NOTE = 1000;
 const two = n => String(n).padStart(2, '0');
 export const oneLine = text => String(text).replace(/\s+/g, ' ').trim().slice(0, MAX_NOTE);

@@ -75,6 +75,24 @@ const checks = {
       (async () => { const p = await open('slow'); await p.waitForSelector('#app:visible', { timeout: 9000 }); assert.equal(await p.text('#pc'), '확인하는 중'); await p.go('lab'); assert.match(await p.text('#news-empty'), /불러오는 중/); await p.waitForSelector('#lab-panel:visible', { timeout: 15000 }); await p.end(); })(),
     ]);
   },
+  async 'the collecting period is chosen, sent and shown once the PC has it'() {
+    const page = await open('period'), look = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.waitForSelector('#phone-focus:visible'); await page.go('lab/radar'); await page.waitForSelector('#period-youtube:visible');
+    const y = '#period-youtube', g = '#period-github';
+    assert.match(await page.text(y), /2주 \(기본값\)/);
+    await page.tap(y + ' [data-k=open]'); await page.tap(y + ' [data-k=d7]'); assert.match(await page.text(y + ' .period-effect'), /35개/);
+    await page.tap(y + ' [data-k=d30]'); assert.match(await page.text(y + ' .period-effect'), /102개/);
+    await page.tap(y + ' [data-k=dates]'); await page.fill(y + ' [data-k=start]', ''); assert.match(await page.text(y), /시작일을 골라/); assert.ok(await page.isDisabled(y + ' [data-k=save]'));
+    await page.tap(y + ' [data-k=d30]'); await page.tap(y + ' [data-k=save]'); await page.waitForFunction(() => /PC가 곧 받아요/.test(document.querySelector('#period-youtube').textContent));
+    await page.waitForTimeout(500); await look(); await page.waitForFunction(() => /최근 1개월/.test(document.querySelector('#period-youtube .period-now b').textContent) && !document.querySelector('#period-youtube .period-going'));
+    await page.tap('#tab-github'); await page.tap(g + ' [data-k=open]'); await page.tap(g + ' [data-k=d90]'); assert.match(await page.text(g), /다음 수집부터/);
+    await page.tap(g + ' [data-k=save]'); await page.waitForSelector(g + ' .period-going'); await page.waitForTimeout(500); await look(); await page.waitForSelector(g + ' .note'); assert.match(await page.text(g + ' .period-now b'), /최근 1주/);
+    await page.go('ask'); assert.ok(!/접수됨/.test(await page.text('#asked')));
+    await page.end();
+    const old = await open('oldpc'); await old.waitForSelector('#phone-focus:visible'); await old.go('lab/radar'); await old.waitForSelector('#watch-title:visible'); assert.ok(!await old.isVisible(y)); await old.end();
+    const off = await open('off'); await off.waitForSelector('#phone-focus:visible'); await off.go('lab/radar'); await off.tap(y + ' [data-k=open]'); await off.tap(y + ' [data-k=d3]'); await off.tap(y + ' [data-k=save]');
+    await off.waitForFunction(() => /PC를 켜면 바뀌어요/.test(document.querySelector('#period-youtube').textContent)); await off.end();
+  },
   async 'a look that finds nothing new leaves the screen, an open entry and the practice tool alone'() {
     const page = await open('normal'); await page.waitForSelector('#phone-focus:visible'); await page.go('jobs');
     await page.evaluate(() => { document.querySelector('#job-list').firstChild.mine = 1; document.dispatchEvent(new Event('visibilitychange')); }); await page.waitForTimeout(700);
