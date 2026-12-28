@@ -46,7 +46,8 @@ def source(top=""):
 
     def theme(i):
         t = SH[i]
-        return dict(lead=t["lead"], metrics=[dict(v=m["v"], k=m["k"]) for m in t["metrics"]], rows=rows(t["rows"]),
+        # 네오는 SSAFY 프로젝트가 아니라 개인 프로젝트라서 'SSAFY' 화면에서는 빼고 자기 화면에 넣음
+        return dict(lead=t["lead"], metrics=[dict(v=m["v"], k=m["k"]) for m in t["metrics"]], rows=rows(r for r in t["rows"] if r.get("project") != "neo"),
                     links=[dict(label=x["label"], url=url(x)) for x in t["links"]])
 
     def metric(i, part):

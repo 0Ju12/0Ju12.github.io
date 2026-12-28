@@ -51,8 +51,8 @@ themes:
   - id: llm
     color: "#16a34a"
     image_from: adult-lab
-    eyebrow: "SSAFY 16기 · 개인·팀 프로젝트 · 2026.10 – 진행 중"
-    eyebrow_en: "SSAFY 16th · personal & team · Oct 2026 – present"
+    eyebrow: "SSAFY 16기와 개인 프로젝트 · 2026.10 – 진행 중"
+    eyebrow_en: "SSAFY 16th and personal projects · Oct 2026 – present"
     tab: "LLM 에이전트 · RAG"
     tab_en: "LLM agents · RAG"
     title: "결정론적 검증 계층을 갖춘 LLM 서비스"
@@ -69,6 +69,11 @@ themes:
         name_en: "Adulting Practice Book — 107 first-time situations (SSAFY final project)"
         text: "2인 팀의 팀장으로 설계와 개발을 맡았습니다. 채점은 Django 서버가 규칙으로 하고 AI는 설명과 힌트만 맡습니다. 상황 82가지는 JSON 파일 하나씩으로 추가했습니다."
         text_en: "I led a team of two and did the design and development. The Django server grades by rule while AI only explains and hints; 82 situations were each added as one JSON file."
+      - project: neo
+        name: "네오(NEO) — 여러 AI에게 일을 맡기고 결과를 확인하는 개인 에이전트"
+        name_en: "NEO — a personal agent that delegates to several AIs and checks the results"
+        text: "ChatGPT·Claude·Gemini가 토론, 웹 조사, 데이터 분석을 나눠 맡습니다. 모델이 쓴 SQL은 검사한 뒤 읽기 전용으로 실행하고, 인용한 문장은 원문 페이지에서 다시 찾습니다. 코드는 비공개입니다."
+        text_en: "ChatGPT, Claude and Gemini share debates, web research and data analysis. SQL written by a model is checked and run read-only, and quoted sentences are looked up again on the source page. The code is private."
       - project: hankki
         name: "한끼 — 냉장고 재고 기반 식단·운동 코치 에이전트"
         name_en: "Hankki — fridge-aware meal & exercise coach agent"
@@ -154,11 +159,6 @@ others:
     name_en: "Seismic interpretation of overseas CO2 storage sites through plate history"
     note: "학부 제1저자 논문 · 학생 우수논문 발표상"
     note_en: "Undergraduate first-author paper · student presentation award"
-  - project: neo
-    name: "네오(NEO), 여러 AI에게 일을 맡기고 결과를 확인하는 개인 에이전트"
-    name_en: "NEO, a personal agent that delegates to several AIs and checks the results"
-    note: "SQL은 검사 후 읽기 전용 실행 · 인용은 원문 대조 · 테스트 733개"
-    note_en: "Checked, read-only SQL · quotes matched to sources · 733 tests"
   - project: portfolio-site
     name: "YAML 단일 소스 기반 포트폴리오·이력서 정적 사이트 생성기"
     name_en: "Portfolio and resume generator from one YAML file"

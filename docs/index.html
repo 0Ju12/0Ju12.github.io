@@ -126,6 +126,7 @@ html:not(.js),html:not(.js) body{height:auto;overflow:auto}html:not(.js) :is(#gl
 <article class="th"><div class="hd"><img src="control/scr/ssafy.webp" alt="" loading="lazy" width="1600" height="900"><div><h4>결정론적 검증 계층을 갖춘 LLM 서비스</h4><p>LLM은 자연어 이해와 응답 생성만 담당하고, 수치 계산과 근거 검증은 규칙 기반 코드가 수행합니다. 환각 인용(hallucinated citation)이나 모델 호출 실패가 발생해도 폴백(fallback) 경로로 서비스가 계속 동작하도록 설계했습니다.</p><dl class="nums"><div><dt>상황 107가지</dt><dd>어른 연습장 · 자동 테스트 365개</dd></div><div><dt>테스트 110개</dt><dd>한끼 에이전트 자동화 테스트</dd></div></dl></div></div>
   <ul class="cards">
 <li><a href="projects/adult-lab.html"><b>어른 연습장 — 처음 겪는 일 107가지 시뮬레이션 (SSAFY 최종 프로젝트)</b><span>2026.12 · 2인 팀의 팀장으로 설계와 개발을 맡았습니다. 채점은 Django 서버가 규칙으로 하고 AI는 설명과 힌트만 맡습니다. 상황 82가지는 JSON 파일 하나씩으로 추가했습니다.</span></a></li>
+<li><a href="projects/neo.html"><b>네오(NEO) — 여러 AI에게 일을 맡기고 결과를 확인하는 개인 에이전트</b><span>2026.11 – 진행 중 · ChatGPT⁠·​Claude⁠·​Gemini가 토론, 웹 조사, 데이터 분석을 나눠 맡습니다. 모델이 쓴 SQL은 검사한 뒤 읽기 전용으로 실행하고, 인용한 문장은 원문 페이지에서 다시 찾습니다. 코드는 비공개입니다.</span></a></li>
 <li><a href="projects/hankki.html"><b>한끼 — 냉장고 재고 기반 식단⁠·​운동 코치 에이전트</b><span>2026.11 – 진행 중 · LangGraph로 분석 → 계획 → 실행 → 평가 → 재계획(최대 3회) 루프를 구성하고, 재고⁠·​분량 검증은 코드로 수행합니다. 요청 ID 기반 멱등성(idempotency)으로 재시도 시 중복 기록을 방지합니다.</span></a></li>
 <li><a href="projects/heritage.html"><b>국보 RAG 가이드 — 인용 검증 RAG</b><span>2026.10 · 국가유산청 오픈API와 위키백과를 색인하고, 생성 답변의 [근거 N] 인용을 후처리 단계에서 검증해 실제 검색 결과와 일치하는 출처만 노출합니다.</span></a></li>
 </ul><p class="links">
@@ -145,7 +146,6 @@ html:not(.js),html:not(.js) body{height:auto;overflow:auto}html:not(.js) :is(#gl
 <a href="posts/2026-11-vqa-ensemble-fixes-breaks.html">VQA 실험 기록 (글)</a><a href="posts/2026-11-catastrophic-forgetting.html">순차 학습 실험기 (글)</a><a href="onepage.html#th-experiments">구현 구조와 설계 결정</a></p></article>
 <h4>그 밖의 작업</h4><ul class="cards">
 <li><a href="projects/undergrad-research.html"><b>판구조 형성사로 본 해외 CO2 저장소 탄성파 해석</b><span>학부 제1저자 논문 · 학생 우수논문 발표상</span></a></li>
-<li><a href="projects/neo.html"><b>네오(NEO), 여러 AI에게 일을 맡기고 결과를 확인하는 개인 에이전트</b><span>SQL은 검사 후 읽기 전용 실행 · 인용은 원문 대조 · 테스트 733개</span></a></li>
 <li><a href="projects/portfolio-site.html"><b>YAML 단일 소스 기반 포트폴리오⁠·​이력서 정적 사이트 생성기</b><span>이 사이트 · 국문⁠·​영문 · 이력서 PDF 5종</span></a></li>
 <li><a href="projects/prep-apps.html"><b>암호화한 학습⁠·​면접 준비 앱</b><span>PBKDF2 + AES-GCM · 서버리스 클라이언트 측 암호화</span></a></li>
 <li><a href="posts/2026-11-battle-ssafy-bfs-bot.html"><b>배틀싸피 자동 플레이 봇</b><span>BFS 경로 탐색에서 턴 단위 재계획(replanning)까지 · 글</span></a></li>
