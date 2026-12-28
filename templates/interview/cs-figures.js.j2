@@ -51,7 +51,7 @@ var CS_FIG=(function(){
    q('[data-f="-1"]').disabled=!at;var nx=q('[data-f="1"]');nx.textContent=at===f.steps.length-1?'처음부터':'다음';
    Array.prototype.forEach.call(box.querySelectorAll('[data-fi]'),function(b,k){if(k===at)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')})}
   range.oninput=function(){var n=SIZES[Number(range.value)],t=calc.seconds(n*n);q('.cs-fn output').textContent=n.toLocaleString('ko-KR');q('.cs-fs').innerHTML=svg(id,at,n);
-   q('.cs-fc span').textContent=t>1?ko(n)+' 명이면 악수 방식만 '+Math.round(t)+'초가 걸려요. 나머지는 눈 깜짝할 사이예요.':ko(n)+' 명이면 세 방법 모두 1초 안에 끝나요.'};
+   q('.cs-fc span').textContent=t>1?ko(n)+'명이면 악수 방식만 '+Math.round(t)+'초가 걸려요. 나머지는 눈 깜짝할 사이예요.':ko(n)+'명이면 세 방법 모두 1초 안에 끝나요.'};
   box.onclick=function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;if(b.dataset.fi)show(Number(b.dataset.fi));else if(b.dataset.f)show(b.dataset.f==='1'&&at===f.steps.length-1?0:at+Number(b.dataset.f))};
  })}
  return {html:html,bind:bind,svg:svg,calc:calc,figures:F,add:add}
