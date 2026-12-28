@@ -240,23 +240,41 @@ export function dday(due, today) {
   return Number.isNaN(days) ? '' : days === 0 ? 'D-day' : days > 0 ? 'D-' + days : '지남';
 }
 
+const cells = row => row.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, '|'));
+// The PC asks for key numbers, bars and steps as a small JSON block. Anything else in it stays text, as on the PC.
+export function figure(text) {
+  let v; try { v = JSON.parse(text); } catch { return null; }
+  if (!v || typeof v.title !== 'string' || !Array.isArray(v.items) || !v.items.length || v.items.length > 12) return null;
+  const pair = x => Array.isArray(x) && typeof x[0] === 'string', num = x => Number.isFinite(x[1]);
+  const fits = { flow: x => typeof x === 'string', bar: x => pair(x) && num(x) && x[1] >= 0, kpi: x => pair(x) && (typeof x[1] === 'string' || num(x)) };
+  return Object.hasOwn(fits, v.type) && v.items.every(fits[v.type]) ? { kind: v.type, title: v.title, items: v.items } : null;
+}
+// A summary is cut to a length on the PC, so its last bold or code mark can lack a partner. That one goes.
+export function evenMarks(text) {
+  return ['**', '`'].reduce((t, mark) => {
+    const at = t.lastIndexOf(mark);
+    return t.split(mark).length % 2 ? t : t.slice(0, at) + t.slice(at + mark.length);
+  }, String(text || ''));
+}
+
 // Results are model text. They become plain blocks; the page builds elements from them and never inserts HTML.
 export function blocks(text) {
   const out = [], lines = String(text || '').replace(/\r/g, '').split('\n');
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (/^\s*```/.test(line)) {
-      const code = [];
+      const code = [], drawn = /^\s*```\s*neo-visual\s*$/i.test(line);
       while (++i < lines.length && !/^\s*```/.test(lines[i])) code.push(lines[i]);
-      out.push({ kind: 'pre', text: code.join('\n') });
+      out.push(drawn && figure(code.join('\n')) || { kind: 'pre', text: code.join('\n') });
     } else if (/^\s*\|.*\|\s*$/.test(line)) {
       const table = [line];
       while (i + 1 < lines.length && /^\s*\|.*\|\s*$/.test(lines[i + 1])) table.push(lines[++i]);
-      out.push({ kind: 'pre', text: table.filter(r => !/^[\s|:-]+$/.test(r)).join('\n') });
+      const ruled = /^[\s|:-]+$/.test(table[1] || ''), rows = table.filter(r => !/^[\s|:-]+$/.test(r)).map(cells);
+      if (rows.length) out.push({ kind: 'table', head: ruled ? rows[0] : null, rows: ruled ? rows.slice(1) : rows });
     } else if (/^#{1,6}\s/.test(line)) out.push({ kind: 'h', text: line.replace(/^#+\s*/, '') });
     else if (/^\s*([-*•]|\d+[.)])\s/.test(line)) {
-      const last = out.at(-1), item = line.trim().replace(/^[-*•]\s+/, '');
-      if (last?.kind === 'ul') last.items.push(item); else out.push({ kind: 'ul', items: [item] });
+      const last = out.at(-1), [, mark, item] = line.trim().match(/^(\S+)\s+(.*)$/) || [, '-', ''], kind = /^\d/.test(mark) ? 'ol' : 'ul';
+      if (last?.kind === kind) last.items.push(item); else out.push(kind === 'ol' ? { kind, start: parseInt(mark, 10), items: [item] } : { kind, items: [item] });
     } else if (line.trim()) {
       const last = out.at(-1);
       if (last?.kind === 'p' && lines[i - 1]?.trim()) last.text += '\n' + line; else out.push({ kind: 'p', text: line });
@@ -271,7 +289,7 @@ export function inline(text) {
   let at = 0;
   for (const m of text.matchAll(rule)) {
     if (m.index > at) out.push({ text: text.slice(at, m.index) });
-    if (m[1]) out.push({ tag: 'strong', text: m[1] });
+    if (m[1]) out.push({ tag: 'strong', text: m[1].replace(/`/g, '') });
     else if (m[2]) out.push({ tag: 'code', text: m[2] });
     else out.push({ tag: 'a', text: m[3] || m[5], href: m[4] || m[5] });
     at = m.index + m[0].length;

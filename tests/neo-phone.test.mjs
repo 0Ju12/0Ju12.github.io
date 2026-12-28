@@ -5,7 +5,7 @@ import fs from 'node:fs';
 
 const read = name => fs.readFileSync(new URL('../docs/neo/' + name, import.meta.url), 'utf8');
 const core = await import('data:text/javascript;base64,' + Buffer.from(read('core.js')).toString('base64'));
-const { hub, newRequest, pcStatus, requestList, dday, blocks, inline, doing, jobStatus, scope, month, dayLine, pipeline, moveText, newNote, noteView, find, marked, snippet, monthsOf } = core;
+const { hub, newRequest, pcStatus, requestList, dday, blocks, inline, evenMarks, doing, jobStatus, scope, month, dayLine, pipeline, moveText, newNote, noteView, find, marked, snippet, monthsOf } = core;
 const reply = (status, body) => ({ ok: status < 300, status, json: async () => body });
 
 test('no two parts of the page share an id', () => {
@@ -173,6 +173,12 @@ test('each request shows where it stands', () => {
 
 test('results are text pieces; only https links open', () => {
   assert.deepEqual(blocks('## 결론\n가 <b>나</b>\n다\n\n- 하나\n- 둘\n```\n<script>\n```').map(b => b.kind), ['h', 'p', 'ul', 'pre']);
+  const drawn = blocks('```neo-visual\n{"type":"kpi","title":"요약","items":[["영상","2개"]]}\n```\n| 항목 | 값 |\n|---|---|\n| 가 \\| 나 | **3** |\n3. 셋\n4. 넷\n- 점');
+  assert.deepEqual(drawn, [{ kind: 'kpi', title: '요약', items: [['영상', '2개']] }, { kind: 'table', head: ['항목', '값'], rows: [['가 | 나', '**3**']] },
+    { kind: 'ol', start: 3, items: ['셋', '넷'] }, { kind: 'ul', items: ['점'] }]);
+  for (const bad of ['{', '{"type":"kpi","title":"x","items":[]}', '{"type":"bar","title":"x","items":[["a",-1]]}', '{"type":"constructor","title":"x","items":["a"]}'])
+    assert.equal(blocks('```neo-visual\n' + bad + '\n```')[0].kind, 'pre');       // unfit pictures stay readable as text
+  assert.equal(evenMarks('**가** 나 **다'), '**가** 나 다'); assert.equal(evenMarks('**가** `나`'), '**가** `나`');
   assert.deepEqual(inline('**굵게** [글](https://a.kr/x) [나쁨](javascript:alert(1))').filter(p => p.tag).map(p => p.tag), ['strong', 'a']);
   assert.deepEqual([dday('2026-12-24', '2026-12-24'), dday('2026-12-27', '2026-12-24')], ['D-day', 'D-3']);
 });

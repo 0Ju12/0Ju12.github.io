@@ -1,6 +1,6 @@
 // The 소식 and 준비 screens and the saved skills, drawn from desk.json (phone_desk.py on the PC writes it).
-import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL, researchBriefing, researchDriveBackup, crossSourceView, researchRecommendation, watchView, videoTask, repoTask, repoJob, docFacts } from './core.js';
-import { $, node, item, fill, shape } from './dom.js';
+import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL, researchBriefing, researchDriveBackup, crossSourceView, researchRecommendation, watchView, videoTask, repoTask, repoJob, docFacts, evenMarks } from './core.js';
+import { $, node, item, fill, shape, rich } from './dom.js';
 import { drawLab } from './lab.js';
 import {pcCandidates, sourceURL, kstTime, filterCareer, today as koreaDay} from './career.js';
 
@@ -166,7 +166,7 @@ function video(v, tag) {
   const box = node('div', null, { class: 'video' }), head = node(tag, v.title, { class: 'title' });
   box.append(head, node('small', videoLine(v)));
   if (v.score) box.append(pips(v.score));
-  if (v.summary) box.append(node('p', v.summary));
+  if (v.summary) box.append(rich(node('p'), evenMarks(v.summary)));
   const acts = node('p', null, { class: 'acts' });
   if (v.job) acts.append(node('a', '분석 읽기', { href: '#job/' + v.job }));
   if (safe(v.url)) acts.append(node('a', '영상 보기', { href: v.url, ...out }));
