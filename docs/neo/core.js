@@ -100,6 +100,24 @@ export function handedView(items, state, waiting, sent) {
   return (items || []).filter(x => !taken.has(x.id)).map(x => ({ ...x, sent: going.has(x.id) }));
 }
 
+// What is left of each plan, as the PC last read it. A window whose reset time has passed is full again only as far as
+// the PC knows later, so its old number is not shown. An older PC sends no usage at all: null.
+const clockAt = seconds => korean(new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(seconds * 1000)));
+export function usageView(desk, now = Date.now()) {
+  if (!Array.isArray(desk?.usage)) return null;
+  const rows = [];
+  for (const m of desk.usage) for (const a of Array.isArray(m?.accounts) ? m.accounts : []) {
+    const windows = (Array.isArray(a.windows) ? a.windows : []).filter(w => Number.isFinite(w?.used)).map(w => {
+      const over = Number.isFinite(w.resets_at) && w.resets_at * 1000 <= now, left = Math.max(0, Math.min(100, Math.round(100 - w.used)));
+      return { label: String(w.label || '한도'), left: over ? null : left, level: over ? '' : left <= 10 ? 'low' : left <= 30 ? 'mid' : '',
+        text: over ? '갱신됐어요. PC가 곧 다시 읽어요' : Number.isFinite(w.resets_at) ? clockAt(w.resets_at) + '에 갱신' : '' };
+    });
+    rows.push({ id: String(m.id || ''), name: [m.name, a.name].filter(Boolean).join(' '), windows,
+      note: windows.length ? '' : String(a.error || '남은 양을 읽지 못했어요.'), at: Number.isFinite(a.at) ? clockAt(a.at) + ' 기준' : '' });
+  }
+  return rows;
+}
+
 export function base64(text) {
   let out = '';
   for (const byte of new TextEncoder().encode(text)) out += String.fromCharCode(byte);

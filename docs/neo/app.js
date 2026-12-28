@@ -1,4 +1,4 @@
-import { hub, newRequest, pcStatus, homeFocus, requestList, doing, dbTime, jobStatus, jobKind, stuck, comingDays, dayText, watchView } from './core.js';
+import { hub, newRequest, pcStatus, homeFocus, requestList, doing, dbTime, jobStatus, jobKind, stuck, comingDays, dayText, watchView, usageView } from './core.js';
 import { $, node, item, fill, article } from './dom.js';
 import { drawNews, drawPrep, drawSkills, drawCareer } from './desk.js';
 import { labShort } from './lab.js';
@@ -112,6 +112,25 @@ function drawToday() {
   $('#focus-practice').textContent = home.due || ''; $('#focus-practice-note').textContent = home.due ? `복습할 문제 ${home.due}개` : `최근 7일 연습 ${home.week || 0}개`;
 }
 
+function drawUsage() {
+  const rows = usageView(desk);
+  $('#usage').hidden = !rows;                                                // a PC older than this card sends no numbers
+  if (!rows) return;
+  fill('#usage-list', rows.map(r => {
+    const li = node('li', null, { 'data-model': r.id }), head = node('div', null, { class: 'who' });
+    head.append(node('b', r.name), node('small', r.at)); li.append(head);
+    for (const w of r.windows) {
+      const line = node('div', null, { class: 'left', 'data-level': w.level });
+      line.append(node('span', w.label), node('strong', w.left === null ? '—' : w.left + '% 남음'));
+      if (w.left !== null) line.append(node('progress', null, { max: '100', value: String(w.left), 'aria-label': `${r.name} ${w.label} 남은 양` }));
+      if (w.text) line.append(node('small', w.text));
+      li.append(line);
+    }
+    if (r.note) li.append(node('p', r.note, { class: 'muted' }));
+    return li;
+  }), 'PC에서 ChatGPT나 Claude를 찾지 못했어요.');
+}
+
 let jobMark = '';
 function draw() {
   drawNeo();
@@ -121,7 +140,7 @@ function draw() {
   // Only report counts from the actual synchronized snapshot. Offline PC counts are explicitly historical.
   for (const el of document.querySelectorAll('[data-from-pc], #phone-focus')) el.hidden = !state;
   $('#link-pc').hidden = Boolean(state) || !looked;                         // only after a real look found no PC records
-  drawToday(); drawStuck();
+  drawToday(); drawUsage(); drawStuck();
   const auto=$('#mode option[value=auto]'), ready=state?.capabilities?.auto_route===true;auto.disabled=!ready;auto.textContent=ready?'자동 (요청에 맞춰 선택)':'자동 (PC 업데이트 후 사용)';if(!ready&&$('#mode').value==='auto')$('#mode').value='debate';
   $('#coming').hidden = !comingDays(home).length;
   fill('#due', comingDays(home).slice(0, 6).map(x => {
@@ -209,7 +228,7 @@ async function lookDesk() {
     deskAt = 0;
     if (lostConnection(e)) { setup(e.message); return; }
   }
-  drawNeo(); drawToday(); drawHomeCareer();drawDesk(false);
+  drawNeo(); drawToday(); drawUsage(); drawHomeCareer();drawDesk(false);
 }
 function useSkill(skill) {
   const mode = $('#mode');

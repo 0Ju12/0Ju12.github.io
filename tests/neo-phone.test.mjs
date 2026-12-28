@@ -443,3 +443,14 @@ test('유튜브 and GitHub say what was analysed, what waits and why, and a requ
   assert.equal(docFacts({ status: 'documented', purpose: '데이터 파이프라인 언급 (README 5행)', features: ['문서 기능 구체 확인 전'], usage: ['명령줄 사용 언급 (README 9행)'] }), '데이터 파이프라인 언급 (README 5행), 명령줄 사용 언급 (README 9행)');
   assert.equal(docFacts({ status: 'pending', purpose: '원문 분석 대기' }), '');
 });
+
+test('what is left of each plan is what the PC read, and an old number is not shown as today\'s', () => {
+  const { usageView } = core, now = Date.UTC(2026, 0, 2, 3), s = now / 1000;
+  assert.equal(usageView({ v: 1 }, now), null); assert.equal(usageView(null, now), null);        // an older PC
+  const rows = usageView({ usage: [
+    { id: 'codex', name: 'ChatGPT', accounts: [{ name: '', at: s, windows: [{ label: '5시간', used: 95.4, resets_at: s + 60 }, { label: '주간', used: 70, resets_at: null }, { label: '월간', used: 99, resets_at: s - 1 }, { label: 'x', used: 'a' }] }] },
+    { id: 'claude', name: 'Claude', accounts: [{ name: '', windows: [], error: '다시 로그인이 필요해요.' }, { name: '계정 2', at: s, windows: [{ label: '5시간', used: 130 }] }] }] }, now);
+  assert.deepEqual(rows[0].windows.map(w => [w.label, w.left, w.level]), [['5시간', 5, 'low'], ['주간', 30, 'mid'], ['월간', null, '']]);
+  assert.match(rows[0].windows[0].text, /에 갱신$/); assert.equal(rows[0].windows[1].text, ''); assert.match(rows[0].windows[2].text, /갱신됐어요/);
+  assert.equal(rows[1].note, '다시 로그인이 필요해요.'); assert.equal(rows[2].name, 'Claude 계정 2'); assert.equal(rows[2].windows[0].left, 0);
+});
