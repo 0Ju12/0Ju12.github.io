@@ -1,0 +1,15 @@
+/* 예약, for later.js. The same bytes serve the phone page (later.css) and the PC app (neo_later.css): colours come from the page around it. */
+.later,.later-list{--l-panel:var(--panel,var(--surface-2));--l-ink:var(--text,var(--ink));color:var(--l-ink)}
+.later{display:grid;gap:12px;margin:10px 0;padding:14px 16px;border:1px solid var(--accent);border-radius:14px;background:var(--l-panel)}
+.later:has(>.later-done){border-color:var(--line)}.later :is(p,h3,ul),.later-list :is(p,h3,ul){margin:0;padding:0}
+.later :is(b,small),.later-list :is(b,small){display:block}.later small,.later-list small{color:var(--muted);font-size:14px;font-weight:400;line-height:1.5}
+.later-when{display:flex;align-items:center;justify-content:space-between;gap:12px}.later-when b{font-size:18px;font-weight:700;line-height:1.4;text-wrap:balance}.later-when button{flex:none}
+.later button,.later-list button{min-height:44px;cursor:pointer}
+.later-chips{display:flex;flex-wrap:wrap;gap:8px}.later .later-chips button{padding:0 14px;border:1px solid var(--line);border-radius:22px;background:none;color:var(--l-ink);font:inherit;font-size:15px}
+.later .later-chips [aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:650}.later-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.later .later-days button{padding:0}
+.later-set{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}.later-set label{display:grid;gap:4px;color:var(--muted);font-size:14px;font-weight:500}
+.later :is(input,select){box-sizing:border-box;width:100%;min-width:0;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background-color:var(--bg,transparent);color:var(--l-ink);font:inherit}
+.later-note{color:var(--muted);font-size:14px;line-height:1.5}.later-note:empty{display:none}.later-note[data-bad="1"]{color:var(--bad,var(--err))}
+.later .buttons,.later-list .buttons{display:flex;flex-wrap:wrap;gap:8px}.later .later-save{flex:1 1 160px}.later-done{font-weight:650}
+.later-list{display:grid;gap:14px;margin:14px 0}.later-list ul{list-style:none;display:grid;gap:10px}.later-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--l-panel)}
+.later-list li>div{flex:1 1 180px;min-width:0}.later-list li b{font-weight:650;overflow-wrap:anywhere;white-space:pre-line}.later-list .later-rings li{border-color:var(--accent)}.later-list .later-rings b{font-size:18px}.later-list a{display:inline-block;margin-top:4px;font-size:14px;color:var(--accent)}
