@@ -34,6 +34,7 @@ async function phone(colorScheme = 'light') {
   const tool = async (hash, wanted) => { await page.evaluate(h => { location.hash = h; }, hash); const f = page.frameLocator('#practice-frame'); await f.locator(wanted).first().waitFor({ timeout: 30000 }); return f; };
   return { context, page, errors, connect, tool };
 }
+const until = async (page, check, why) => { for (let i = 0; i < 60; i++) { if (await page.evaluate(check)) return; await page.waitForTimeout(500); } throw new Error('기다려도 되지 않음: ' + why); };
 const shot = async (p, name) => {
   await p.screenshot({ path: path.join(ROOT, name + '.png') });
   // The same picture, small, in the log: made-up data only, and readable without downloading the artifact.
@@ -78,7 +79,7 @@ try {
   // 4. A later edition comes by itself.
   closed = false; edition = 'study-next'; asked.length = 0;
   await b.page.reload(); f = await b.tool('#prep/t/deep', '.deep-i');
-  await b.page.waitForFunction(async () => (await (await caches.open('neo-prep')).match('/prep/version.json').then(r => r.json())).version === 'fixture-v2', null, { timeout: 30000 });
+  await until(b.page, async () => (await (await caches.open('neo-prep')).match('/prep/version.json').then(r => r.json())).version === 'fixture-v2', '다음 판');
   assert(!asked.includes('/study/notes/sql-01.html'), 'an unchanged note was fetched again');
   assert(asked.includes('/study/notes/py-01.html'));
   // 5. Offline, the phone still opens it.
@@ -87,7 +88,7 @@ try {
   // 6. Disconnecting takes the content off the phone; the records stay.
   await b.page.evaluate(() => { location.hash = '#home'; }); b.page.on('dialog', d => d.accept());
   await b.page.locator('#forget').click(); await b.page.waitForSelector('#setup:not([hidden])');
-  await b.page.waitForFunction(async () => !(await caches.has('neo-prep')), null, { timeout: 10000 });
+  await until(b.page, async () => !(await caches.has('neo-prep')), '내용 지우기');
   assert.equal(await b.page.evaluate(() => JSON.parse(localStorage.getItem('interview-app-v1')).essay.e1.t), '자소서 글');
   const c = await b.context.newPage(); await c.goto(site + '/prep/index.html'); assert.match(await c.locator('h1').innerText(), /준비 공간은 네오에 있어요/);
   assert.deepEqual([...a.errors, ...b.errors], []);
