@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="guide.css">
 <link rel="stylesheet" href="insight.css">
 <link rel="stylesheet" href="later.css">
+<link rel="stylesheet" href="ask.css">
 </head>
 <body>
 <header class="top">
@@ -71,6 +72,7 @@
           <li><a href="#notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v12l-4 4H5zM15 20v-4h4M8.5 9h7M8.5 13h4"/></svg><span><small>메모</small><b id="focus-notes-note"></b></span><strong id="focus-notes">—</strong></a></li>
         </ul>
       </section>
+      <section id="ask-home" aria-label="네오의 질문" hidden></section>
       <section class="usage" id="usage" aria-labelledby="usage-title" hidden><h2 id="usage-title">남은 사용량</h2><ul id="usage-list"></ul></section>
       <section class="handed" id="haewon" aria-labelledby="haewon-title" hidden><h2 id="haewon-title">해원이 맡긴 일</h2><p class="muted">ChatGPT의 해원이 남긴 일이에요. 읽고 실행을 눌러야 시작해요.</p><ul id="haewon-list" class="list"></ul></section>
       <section id="link-pc" hidden><h2>PC와 이어지면 더 보여요</h2><p>업무 기록과 마감, 일정은 PC의 네오에서 폰 연결을 마치면 여기에 나타나요. 채용 브리핑은 PC 없이도 와요.</p></section>
@@ -90,6 +92,7 @@
       <h2 id="job-title"></h2>
       <p id="job-meta" class="muted"></p>
       <details class="fold"><summary>요청 내용</summary><p id="job-task" class="plain"></p></details>
+      <section id="ask-job" aria-label="네오의 질문" hidden></section>
       <ul id="job-files" class="made" aria-label="네오가 만든 파일" hidden></ul>
       <div id="job-card" hidden></div>
       <details id="job-words" open><summary hidden>글로 읽기</summary><article id="job-result"></article></details>

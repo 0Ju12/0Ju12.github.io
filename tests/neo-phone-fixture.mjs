@@ -1,7 +1,7 @@
 // Made-up records in the shape phone_bridge.py, phone_desk.py and career_briefing.py write. Nothing here is anyone's real data.
 import { FIRST, FULL, MAP, OLD } from './neo-insight-sample.mjs';
 const iso = ms => new Date(ms).toISOString().replace('.000Z', '+00:00');
-export function records(now = Date.now(), { on = true, seen = 40, lab = 'idle', files = false, alerts = true, plans = false } = {}) {
+export function records(now = Date.now(), { on = true, seen = 40, lab = 'idle', files = false, alerts = true, plans = false, asks = '' } = {}) {
   const at = min => iso(Math.floor((now - min * 60000) / 1000) * 1000), db = min => at(min).slice(0, 19).replace('T', ' ');
   const kst = min => new Date(now - min * 60000 + 9 * 3600e3).toISOString().slice(0, 10), later = d => kst(-d * 1440);
   const today = kst(0), sha = 'a'.repeat(40);
@@ -58,6 +58,11 @@ export function records(now = Date.now(), { on = true, seen = 40, lab = 'idle', 
   if (plans) { state.capabilities = { ...state.capabilities, later: true }; state.later = { phones: 0, rings: [{ id: 5, text: '예시전력 서류 내기', due: at(12), late: false }], items: [
     { id: 'later-1800000000001-aaaa0001', kind: 'work', text: '어제 배운 것으로 복습 질문 세 개 내 줘', repeat: 'weekly', days: [0, 1, 2, 3, 4], date: '', hhmm: '08:00', next: at(-900), mode: 'claude', web: false, job: 41 },
     { id: 'later-1800000000002-aaaa0002', kind: 'tell', text: '스터디 자료 챙기기', repeat: '', days: [], date: later(2), hhmm: '18:30', next: at(-3000), mode: '', web: false, job: null }] }; }
+  if (asks) {                                                                 // what ask_first.py adds: 'guess' goes on by itself, 'wait' does not
+    state.capabilities = { ...state.capabilities, ask_first: true }; jobs.find(j => j.id === 42).asking = true;
+    state.asks = { used: { asked: 3, calls: 2, tokens: 5400 }, open: [asks === 'guess' ? { job: 42, task: '면접에서 받을 만한 SQL 질문 열 개', question: '어느 자리의 면접인가요?', options: ['데이터 엔지니어', '데이터 분석가', '백엔드 개발자'], assume: '데이터 엔지니어', until: at(-52), guess: true }
+      : { job: 42, task: '이거 정리해 줘', question: '어떤 걸 정리할까요?', options: ['이번 주 배운 것 요약', '예시 발전량 표 만들기'], assume: '', until: '', guess: false }] };
+  }
   return { state, desk, search, career, results, waiting: [], handed: { 'hw-20260101-sample-request': { v: 1, id: 'hw-20260101-sample-request', title: '공고 요약을 표로 정리', text: '이번 주 공고를 표로 정리해 주세요.\n마감이 가까운 순서로요.', mode: 'auto', web: false } } };
 }
 function usageRecord(now) {
