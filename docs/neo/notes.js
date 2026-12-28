@@ -52,7 +52,8 @@ export function drawNotes(state, waiting) {
   if (seen.left.length !== mine().length) keep(seen.left);
   pcOn = pcStatus(state).on;
   // Local unsent notes count too; missing state is not a confirmed zero.
-  $('#focus-notes').textContent = state || seen.open.length ? seen.open.length+'개' : '—';
+  $('#focus-notes').textContent = state || seen.open.length ? seen.open.length || '' : '—';
+  $('#focus-notes-note').textContent = seen.open[0]?.text || '남은 메모가 없어요';
   const now = JSON.stringify([seen, editing, pcOn]);
   if (now === drawn) return;                                 // typing in a note is not disturbed by a look that found nothing new
   drawn = now;
