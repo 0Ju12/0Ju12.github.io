@@ -46,6 +46,24 @@ Skills: Python, SQL, dbt, DuckDB, Airflow, Docker, scikit-learn, GitHub Actions,
 Details: https://0ju12.github.io/projects/data-projects-en.html
 ```
 
+### NEO — a personal agent that delegates to several AIs and checks the results (Python · DuckDB · SQLite · Electron)
+- **직함/역할:** Planning · design · verification · operation
+- **회사/기관:** Personal · Windows app and phone page (code and records are private)
+- **기간:** 2026.11 – present
+- **설명:**
+```
+A personal agent in which ChatGPT, Claude and Gemini share debates, web research and data analysis while code re-checks the numbers and sources. It collects AI technology trends daily and runs on my PC and phone
+• Data analysis: CSV, Excel, JSON and Parquet files are loaded into DuckDB per task, and models only write SQL. sqlglot checks that it is a single SELECT over the uploaded tables; a separate process then runs it read-only with external access off, 1 GB of memory and 30 seconds per query. The report uses only the results, and another model compares the numbers
+• Collection pipeline: RSS feeds of 35 YouTube channels three times a day and GitHub star counts once a day, stored by date. Code computes ranks and gains, and any line of the AI summary naming a repository or number that is not in the data is dropped
+• Web research: several models split the questions, and NEO opens each cited page to mark whether the quote is really there. Sentences resting only on unchecked sources are labelled as such, and a model other than the writer compares the report again
+• Debate: ChatGPT and Claude analyse without seeing each other's answer, agree on criteria, then repeat critique and revision. Rebuttals without evidence are not accepted, and the loop stops when the score no longer improves
+✔ A Windows desktop app and a phone page with nine working modes and two daily collectors, in personal use
+✔ 733 Python tests run with 0 failures and 18 skipped where a tool was missing · 49 JavaScript tests for the screens pass (Linux, 2026-12-28)
+✔ Still to verify: measuring answer quality in numbers, clearing tests that fail only on Windows, and running one experiment end to end on the real device, from approval to report
+Skills: Python, SQLite, DuckDB, SQL, sqlglot, JavaScript, Electron, GitHub Actions, Playwright
+Details: https://0ju12.github.io/projects/neo-en.html
+```
+
 ### Data-driven portfolio generator — YAML → Korean/English site · resume PDFs · automated checks
 - **직함/역할:** Design · development · operation
 - **회사/기관:** Personal · GitHub Pages

@@ -45,7 +45,7 @@ except ImportError:
 # 3) 꼭 있어야 하는 파일
 for rel in ["index.html", "onepage.html", "en.html", "resume.pdf", "portfolio.pdf", "resume-en.pdf", "og.png", "og-en.png", "favicon.svg",
             "apple-touch-icon.png", "study/index.html", "private/index.html", "search.json", "search-en.json",
-            "control/content.json", "control/app.js", "control/still.webp", "control/still_dim.webp", "control/index.html",
+            "control/content.json", "control/app.js", "control/still.webp", "control/still_dim.webp", "control/neo.webp", "control/index.html",
             "globe/content.json", "globe/app.js", "globe/day_4k.webp", "globe/lights_4k.webp", "globe/relief.webp", "globe/lines.bin", "globe/still.webp"]:
     if not (DOCS / rel).exists():
         errors.append(f"필수 파일 없음: {rel}")

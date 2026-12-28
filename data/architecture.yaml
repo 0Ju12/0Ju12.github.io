@@ -35,6 +35,36 @@ hankki:
         - { t: "실행 기록", t_en: "Run log", d: "이벤트 버스 → 로깅 에이전트(모델 없음) → 중복·계획 밖 호출 판정", d_en: "Event bus → rule-based logging agent → flags duplicate and off-plan calls", tech: [SQLite] }
         - { t: "테스트·배포", t_en: "Tests & delivery", d: "가짜 LLM·고정 응답으로 키 없이 110개 · Docker 운영 모드 이미지", d_en: "110 tests without keys (fake LLM, fixed responses) · Docker production image", tech: [pytest, GitHub Actions, Docker] }
 
+neo:
+  title: "시스템 구조 — 답은 여러 AI가, 확인은 코드가"
+  title_en: "System architecture — several AIs answer; code checks"
+  cols:
+    - h: "맡기기"
+      h_en: "Request"
+      boxes:
+        - { t: "PC 앱", t_en: "PC app", d: "요청, 파일 첨부, 결과 확인과 승인", d_en: "Requests, files, results and approvals", tech: [Electron, JavaScript] }
+        - { t: "휴대폰 화면", t_en: "Phone page", d: "비공개 저장소로 요청과 결과를 주고받음", d_en: "Requests and results through a private repository", tech: [GitHub API] }
+    - h: "나누기"
+      h_en: "Assign"
+      boxes:
+        - { t: "업무 처리기", t_en: "Task worker", d: "같은 요청은 한 번만 실행 · 취소와 이어서 하기", d_en: "Each request runs once · cancel and resume", tech: [Python, SQLite] }
+        - { t: "매일 수집", t_en: "Daily collection", d: "유튜브 35곳, GitHub 별 수를 날짜별로 저장", d_en: "35 YouTube channels and GitHub stars by date", tech: [RSS, GitHub API] }
+    - h: "답하기"
+      h_en: "Answer"
+      boxes:
+        - { t: "세 가지 AI", t_en: "Three AIs", d: "토론, 조사, 분석 등 아홉 가지 방식", d_en: "Nine modes: debate, research, analysis and more", tech: [ChatGPT, Claude, Gemini] }
+    - h: "확인하기"
+      h_en: "Check"
+      boxes:
+        - { t: "숫자", t_en: "Numbers", d: "SQL을 검사하고 읽기 전용으로 실행", d_en: "SQL is checked, then run read-only", tech: [sqlglot, DuckDB] }
+        - { t: "출처", t_en: "Sources", d: "인용한 페이지를 열어 문장을 찾음", d_en: "Opens cited pages and looks for the quote", tech: [Python] }
+        - { t: "코드", t_en: "Code", d: "격리된 공간에서 시험 · 초안 PR까지만", d_en: "Tested in isolation · draft PR only", tech: [git, GitHub Actions] }
+    - h: "남기기"
+      h_en: "Keep"
+      boxes:
+        - { t: "기록과 검색", t_en: "Records and search", d: "한글을 두 글자씩 색인해 지난 결과를 찾음", d_en: "Two-letter Korean index over past results", tech: [SQLite FTS5, BM25] }
+        - { t: "사람의 승인", t_en: "Human approval", d: "실험 시작과 병합은 사람이 결정", d_en: "A person starts experiments and merges" }
+
 adult-lab:
   title: "시스템 구조 — 아리는 조언하고, 채점은 서버가"
   title_en: "System architecture — Ari advises; the server grades"

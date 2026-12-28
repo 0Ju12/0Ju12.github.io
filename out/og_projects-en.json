@@ -5,8 +5,17 @@
   "tagline": "Eight projects that collect and model public data daily and monitor data quality and API health",
   "key": "Accuracy 0.99 on a random split fell to 0.81 under time-series cross-validation, exposing data leakage · power demand MAPE 3.23% (model chosen by rolling CV; same-hour-last-week baseline 6.17%)",
   "period": "2026.11 – present",
-  "group": "Personal projects — public-data warehouse & monitoring · portfolio generator · encrypted prep space",
+  "group": "Personal projects — public-data warehouse & monitoring · AI agent NEO · portfolio generator · encrypted prep space",
   "image": "assets/photos/data-projects/card/지진_파이프라인_지도.jpg"
+ },
+ {
+  "id": "neo-en",
+  "title": "NEO — a personal agent that delegates to several AIs and checks the results (Python · DuckDB · SQLite · Electron)",
+  "tagline": "A personal AI agent that splits work across several AIs and checks their numbers and sources in code",
+  "key": "SQL written by a model is checked and run read-only, and quoted sentences are looked up again on the source page. Code changes stop at a draft PR; only a person merges",
+  "period": "2026.11 – present",
+  "group": "Personal projects — public-data warehouse & monitoring · AI agent NEO · portfolio generator · encrypted prep space",
+  "image": "assets/photos/neo/데이터_분석_모델은_SQL만_쓰고_네오가_실행해_숫자를_얻음.jpg"
  },
  {
   "id": "portfolio-site-en",
@@ -14,7 +23,7 @@
   "tagline": "Korean/English site and resume PDFs generated from one YAML source",
   "key": "One edit updates the site and all 5 resume PDFs",
   "period": "2026.11 – present",
-  "group": "Personal projects — public-data warehouse & monitoring · portfolio generator · encrypted prep space",
+  "group": "Personal projects — public-data warehouse & monitoring · AI agent NEO · portfolio generator · encrypted prep space",
   "image": "assets/photos/portfolio-site/card/포트폴리오_메인.jpg"
  },
  {
@@ -23,7 +32,7 @@
   "tagline": "Web apps that use private study and interview material while keeping it encrypted",
   "key": "PBKDF2 600k + AES-GCM · no server, no plaintext",
   "period": "2026.11 – present",
-  "group": "Personal projects — public-data warehouse & monitoring · portfolio generator · encrypted prep space",
+  "group": "Personal projects — public-data warehouse & monitoring · AI agent NEO · portfolio generator · encrypted prep space",
   "image": "assets/photos/prep-apps/card/면접준비_발표자료.jpg"
  },
  {

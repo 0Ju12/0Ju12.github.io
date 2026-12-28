@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>네오(NEO) — 여러 AI에게 일을 맡기고 결과를 확인하는 개인 에이전트 (Python · DuckDB · SQLite · Electron) — 이영주</title>
+<meta name="description" content="ChatGPT, Claude, Gemini가 토론, 웹 조사, 데이터 분석을 나눠 맡고, 숫자와 출처는 코드가 다시 확인하는 개인 에이전트. 매일 AI 기술 동향을 모으고 PC와 휴대폰에서 씁니다">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="이영주 포트폴리오">
+<meta property="og:title" content="네오(NEO) — 여러 AI에게 일을 맡기고 결과를 확인하는 개인 에이전트 (Python · DuckDB · SQLite · Electron) — 이영주">
+<meta property="og:description" content="ChatGPT, Claude, Gemini가 토론, 웹 조사, 데이터 분석을 나눠 맡고, 숫자와 출처는 코드가 다시 확인하는 개인 에이전트. 매일 AI 기술 동향을 모으고 PC와 휴대폰에서 씁니다">
+<meta property="og:url" content="https://0ju12.github.io/projects/neo.html">
+<link rel="canonical" href="https://0ju12.github.io/projects/neo.html">
+<meta property="og:image" content="https://0ju12.github.io/og/neo.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#18181b">
+<script>/* 방문 수 집계 (가입 없는 공개 카운터, 쿠키 없음, 숫자만 올림). 본인 기기 제외: 주소 뒤에 ?nostat=1 을 한 번 붙여 열기 */
+(function(){try{var L=localStorage,S=sessionStorage;if(location.search.indexOf('nostat=1')>-1)L.setItem('nostat','1');if(location.search.indexOf('nostat=0')>-1)L.removeItem('nostat');
+if(L.getItem('nostat')||navigator.webdriver||!/github\.io$/.test(location.hostname)||/bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent))return;
+var B='https://abacus.jasoncameron.dev/hit/pf-3c8cffe9/',h=function(k){try{fetch(B+encodeURIComponent(k.slice(0,60)),{keepalive:true}).catch(function(){})}catch(e){}};
+var p=location.pathname.replace(/^\/+|\/+$/g,'').replace(/\.html$/,'').replace(/\//g,'.')||'home';if(p==='index')p='home';
+var d=new Date().toISOString().slice(0,10).replace(/-/g,'');
+if(!S.getItem('st:'+p)){S.setItem('st:'+p,'1');h('p.'+p);h('d.'+d);if(!S.getItem('st:v')){S.setItem('st:v','1');h('v.'+d);h('v.all')}}
+window.stat=function(e){if(!S.getItem('se:'+e)){S.setItem('se:'+e,'1');h('e.'+e)}};
+document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a[href]');if(!a)return;var u=a.getAttribute('href');
+if(/resume|cv[./]/.test(u))stat('resume');else if(/github\.com/.test(u))stat('github');else if(/doi\.org|koreascience/.test(u))stat('paper');else if(/^mailto:/.test(u))stat('mail');else if(/linkedin/.test(u))stat('linkedin');else if(/data-projects|\/demo/.test(u))stat('demo')},true);
+}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/vendor/pretendard/pretendardvariable-dynamic-subset.css">
+<style>
+:root{--bg:#f7f7f8;--text:#18181b;--muted:#5f5f68;--faint:#6a6a74;--line:#e4e4e8;--card:#fff;--ink:#18181b;--on-ink:#fafafa;--accent:#4453e6;--on-accent:#fff;--chip:#f1f1f4;--soft:#eef1ff;--pos:#16a34a;--neg:#db2777;--shadow:0 1px 2px rgba(0,0,0,.04),0 18px 48px -18px rgba(0,0,0,.16)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0d0d10;--text:#f4f4f5;--muted:#a1a1aa;--faint:#8e8e98;--line:#27272a;--card:#17171a;--ink:#f4f4f5;--on-ink:#0d0d10;--accent:#8b97ff;--on-accent:#0d0d10;--chip:#202024;--soft:#1a1e2e;--pos:#4ade80;--neg:#f472b6;--shadow:0 18px 48px -18px rgba(0,0,0,.6)}}
+:root[data-theme="dark"]{--bg:#0d0d10;--text:#f4f4f5;--muted:#a1a1aa;--faint:#8e8e98;--line:#27272a;--card:#17171a;--ink:#f4f4f5;--on-ink:#0d0d10;--accent:#8b97ff;--on-accent:#0d0d10;--chip:#202024;--soft:#1a1e2e;--pos:#4ade80;--neg:#f472b6;--shadow:0 18px 48px -18px rgba(0,0,0,.6)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 "Pretendard Variable",Pretendard,system-ui,sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}
+.w{max-width:960px;margin:0 auto;padding:0 24px}
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar .w{display:flex;align-items:center;gap:14px;height:58px;font-size:14px;font-weight:600}
+.bar .back{margin-right:auto;text-decoration:none;display:flex;align-items:center;gap:10px;min-height:40px}
+.bar .back .avatar{width:26px;height:26px;border-radius:50%;object-fit:cover;font-size:10px}
+.bar a.l,.bar button{color:var(--muted);text-decoration:none;background:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.bar a.l:hover,.bar button:hover{color:var(--text)}
+header{padding:56px 0 28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.chips span{font-size:12.5px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--soft);color:var(--accent)}
+.chips span+span{background:var(--chip);color:var(--muted)}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.22;letter-spacing:-.045em;margin:0 0 16px}
+.lead{font-size:18.5px;color:var(--muted);margin:0 0 18px;max-width:780px}
+.meta{font-size:14px;color:var(--faint);margin-bottom:22px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts a{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 16px;border-radius:999px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--line);background:var(--card)}
+.acts a:first-child{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.acts a:hover{border-color:var(--text)}
+.keyline{display:flex;gap:10px;align-items:flex-start;font-size:16px;font-weight:700;margin:0 0 18px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);max-width:780px}
+.keyline i{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:6px;background:var(--ink);color:var(--on-ink);flex:none;margin-top:1px}
+.toc{position:sticky;top:58px;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0;margin:6px 0 0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--muted)}
+.toc a:hover{color:var(--text);border-color:var(--text)}
+.toc a.st b{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--line);color:var(--text);font-size:10.5px;margin-right:6px;vertical-align:1px}
+.toc a.on{color:var(--on-ink,#fff);background:var(--ink,#111);border-color:var(--ink,#111)}.toc a.on b{background:color-mix(in srgb,var(--bg) 30%,transparent);color:inherit}
+section,.two{scroll-margin-top:110px}
+.study .cs-top{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:12px;margin-bottom:12px}@media (max-width:720px){.study .cs-top{grid-template-columns:1fr}}.cs-big,.cs-chart,.cs-steps{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:0}.cs-big b{display:block;font-size:clamp(34px,5vw,46px);line-height:1.1;letter-spacing:-.03em;color:var(--accent);font-variant-numeric:tabular-nums}.cs-big span{display:block;margin-top:10px;font-size:14px;color:var(--muted);line-height:1.6}.cs-chart figcaption{font-size:13px;color:var(--muted);margin-bottom:10px;font-weight:600}.cs-row{display:grid;grid-template-columns:var(--lbw,84px) 1fr;align-items:center;gap:10px;font-size:13.5px;min-height:28px}.cs-row.sep{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}.cs-lb{color:var(--muted);font-weight:600}.cs-tr{position:relative;height:18px}.cs-tr:before{content:'';position:absolute;left:82%;top:-5px;bottom:-5px;border-left:1px solid var(--faint)}.cs-tr i{position:absolute;top:2px;height:14px;border-radius:4px;min-width:2px;background:var(--accent)}.cs-chart:not(.up) .cs-tr i.pos{background:var(--faint)}.cs-chart.up .cs-tr:before{left:0}.cs-row.ref .cs-tr i{background:var(--faint)}.cs-tr em{position:absolute;top:0;font-style:normal;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:18px}.cs-steps{list-style:none;display:grid;gap:0;padding:6px 20px}.cs-steps li{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.65}.cs-steps li:first-child{border-top:0}.cs-steps b{color:var(--accent);font-size:14px}.cs-link{margin:12px 0 0;font-weight:700;font-size:15px}.glance .gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.glance .gl div{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:15px;line-height:1.55}
+.glance .gl i{flex:none;font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--soft);color:var(--accent);margin-top:1px}
+details.full{margin:44px 0 0;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0 20px}
+details.full summary{cursor:pointer;font-weight:700;font-size:15px;padding:16px 0;list-style:none}
+details.full summary::-webkit-details-marker{display:none}
+details.full summary::before{content:'+ ';color:var(--muted)}
+details.full[open] summary::before{content:'– '}
+details.full h3{font-size:15px;margin:18px 0 6px}
+details.full p{margin:0;color:var(--muted);font-size:14.5px}
+details.full[open]{padding-bottom:20px}
+.media{margin:24px 0 8px}
+.media figure{margin:0;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.media img{width:100%;display:block;background:#fff}
+.media figcaption{font-size:13px;color:var(--muted);padding:12px 18px;border-top:1px solid var(--line)}
+section{padding:48px 0 0}
+section>h2{font-size:clamp(22px,2.8vw,28px);letter-spacing:-.035em;margin:0 0 4px}
+section>.sub{color:var(--faint);font-size:14px;margin:0 0 18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 24px}
+.card h3{margin:0 0 6px;font-size:13px;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
+.card p{margin:0}
+.list{list-style:none;margin:0;padding:0;counter-reset:n}
+.list li{position:relative;padding:14px 0 14px 44px;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list li::before{counter-increment:n;content:counter(n);position:absolute;left:0;top:14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;background:var(--chip);color:var(--muted)}
+.list.res li::before{content:"✓";background:var(--soft);color:var(--accent)}
+.boxed{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:6px 24px}
+.trade{display:grid;gap:12px}
+.trade div{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:16px;padding:16px 20px}
+.trade.next div{border-left-color:var(--faint)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.gallery a{text-decoration:none;color:var(--muted);font-size:12.5px}
+.gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;display:block;margin-bottom:6px;border:1px solid var(--line);background:#fff}
+/* 다크 모드: 흰 배경 그림이 튀지 않게 살짝 낮추고 테두리로 감쌈 */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.gallery img,.shot img,figure img){filter:brightness(.86) contrast(1.04);background:#e9e9ec}}
+:root[data-theme="dark"] :is(.gallery img,.shot img,figure img){filter:brightness(.86) contrast(1.04);background:#e9e9ec}
+
+.posts a{display:flex;justify-content:space-between;gap:16px;padding:16px 20px;border:1px solid var(--line);border-radius:18px;background:var(--card);text-decoration:none;margin-bottom:10px;font-weight:600}
+.posts a small{display:block;color:var(--faint);font-weight:500}
+.posts a:hover{border-color:var(--text)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:64px 0 0}
+.pn a{display:block;padding:18px 22px;border:1px solid var(--line);border-radius:20px;background:var(--card);text-decoration:none;font-weight:700;line-height:1.45}
+.pn a small{display:block;color:var(--faint);font-weight:600;font-size:12.5px;margin-bottom:4px}
+.pn a.r{text-align:right}
+.pn a:hover{border-color:var(--text)}
+footer{padding:40px 0 48px;color:var(--faint);font-size:13px;text-align:center}
+/* 구조도 */
+.diagram{margin:0;padding:24px;border-radius:22px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.dg-row{display:grid;grid-template-columns:200px 28px 1fr 28px 210px;align-items:center;gap:0}
+.dg-col{display:grid;gap:8px}
+.dg-tag{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.dg-box{padding:10px 12px;border-radius:12px;background:var(--chip);font-size:13.5px;font-weight:700;line-height:1.45}
+.dg-box.p{background:color-mix(in srgb,var(--pos) 14%,transparent)}
+.dg-box.n{background:color-mix(in srgb,var(--neg) 14%,transparent)}
+.dg-col small{font-size:12px;color:var(--muted);line-height:1.5}
+.dg-arrow{height:2px;background:var(--line);position:relative;margin:0 4px}
+.dg-arrow::after{content:"";position:absolute;right:-2px;top:-4px;border:5px solid transparent;border-left:7px solid var(--faint)}
+.dg-steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dg-steps li{display:grid;grid-template-columns:26px 1fr;column-gap:10px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.dg-steps li i{grid-row:span 3;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;background:var(--accent);color:var(--on-accent)}
+.dg-steps b{font-size:14px;line-height:1.4}
+.dg-steps small{font-size:12px;color:var(--muted);line-height:1.5}
+.dg-pair{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.dg-pair em{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px}
+.dg-pair .p{background:color-mix(in srgb,var(--pos) 16%,transparent)}
+.dg-pair .n{background:color-mix(in srgb,var(--neg) 16%,transparent)}
+.diagram figcaption{margin-top:14px;font-size:12.5px;color:var(--faint)}
+.ar{margin:0;padding:22px 22px 18px;border-radius:22px;border:1px solid var(--line);background:var(--card)}
+.ar-t{margin:0 0 16px;font-size:14px;font-weight:800;letter-spacing:-.01em;color:var(--text)}
+.ar-flow{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:22px;align-items:stretch}
+.ar-col{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ar-col:not(:last-child)::after{content:"";position:absolute;right:-17px;top:50%;border:6px solid transparent;border-left:8px solid var(--faint)}
+.ar-h{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding-bottom:6px;border-bottom:2px solid var(--line)}
+.ar-b{flex:0 0 auto;padding:10px 11px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;gap:4px}
+.ar-b b{font-size:13.5px;line-height:1.35}
+.ar-b span{font-size:11.5px;line-height:1.5;color:var(--muted)}
+.ar-b.mine{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--bg))}
+.ar-tech{display:flex;flex-wrap:wrap;gap:4px;padding-top:4px}
+.ar-tech em{font-style:normal;font-size:10.5px;font-weight:700;line-height:1.3;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--text)}
+.ar-leg{margin:12px 0 0;font-size:11.5px;color:var(--faint)}
+.ar-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--bg));vertical-align:-1px;margin-right:4px}
+.rt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rt>div{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--rc,var(--accent));border-radius:16px;padding:14px 18px}
+.rt h3{margin:0 0 6px;font-size:14px;font-weight:800;display:flex;gap:8px;align-items:center}
+.rt h3 i{font-style:normal;font-size:11px;font-weight:800;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--rc,var(--accent));color:#fff}
+.rt ul{margin:0;padding:0 0 0 16px}
+.rt li{font-size:14px;line-height:1.6;margin:4px 0}
+@media (max-width:760px){
+  .ar-flow{grid-template-columns:1fr;gap:20px}
+  .ar-col:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-17px;border:6px solid transparent;border-top:8px solid var(--faint)}
+  .rt{grid-template-columns:1fr}
+}
+
+@media (max-width:760px){
+  header{padding-top:32px}
+  .boxed{padding:2px 16px;border-radius:18px}
+  .list li{padding:12px 0 12px 36px}
+  .list li::before{top:13px;width:24px;height:24px;font-size:11.5px}
+  .acts a{height:36px;padding:0 13px;font-size:13px}
+  .lead{font-size:17px}
+  .two,.pn{grid-template-columns:1fr}
+  .pn a.r{text-align:left}
+  .dg-row{grid-template-columns:1fr;gap:8px}
+  .dg-arrow{width:2px;height:18px;margin:0 auto}
+  .dg-arrow::after{right:-4px;top:auto;bottom:-6px;border:5px solid transparent;border-top:7px solid var(--faint)}
+}
+</style>
+<style data-wrapfix>:where(html:lang(ko)) :where(body){word-break:keep-all;overflow-wrap:anywhere}:where(body){text-wrap-style:pretty}:where(h1,h2,h3,h4,h5,h6,figcaption,summary,dt,th,caption){text-wrap-style:balance}:where(pre,code,kbd,samp,textarea,input){word-break:normal;text-wrap-style:auto}:where(td,th){overflow-wrap:break-word}</style></head>
+<body>
+<nav class="bar"><div class="w"><a class="back" href="../onepage.html#work"><img class="avatar" src="../assets/photos/profile.jpg" alt="이영주 프로필 사진">
+← 포트폴리오</a><a class="l" href="neo-en.html" hreflang="en">EN</a><button id="theme" type="button">테마</button></div></nav>
+<main class="w">
+  <header>
+    <div class="chips"><span>개인 프로젝트</span><span>2026.11 – 진행 중</span><span>개인</span></div>
+    <h1>네오(NEO) — 여러 AI에게 일을 맡기고 결과를 확인하는 개인 에이전트 (Python · DuckDB · SQLite · Electron)</h1>
+<p class="lead">ChatGPT, Claude, Gemini가 토론, 웹 조사, 데이터 분석을 나눠 맡고, 숫자와 출처는 코드가 다시 확인하는 개인 에이전트. 매일 AI 기술 동향을 모으고 PC와 휴대폰에서 씁니다</p>    <div class="meta">개인 · Windows 앱과 휴대폰 화면 (코드와 기록은 비공개) · 기획 · 설계 · 검증 · 운영</div>
+<p class="keyline"><i>핵심</i><span>모델이 쓴 SQL은 검사한 뒤 읽기 전용으로 실행하고, 인용한 문장은 원문 페이지에서 다시 찾습니다. 코드 변경은 초안 PR까지만 만들고 병합은 사람이 합니다</span></p>  </header>
+
+  <nav class="toc" aria-label="이 페이지"><a href="#demo">▶ 데모</a><a href="#glance">한눈에</a><a class="st" href="#story"><b>1</b>문제 · 역할</a><a class="st" href="#did"><b>2</b>한 일</a><a class="st" href="#result"><b>3</b>결과</a><a href="#tradeoffs">설계 판단과 트레이드오프</a><a class="st" href="#next"><b>4</b>돌아보면 · 남은 과제</a><a href="#media">사진 · 자료</a></nav>
+  <div class="media" id="demo"><figure><img src="../assets/neo/working.webp" alt="네오가 일하는 모습: 대기, 처리, 생각, 완료. 지금 일하는 AI의 자리에 불이 켜집니다 (예시 화면)"><figcaption>▶ 데모 — 네오가 일하는 모습: 대기, 처리, 생각, 완료. 지금 일하는 AI의 자리에 불이 켜집니다 (예시 화면)</figcaption></figure></div>
+  <div class="media" id="arch"><figure class="ar" aria-label="시스템 구조 — 답은 여러 AI가, 확인은 코드가">
+  <figcaption class="ar-t">시스템 구조 — 답은 여러 AI가, 확인은 코드가</figcaption>
+  <div class="ar-flow" style="--n:5">    <div class="ar-col"><div class="ar-h">맡기기</div>      <div class="ar-b"><b>PC 앱</b><span>요청, 파일 첨부, 결과 확인과 승인</span><div class="ar-tech"><em>Electron</em><em>JavaScript</em></div></div>      <div class="ar-b"><b>휴대폰 화면</b><span>비공개 저장소로 요청과 결과를 주고받음</span><div class="ar-tech"><em>GitHub API</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">나누기</div>      <div class="ar-b"><b>업무 처리기</b><span>같은 요청은 한 번만 실행 · 취소와 이어서 하기</span><div class="ar-tech"><em>Python</em><em>SQLite</em></div></div>      <div class="ar-b"><b>매일 수집</b><span>유튜브 35곳, GitHub 별 수를 날짜별로 저장</span><div class="ar-tech"><em>RSS</em><em>GitHub API</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">답하기</div>      <div class="ar-b"><b>세 가지 AI</b><span>토론, 조사, 분석 등 아홉 가지 방식</span><div class="ar-tech"><em>ChatGPT</em><em>Claude</em><em>Gemini</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">확인하기</div>      <div class="ar-b"><b>숫자</b><span>SQL을 검사하고 읽기 전용으로 실행</span><div class="ar-tech"><em>sqlglot</em><em>DuckDB</em></div></div>      <div class="ar-b"><b>출처</b><span>인용한 페이지를 열어 문장을 찾음</span><div class="ar-tech"><em>Python</em></div></div>      <div class="ar-b"><b>코드</b><span>격리된 공간에서 시험 · 초안 PR까지만</span><div class="ar-tech"><em>git</em><em>GitHub Actions</em></div></div>    </div>    <div class="ar-col"><div class="ar-h">남기기</div>      <div class="ar-b"><b>기록과 검색</b><span>한글을 두 글자씩 색인해 지난 결과를 찾음</span><div class="ar-tech"><em>SQLite FTS5</em><em>BM25</em></div></div>      <div class="ar-b"><b>사람의 승인</b><span>실험 시작과 병합은 사람이 결정</span></div>    </div>  </div>
+<p class="ar-leg">상자 아래 표시는 그 단계에 쓴 기술</p></figure>
+</div>
+
+  <section class="glance" id="glance"><h2>한눈에 보기</h2>
+    <div class="gl"><div><i>1</i><span>모델이 쓴 SQL은 읽기 전용으로, 정한 메모리와 시간 안에서만 실행</span></div><div><i>2</i><span>Python 테스트 733개 실행, 실패 0 (Linux, 도구가 없는 18개는 건너뜀)</span></div><div><i>3</i><span>Windows 설치형 앱과 휴대폰 화면으로 직접 사용 중</span></div></div>
+  </section>
+  <div class="two" id="story" style="margin-top:28px">
+<div class="card"><h3>문제</h3><p>AI 답은 그럴듯해도 숫자와 출처가 맞는지 매번 직접 확인해야 했음. 모델마다 잘하는 일이 달라 여러 화면을 오가며 같은 설명을 되풀이하는 일도 번거로웠음</p></div><div class="card"><h3>역할</h3><p>개인 프로젝트로 무엇을 만들지, 모델에게 어디까지 맡길지, 어디서 사람이 승인할지를 정하고 결과를 써 보며 고침. 코드의 상당 부분은 Claude Code와 Codex가 작성했고, 바뀐 동작은 자동 테스트와 실제 사용으로 확인함</p></div>  </div>
+
+<section id="measurement"><h2>성과 수치의 의미와 평가 조건</h2><div class="boxed"><b>733개</b><p>실행한 Python 자동 테스트 수 (실패 0, 건너뜀 18)</p><p>2026-12-28 개발 중인 코드를 Linux에서 돌린 결과. 건너뛴 18개는 데이터 분석 도구 등이 없는 환경이었기 때문이며, 데이터 분석 테스트는 도구를 갖춘 자동 점검에서 2026-12-27에 통과함. 대역 모델로 처리 흐름과 안전 규칙을 확인한 것이고 실제 모델의 답변 품질이 아님. 저장소가 비공개라 보고서 링크는 싣지 않음.</p></div></section><section id="did"><h2>한 일</h2><div class="boxed"><ol class="list"><li>데이터 분석: CSV⁠·​엑셀⁠·​JSON⁠·​Parquet을 업무마다 DuckDB로 읽고, 모델은 SQL만 작성. SELECT 한 문장인지, 올린 표만 쓰는지 sqlglot으로 검사한 뒤 별도 프로세스에서 읽기 전용, 외부 접근 차단, 메모리 1GB, 쿼리당 30초 제한으로 실행. 보고서는 실행 결과로만 쓰고 다른 모델이 숫자를 대조</li><li>수집 파이프라인: 유튜브 채널 35곳의 RSS를 하루 세 번, GitHub 저장소의 별 수를 하루 한 번 모아 날짜별로 저장. 순위와 증가량은 코드가 계산하고, AI 요약에 자료에 없는 저장소 이름이나 숫자가 나오면 그 줄을 버림</li><li>웹 조사: 질문을 여러 모델이 나눠 찾고, 네오가 인용한 페이지를 열어 문장이 정말 있는지 표시. 확인하지 못한 출처에만 기댄 문장에는 &#39;원문 미확인&#39;을 적고, 쓴 모델이 아닌 다른 모델이 보고서를 다시 대조</li><li>토론: ChatGPT와 Claude가 서로의 답을 보지 않고 분석한 뒤 채점 기준을 정하고, 지적과 수정을 되풀이함. 근거가 없는 반박은 받아들이지 않고, 점수가 더 오르지 않으면 멈춤</li><li>기술 실험: 승인한 주제만 한 모델이 만들고 다른 모델이 검토. AI가 쓴 코드는 비밀 값이 없는 격리된 공간에서만 시험하고 초안 PR까지만 만듦. 시험으로 확인한 것과 AI의 설명을 나눠 보고서로 남기고, 확인했거나 직접 병합한 기록만 다음 답의 참고 자료로 씀</li><li>PC와 휴대폰 연결: 서버를 따로 두지 않고 비공개 저장소 하나로 요청과 결과를 주고받음. 요청 번호와 업무를 한 트랜잭션으로 저장해 연결이 끊겨도 같은 요청을 두 번 실행하지 않음. PC의 처리 서버는 PC 안에서만 열리고, 켤 때마다 새 토큰을 씀</li><li>결함 수정: 취소한 업무의 하위 프로세스가 계속 돌던 문제 → 프로세스를 묶음째 종료 · 임시 보관 용량이 넘쳐 설치 파일 배포가 모두 실패하던 문제 → 릴리스에 바로 올리도록 빌드 변경</li></ol></div></section><section id="result"><h2>결과</h2><div class="boxed"><ul class="list res"><li>처리 방식 아홉 가지와 매일 도는 수집 두 가지를 갖춘 Windows 설치형 앱과 휴대폰 화면을 만들어 직접 쓰는 중</li><li>Python 테스트 733개를 실행해 실패 0, 18개는 도구가 없는 환경이라 건너뜀 · 화면 쪽 JavaScript 테스트 49개 통과 (Linux, 2026-12-28)</li><li>남은 검증: 모델 답변의 품질을 숫자로 비교하기, Windows에서만 실패하는 테스트 정리, 실제 기기에서 승인부터 보고서까지 실험 한 번을 끝까지 돌려 보기</li></ul></div></section>
+<section id="tradeoffs"><h2>설계 판단과 트레이드오프</h2><p class="sub">무엇을 고르고, 그 대신 무엇을 포기했는지</p><div class="trade"><div>모델이 코드를 직접 실행하지 않고 SQL만 쓰게 함: 할 수 있는 분석은 줄지만, 실행하기 전에 검사할 수 있고 원본 데이터를 바꾸거나 밖으로 보낼 길이 없음</div><div>서버 대신 비공개 저장소로 PC와 휴대폰을 연결: PC가 꺼져 있으면 답이 늦어지지만, 따로 운영할 서버와 비용이 없고 밖에서 PC로 들어오는 길을 열지 않아도 됨</div><div>실험은 승인한 것만, 결과는 초안 PR까지만: 완전 자동보다 느리지만, 확인하지 않은 AI 코드가 저장소의 기본 브랜치에 들어가지 않음</div></div></section><section id="next"><h2>돌아보면 · 남은 과제</h2><p class="sub">다시 한다면 바꿀 것, 아직 남은 것</p><div class="trade next"><div>같은 질문을 모델과 방식별로 돌려, 토론이 한 모델의 답보다 실제로 얼마나 나은지 숫자로 비교할 계획입니다.</div><div>원문을 다 읽지 못하고 제목과 검색으로만 분석한 결과에는 그 사실을 표시합니다. 이런 추정과 확인된 결과를 화면에서 더 뚜렷하게 나눌 계획입니다.</div></div></section>
+<section id="media"><h2>사진 · 자료</h2><div class="gallery"><a href="../assets/photos/neo/데이터_분석_모델은_SQL만_쓰고_네오가_실행해_숫자를_얻음.jpg" target="_blank" rel="noopener"><img src="../assets/photos/neo/데이터_분석_모델은_SQL만_쓰고_네오가_실행해_숫자를_얻음.jpg" alt="" loading="lazy">데이터 분석 모델은 SQL만 쓰고 네오가 실행해 숫자를 얻음<small style="display:block;color:var(--faint);font-size:11.5px;margin-top:2px">화면 속 자료와 숫자는 모두 예시</small></a><a href="../assets/photos/neo/실험_보고서_시험으로_확인한_것과_AI의_설명을_나눔.jpg" target="_blank" rel="noopener"><img src="../assets/photos/neo/실험_보고서_시험으로_확인한_것과_AI의_설명을_나눔.jpg" alt="" loading="lazy">실험 보고서 시험으로 확인한 것과 AI의 설명을 나눔<small style="display:block;color:var(--faint);font-size:11.5px;margin-top:2px">시험용으로 만든 예시 보고서</small></a><a href="../assets/photos/neo/웹_조사_네오가_인용한_페이지를_열어_문장을_확인.jpg" target="_blank" rel="noopener"><img src="../assets/photos/neo/웹_조사_네오가_인용한_페이지를_열어_문장을_확인.jpg" alt="" loading="lazy">웹 조사 네오가 인용한 페이지를 열어 문장을 확인<small style="display:block;color:var(--faint);font-size:11.5px;margin-top:2px">휴대폰 화면의 안내 부분</small></a></div></section>
+
+
+  <nav class="pn" aria-label="projects">
+<a href="data-projects.html"><small>← 이전 프로젝트</small>공개 데이터 프로젝트 — 지진 파이프라인 · 설비 이상 탐지 · 전력 수요 예측 · DART 데이터 마트 · dbt 웨어하우스</a><a class="r" href="portfolio-site.html"><small>다음 프로젝트 →</small>데이터 기반 포트폴리오 생성기 — YAML → 국문⁠·​영문 사이트 · 이력서 PDF · 자동 점검</a>  </nav>
+  <footer>© Young-Ju Lee · data/portfolio.yaml에서 자동 생성</footer>
+</main>
+<script>
+(function(){var r=document.documentElement,K='theme';
+try{var s=localStorage.getItem(K);if(s)r.setAttribute('data-theme',s)}catch(e){}
+var b=document.getElementById('theme');if(b)b.addEventListener('click',function(){
+var c=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+var n=c==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}});
+document.querySelectorAll('[data-expand]').forEach(function(btn){btn.addEventListener('click',function(){
+var t=document.getElementById(btn.dataset.expand);var open=t.hasAttribute('hidden');
+if(open){t.removeAttribute('hidden')}else{t.setAttribute('hidden','')}
+btn.setAttribute('aria-expanded',open);btn.querySelector('span').textContent=open?'접기':'자세히 보기';});});
+})();
+</script>
+<script>(function(){var ls=[].slice.call(document.querySelectorAll('.toc a[href^="#"]'));if(!('IntersectionObserver' in window)||!ls.length)return;var cur=null;var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var id='#'+e.target.id;ls.forEach(function(a){var on=a.getAttribute('href')===id;a.classList.toggle('on',on);if(on&&cur!==a){cur=a;a.scrollIntoView({block:'nearest',inline:'center'})}})}})},{rootMargin:'-30% 0px -60% 0px'});ls.forEach(function(a){var s=document.querySelector(a.getAttribute('href'));if(s)io.observe(s)})})();</script>
+<script id="wrapfix-js">(function(){var R=[[/ \u00b7 /g,'\u00a0\u00b7 '],[/ \u2014 /g,'\u00a0\u2014 '],[/ \u2192 /g,'\u00a0\u2192 '],[/ \u2013 /g,'\u00a0\u2013\u00a0'],[/([^\s\u00a0\u2060])\u00b7(?=[^\s\u00a0\u200b])/g,'$1\u2060\u00b7\u200b']];
+var SKIP=/^(SCRIPT|STYLE|PRE|CODE|TEXTAREA|INPUT|SVG|MATH|KBD|SAMP|OPTION)$/;
+function fix(root){if(!root)return;if(root.nodeType===3){one(root);return}if(root.nodeType!==1||SKIP.test(root.nodeName)||root.isContentEditable)return;
+var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){for(var p=n.parentNode;p&&p!==root.parentNode;p=p.parentNode){if(p.nodeType===1&&(SKIP.test(p.nodeName)||p.isContentEditable))return 2}return 1}}),n;while((n=w.nextNode()))one(n)}
+function one(n){var v=n.nodeValue,o=v;if(!v||v.length<3)return;for(var i=0;i<R.length;i++)v=v.replace(R[i][0],R[i][1]);if(v!==o)n.nodeValue=v}
+var q=[],t=0;function flush(){t=0;var a=q;q=[];for(var i=0;i<a.length;i++)fix(a[i])}
+function start(){fix(document.body);new MutationObserver(function(ms){for(var i=0;i<ms.length;i++)for(var j=0;j<ms[i].addedNodes.length;j++)q.push(ms[i].addedNodes[j]);if(!t)t=requestAnimationFrame(flush)}).observe(document.body,{childList:true,subtree:true})}
+if(document.body)start();else document.addEventListener('DOMContentLoaded',start)})();</script></body>
+</html>

@@ -154,6 +154,11 @@ others:
     name_en: "Seismic interpretation of overseas CO2 storage sites through plate history"
     note: "학부 제1저자 논문 · 학생 우수논문 발표상"
     note_en: "Undergraduate first-author paper · student presentation award"
+  - project: neo
+    name: "네오(NEO), 여러 AI에게 일을 맡기고 결과를 확인하는 개인 에이전트"
+    name_en: "NEO, a personal agent that delegates to several AIs and checks the results"
+    note: "SQL은 검사 후 읽기 전용 실행 · 인용은 원문 대조 · 테스트 733개"
+    note_en: "Checked, read-only SQL · quotes matched to sources · 733 tests"
   - project: portfolio-site
     name: "YAML 단일 소스 기반 포트폴리오·이력서 정적 사이트 생성기"
     name_en: "Portfolio and resume generator from one YAML file"

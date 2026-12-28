@@ -86,6 +86,7 @@ def content():
     pick = lambda *keys: [m for m in plat["metrics"] if any(k in m["v"] for k in keys)]
     fire, pos = prj["wildfire-capstone"], prj["posco-pospeak"]
     since = "2026.11 – 지금"
+    neo = prj["neo"]
     half = dict(when=since, place="공개 데이터 플랫폼", lead=power["text"], rows=[power], groups=[], links=plat["links"])
     screens = [
         dict(id="quake", nav="공개 데이터", when=since, title=SH["platform"]["title"], place="동아시아 지진 · 전국 전력 수요",
@@ -93,6 +94,10 @@ def content():
              groups=[dict(h="그 밖의 개인 프로젝트", items=[project("portfolio-site"), project("prep-apps")])]),
         dict(half, id="power", nav="전력 수요", title="전력 수요 예측", line=first(power["text"]), metrics=pick("MAPE", "R²")),
         dict(half, id="sensor", nav="설비 이상", title="설비 이상 탐지", line=first(power["text"].split(". ", 1)[1]), metrics=pick("0.99")),
+        dict(id="neo", nav="네오", when=since, title="네오 (NEO)", place="개인 AI 에이전트 · 코드는 비공개", line=neo["tagline"] + ".", lead=neo["summary"] + ".",
+             metrics=neo["metrics"], img="assets/photos/neo/데이터_분석_모델은_SQL만_쓰고_네오가_실행해_숫자를_얻음.jpg", cap="네오의 데이터 분석 안내 화면 (예시 자료)",
+             groups=[dict(h="한 일", items=[dict(name=x) for x in neo["digest"]["did"]]), dict(h="결과", items=[dict(name=x) for x in neo["digest"]["result"]])],
+             links=[dict(label="구조와 자세한 과정", url="projects/neo.html")]),
         dict(id="research", nav="석사 연구", when="2024.03 – 2026.08", title="석사 연구", place="아부다비 해상 (대략 위치)",
              line=acts["grad"]["tagline"] + ".", **res,
              groups=[dict(h="함께한 곳", items=[place("khalifa"), place("calgary")]), dict(h="논문", items=S.papers(lambda y: y >= 2026))]),
@@ -163,7 +168,7 @@ def globe():
              groups=[dict(h="SSAFY AI 챌린지", items=S.rows(r for r in SH["experiments"]["rows"] if r.get("project") == "vqa"))]),
         dict(id="now", nav="지금", when="2026.11 – 지금", title=SH["platform"]["title"], place="동아시아 지진 · 전국 전력 수요", line=acts["personal"]["tagline"] + ".",
              img="img/quake.webp", cap="지진 파이프라인 대시보드 (USGS 동아시아 M4+)", **plat,
-             groups=[dict(h="그 밖의 개인 프로젝트", items=[project("portfolio-site"), project("prep-apps")])]),
+             groups=[dict(h="그 밖의 개인 프로젝트", items=[project("neo"), project("portfolio-site"), project("prep-apps")])]),
         S.me,
     ]
     return dict(name=S.P["profile"]["name"], stops=stops, spots=[spot(i) for i in MAP], quakes=scene["quakes"], isles=scene["isles"])
