@@ -2,6 +2,7 @@
 import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL, researchBriefing, researchDriveBackup, crossSourceView, researchRecommendation, watchView, videoTask, repoTask, repoJob, docFacts, evenMarks, deadlineRows } from './core.js';
 import { $, node, item, fill, shape, rich } from './dom.js';
 import { drawLab } from './lab.js';
+import { drawInsight } from './insight.js';
 import {pcCandidates, sourceURL, kstTime, filterCareer, today as koreaDay} from './career.js';
 
 const EMPTY = 'PC에서 새 버전의 네오를 켜면 여기에 보여요.';
@@ -12,7 +13,7 @@ const share = (el, name, value) => { el.style.setProperty(name, value); return e
 // ---- 소식 ------------------------------------------------------------------------------------------------------
 let field = '', picked = -1, span = 'today', tab = 'lab', swept = false;
 const news = { desk: null, state: null, seen: false };
-export const NEWS = ['lab','radar','github','research'];
+export const NEWS = ['lab','insight','radar','github','research'];
 let researchSource='';
 
 export function drawNews(desk, state, wanted, seen = true) {
@@ -25,7 +26,7 @@ export function drawNews(desk, state, wanted, seen = true) {
   }
   $('#news-empty').hidden = Boolean(has);
   $('#news-empty').textContent = !desk && !seen ? '불러오는 중…' : desk && tab === 'github' ? '아직 모은 GitHub 순위가 없어요. PC의 네오가 하루에 한 번 모아요.' : EMPTY;
-  if (has) ({ lab: () => drawLab(desk, state), radar: () => drawRadar(has), github: () => drawGithub(has), research: () => drawResearch(has) })[tab]();
+  if (has) ({ lab: () => drawLab(desk, state), insight: () => drawInsight($('#insight'), has, { read: v => { location.hash = '#job/' + v.job; } }), radar: () => drawRadar(has), github: () => drawGithub(has), research: () => drawResearch(has) })[tab]();
 }
 const again = () => drawNews(news.desk, news.state, '', news.seen);
 // The address remembers the part, so 뒤로 and a reload come back to it.

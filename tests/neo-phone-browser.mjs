@@ -22,7 +22,7 @@ const checks = {
   async 'every screen fits, starts at the top and has touchable controls'() {
     await Promise.all([320, 360, 390, 600].map(async width => {
       const page = await open('busy', { width }); await page.waitForSelector('#phone-focus:visible');
-      for (const at of ['home', 'jobs', 'job/41', 'job/40', 'ask', 'notes', 'search', 'lab', 'lab/research', 'lab/radar', 'lab/github', 'report/2026-12-27-gh-tiny-etl', 'news', 'prep', 'prep/t/cs', 'guide', 'guide/research', 'guide/make', 'guide/experiment']) {
+      for (const at of ['home', 'jobs', 'job/41', 'job/40', 'job/38', 'job/37', 'ask', 'notes', 'search', 'lab', 'lab/insight', 'lab/research', 'lab/radar', 'lab/github', 'report/2026-12-27-gh-tiny-etl', 'news', 'prep', 'prep/t/cs', 'guide', 'guide/research', 'guide/make', 'guide/experiment']) {
         await page.go(at);
         const seen = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - innerWidth, top: scrollY,
           small: [...document.querySelectorAll('button,main a,select,nav a')].filter(e => e.offsetParent && !e.closest('#scope,#when-bars,p.muted,article') && e.getBoundingClientRect().height < 38).map(e => e.id || e.textContent.slice(0, 20)) }));
@@ -31,10 +31,24 @@ const checks = {
       await page.end();
     }));
   },
+  async 'the map answers a touch, opens an analysis as a card and copes with little'() {
+    await Promise.all([320, 390, 600].map(async width => {
+      const page = await open('busy', { width }); await page.waitForSelector('#phone-focus:visible'); await page.go('lab/insight'); await page.waitForSelector('#insight .ball.on');
+      assert.equal(await page.locator('#insight .ball').count(), 12); assert.match(await page.text('#insight'), /가장 많아요[\s\S]*추정[\s\S]*두 곳에 모두 많아요/); assert.doesNotMatch(await page.text('#insight'), /undefined|NaN|null|\[object/);
+      assert.equal(await page.evaluate(() => { const b = [...document.querySelectorAll('#insight .ball .name')].map(e => e.getBoundingClientRect()); return b.some((p, i) => p.left < 0 || p.right > innerWidth || b.some((q, j) => j > i && p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1 && Math.abs(p.top - q.top) > .5)); }), false, 'names stay apart and on the screen');
+      await page.locator('#insight .ball[aria-label^="MCP,"]').dispatchEvent('click'); assert.match(await page.text('#insight .ins-side h3'), /^MCP$/);
+      await page.locator('#insight .ins-link').first().tap(); await page.waitForSelector('#job-card .ins-dial'); assert.match(await page.text('#job-card'), /추정이에요[\s\S]*실험한다면[\s\S]*조심할 점/);
+      assert.match(await page.text('#job-title'), /^도구를 잇는 규칙/); assert.ok(!await page.isVisible('#job-result')); await page.tap('#job-words summary'); assert.match(await page.text('#job-result'), /핵심 기술/);
+      await page.go('job/37'); await page.waitForFunction(() => /옛 형식의/.test(document.querySelector('#job-result').textContent)); assert.ok(await page.isVisible('#job-result') && !await page.isVisible('#job-card') && !await page.isVisible('#job-words summary'));
+      await page.end();
+    }));
+    const first = await open('normal'); await first.waitForSelector('#phone-focus:visible'); await first.go('lab/insight'); assert.match(await first.text('#insight'), /모으고 있어요[\s\S]*영상 2개, 저장소 0개/); await first.end();
+    const old = await open('oldpc'); await old.waitForSelector('#phone-focus:visible'); await old.go('lab/insight'); assert.match(await old.text('#news-empty'), /새 버전/); await old.end();
+  },
   async 'a request, a note, a repeat and the menus work by touch'() {
     const page = await open('normal'); await page.waitForSelector('#phone-focus:visible');
     await page.tap('#phone-focus a[href="#lab"]'); await page.waitForSelector('#lab-panel:visible'); assert.match(await page.text('#lab-title'), /자동 실험은 꺼져/);
-    for (const tab of ['research', 'radar', 'github', 'lab']) { await page.tap('#tab-' + tab); assert.equal(await page.getAttribute('#tab-' + tab, 'aria-selected'), 'true'); }
+    for (const tab of ['insight', 'research', 'radar', 'github', 'lab']) { await page.tap('#tab-' + tab); assert.equal(await page.getAttribute('#tab-' + tab, 'aria-selected'), 'true'); }
     await page.tap('#tab-radar'); await page.locator('#scope .mark').first().dispatchEvent('click'); assert.ok(await page.locator('#scope-pick .title').count());
     await page.reload(); await page.waitForSelector('#radar:visible');                       // the address remembers the part
     assert.match(await page.text('#watch-title'), /아직 분석한 영상이 없어요/); assert.match(await page.text('#watch-text'), /확인하지 못해 자동 분석이/); assert.ok(!await page.isVisible('#watch-done'));

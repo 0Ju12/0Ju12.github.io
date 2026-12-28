@@ -14,6 +14,7 @@ import { drawAlerts, forgetAlerts } from './alerts.js';
 import { presence } from './look.js';
 import { drawGuide } from './guide.js';
 import { attached, preparing, clearFiles, allowFiles, extras, drawMade } from './files.js';
+import { drawCard } from './insight.js';
 
 const LOOK = 20000;
 let gate = null, state = null, looked = false, waiting = [], timer = 0, round = 0, session = 0, draft = null, burst = 0;
@@ -307,23 +308,35 @@ async function lookIndex() {
   if (view() === 'search') drawSearch(); else if (view() === 'doc') drawDoc(location.hash.split('/')[1]);
 }
 
+// A video analysis opens as one card with its text folded below; every other result is just its text.
+let cardOfJob = '';
+function resultCard(id, result) {
+  const words = $('#job-words'), drawn = drawCard($('#job-card'), result), mark = drawn ? id : '';
+  words.querySelector('summary').hidden = !drawn; words.classList.toggle('ins-text', drawn);
+  if (!drawn) words.open = true; else if (cardOfJob !== mark) words.open = false;                  // a refresh leaves an opened text open
+  cardOfJob = mark;
+}
+
 async function drawJob(id) {
   const listed = (state?.jobs || []).find(j => String(j.id) === id);
   $('#job-title').textContent = listed?.task || '업무'; $('#job-meta').textContent = listed ? [jobStatus(listed), dbTime(listed.created), listed.route_reason].filter(Boolean).join(', ') : '';
   $('#job-task').textContent = ''; $('#job-copy').hidden = $('#job-again').hidden = $('#job-files').hidden = $('#job-change').hidden = true; $('#job-copy').textContent = '결과 복사';
   $('#job-result').replaceChildren(node('p', '불러오는 중…', { class: 'muted' }));
+  if (cardOfJob !== id) resultCard(id, '');
   let job; const current = gate;
   if (!current) return;
   try { job = await current.job(id); } catch (e) {
     if (gate !== current) return;
     if (lostConnection(e)) { setup(e.message); return; }
-    if (location.hash === '#job/' + id) $('#job-result').replaceChildren(node('p', e.message, { class: 'note' }));
+    if (location.hash === '#job/' + id) resultCard(id, ''), $('#job-result').replaceChildren(node('p', e.message, { class: 'note' }));
     return;
   }
   if (gate !== current || location.hash !== '#job/' + id) return;
-  if (!job) { $('#job-result').replaceChildren(node('p', '폰에서는 최근 업무의 결과만 볼 수 있어요. 이 업무는 PC에서 열어 주세요.')); return; }
+  if (!job) { resultCard(id, ''); $('#job-result').replaceChildren(node('p', '폰에서는 최근 업무의 결과만 볼 수 있어요. 이 업무는 PC에서 열어 주세요.')); return; }
   $('#job-task').textContent = job.task;
-  article('#job-result', job.result);
+  article('#job-result', job.result); resultCard(id, job.result);
+  const video = cardOfJob && /^영상:[ \t]*(\S.*)$/m.exec(job.task || '');
+  if (video) $('#job-title').textContent = video[1].trim();                                        // the video's own name over its card
   drawMade($('#job-files'), job, async f => { try { return await current.file(f); } catch (e) { if (gate === current && lostConnection(e)) setup(e.message); throw e; } });
   drawChange(job);
   const kind = jobKind(job);
