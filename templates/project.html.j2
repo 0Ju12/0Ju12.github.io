@@ -152,7 +152,7 @@ footer{padding:40px 0 48px;color:var(--faint);font-size:13px;text-align:center}
 </style>
 </head>
 <body>
-<nav class="bar"><div class="w"><a class="back" href="{{ home if en else R ~ 'onepage.html' }}#work">{{ p.avatar(profile) }}{{ L.back }}</a><a class="l" href="{{ sp.id }}{{ '' if en else '-en' }}.html" hreflang="{{ 'ko' if en else 'en' }}">{{ L.lang }}</a><button id="theme" type="button">{{ L.theme }}</button></div></nav>
+<nav class="bar"><div class="w"><a class="back" href="{{ home }}#work">{{ p.avatar(profile) }}{{ L.back }}</a><a class="l" href="{{ sp.id }}{{ '' if en else '-en' }}.html" hreflang="{{ 'ko' if en else 'en' }}">{{ L.lang }}</a><button id="theme" type="button">{{ L.theme }}</button></div></nav>
 <main class="w">
   <header>
     <div class="chips"><span>{{ group.type }}</span><span>{{ sp.period_str }}</span>{% if sp.team %}<span>{{ sp.team }}</span>{% endif %}</div>

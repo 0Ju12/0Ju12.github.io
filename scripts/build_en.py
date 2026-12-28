@@ -173,7 +173,7 @@ def main():
     env.filters["hl"] = build.highlight_numbers
     layout = (data.get("site") or {}).get("layout", "showcase")
     out = {
-        "en.html": env.get_template(f"layouts/{layout}.html.j2").render(alt_lang={"url": "onepage.html", "label": "KO", "code": "ko"}, **data),
+        "en.html": env.get_template(f"layouts/{layout}.html.j2").render(alt_lang={"url": "index.html", "label": "KO", "code": "ko"}, **data),
         "resume-en.html": env.get_template("resume.html.j2").render(**data),
         "resume-1page-en.html": env.get_template("resume-1page.html.j2").render(**data),
     }

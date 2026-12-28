@@ -1,7 +1,8 @@
-"""첫 화면 — 포트폴리오를 3D 관제실로 보여 주는 docs/index.html, 그 안에서 여는 지구본 docs/globe/
+"""포트폴리오를 3D 관제실로 보여 주는 docs/room.html (첫 화면에서 팝업으로 열림), 그 안에서 여는 지구본 docs/globe/
 
 build.py 가 부릅니다. 글과 수치는 새로 쓰지 않고 data/*.yaml 에서 뽑아 docs/control/content.json · docs/globe/content.json 으로 냅니다.
-한 장으로 보는 사이트는 docs/onepage.html 이고, 예전 주소 docs/control/ 는 첫 화면으로 넘깁니다.
+첫 화면은 한 장으로 보는 docs/index.html 이고, 예전 주소 docs/control/ 는 첫 화면에서 관제실 팝업을 열고 docs/onepage.html 은 첫 화면으로 넘깁니다.
+첫 화면의 관제실 창 그림 control/card.webp 는 빌드할 때 still.webp 로 다시 만듭니다.
 3D를 못 그리는 기기에는 still·still_dim.webp 를 대신 보여 줍니다.
 그림(day·glow·aux·still·scr/*.webp)은 미리 만들어 둔 파일이라, 벽 화면 속 그래프는 yaml 을 고쳐도 바뀌지 않습니다.
 가운데 '동아시아 지진' 벽만 배포할 때마다 scripts/quake_wall.py 가 새 자료로 다시 그립니다.
@@ -14,11 +15,31 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA, DOCS = ROOT / "data", ROOT / "docs"
-MOVED = """<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>관제실</title><meta name="robots" content="noindex">
-<link rel="canonical" href="https://0ju12.github.io/"><script>location.replace('../'+location.search+location.hash)</script><meta http-equiv="refresh" content="1; url=../"></head>
-<body><p>관제실은 이제 <a href="../index.html">첫 화면</a>에서 열립니다.</p></body></html>
+
+
+def moved(title, home, plain="", start=""):
+    """옮긴 주소에 두는 작은 페이지. 물음표·# 뒤를 그대로 달고 home 으로 넘김. start: # 이 없을 때 붙일 것, plain: 자바스크립트가 없을 때 갈 곳"""
+    return f"""<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title}</title><meta name="robots" content="noindex">
+<link rel="canonical" href="https://0ju12.github.io/{plain}"><script>location.replace('{home}'+location.search+(location.hash||'{start}'))</script><noscript><meta http-equiv="refresh" content="0; url={home}{plain}"></noscript></head>
+<body><p><a href="{home}{plain or 'index.html'}">{title} 열기</a></p></body></html>
 """
+
+
+def card(room):
+    """첫 화면의 관제실 창 그림: 관제실 정지 그림에 네오의 빛을 얹어 줄임. Pillow 가 없으면 저장해 둔 그림을 그대로 씀"""
+    try:
+        from PIL import Image, ImageChops
+    except ImportError:
+        return
+    x, y, r = json.loads((DATA / "control_scene.json").read_text(encoding="utf-8"))["quads"]["neo"]
+    im = Image.open(room / "still.webp").convert("RGB")
+    w, h = im.size
+    d = round(2 * r * w)
+    neo, light = Image.open(room / "neo.webp").convert("RGB").resize((d, d), Image.LANCZOS), Image.new("RGB", im.size)
+    light.paste(neo, (round(x * w) - d // 2, round(y * h) - d // 2))
+    im = ImageChops.screen(im, light)
+    im.crop((0, 30, w, 30 + w * 5 // 8)).resize((960, 600), Image.LANCZOS).save(room / "card.webp", "WEBP", quality=82, method=6)
 
 
 def first(text):
@@ -74,7 +95,7 @@ def source(top=""):
         dict(h="수상 · 자격", items=[dict(name=a["name"], text=f"{a['org']} · {a['date']}") for a in P["awards"] + P["certifications"]]),
         dict(h="일하는 방식", items=[dict(name=w.split(":", 1)[0], text=w.split(":", 1)[1].strip()) for w in P["workstyle"]]),
         dict(h="기술", items=[dict(name=s["category"], text=" · ".join(s["items"])) for s in P["skills"]]),
-    ], links=[dict(label="이력서", url=top + "cv.html"), dict(label="한 장으로 보기", url=top + "onepage.html")])
+    ], links=[dict(label="이력서", url=top + "cv.html"), dict(label="포트폴리오 첫 화면", url=top + "index.html")])
     return SimpleNamespace(P=P, SH=SH, MAP=MAP, acts=acts, prj=prj, project=project, rows=rows, theme=theme, metric=metric, place=place,
                            papers=papers, me=me, top=top)
 
@@ -189,7 +210,9 @@ def build(env, data):
     S = data.get("showcase") or {}
     shown = {x.get("project") for t in S.get("themes") or [] for x in t.get("rows") or []} | {x.get("project") for x in S.get("others") or []}
     rest = [p for a in data["activities"] for p in a.get("projects") or [] if p["id"] not in shown]
-    (DOCS / "index.html").write_text(env.get_template("control.html.j2").render(
-        ids=[x["id"] for x in c["screens"]] + ["me"], rest_projects=rest, **data), encoding="utf-8")
-    (room / "index.html").write_text(MOVED, encoding="utf-8")
+    (DOCS / "room.html").write_text(env.get_template("control.html.j2").render(
+        rest_projects=rest, **data), encoding="utf-8")
+    (room / "index.html").write_text(moved("3D 관제실", "../", "room.html", "#room"), encoding="utf-8")
+    (DOCS / "onepage.html").write_text(moved("포트폴리오", "./"), encoding="utf-8")
+    card(room)
     (glb / "index.html").write_text(env.get_template("globe.html.j2").render(stops=g["stops"], spots=g["spots"], **data), encoding="utf-8")

@@ -43,9 +43,9 @@ except ImportError:
     warnings.append("pypdf 가 없어 이력서 쪽수를 확인하지 못했습니다 (pip install pypdf)")
 
 # 3) 꼭 있어야 하는 파일
-for rel in ["index.html", "onepage.html", "en.html", "resume.pdf", "portfolio.pdf", "resume-en.pdf", "og.png", "og-en.png", "favicon.svg",
+for rel in ["index.html", "room.html", "onepage.html", "en.html", "resume.pdf", "portfolio.pdf", "resume-en.pdf", "og.png", "og-en.png", "favicon.svg",
             "apple-touch-icon.png", "study/index.html", "private/index.html", "search.json", "search-en.json",
-            "control/content.json", "control/app.js", "control/still.webp", "control/still_dim.webp", "control/neo.webp", "control/index.html",
+            "control/content.json", "control/app.js", "control/still.webp", "control/still_dim.webp", "control/neo.webp", "control/card.webp", "control/index.html",
             "globe/content.json", "globe/app.js", "globe/day_4k.webp", "globe/lights_4k.webp", "globe/relief.webp", "globe/lines.bin", "globe/still.webp"]:
     if not (DOCS / rel).exists():
         errors.append(f"필수 파일 없음: {rel}")
@@ -53,7 +53,7 @@ if not list((DOCS / "projects").glob("*.html")):
     errors.append("프로젝트 상세 페이지(docs/projects/*.html)가 없습니다")
 
 # 4) 링크 미리보기(Open Graph) 태그
-for rel in ["index.html", "en.html", "onepage.html", "globe/index.html", "marble/index.html", "popup/index.html"] + [f"projects/{p.name}" for p in (DOCS / "projects").glob("*.html")]:
+for rel in ["index.html", "en.html", "room.html", "globe/index.html", "marble/index.html", "popup/index.html"] + [f"projects/{p.name}" for p in (DOCS / "projects").glob("*.html")]:
     html = (DOCS / rel).read_text(encoding="utf-8") if (DOCS / rel).exists() else ""
     for prop in ["og:title", "og:description", "og:image"]:
         if f'property="{prop}"' not in html:
@@ -72,7 +72,7 @@ for f in [DOCS / "en.html"] + sorted((DOCS / "projects").glob("*-en.html")):
 #    2026-11-18: 다른 워크플로가 Pages 를 다시 배포하며 /warehouse/ 가 몇 시간 동안 404 였는데 아무 점검에도 걸리지 않았음
 if os.environ.get("CHECK_LIVE", "1") != "0":
     import urllib.request
-    live = sorted(set(re.findall(r'href="(https://0ju12\.github\.io/data-projects/[^"#?]*)"', (DOCS / "onepage.html").read_text(encoding="utf-8"))))
+    live = sorted(set(re.findall(r'href="(https://0ju12\.github\.io/data-projects/[^"#?]*)"', (DOCS / "index.html").read_text(encoding="utf-8"))))
     for url in live:
         try:
             with urllib.request.urlopen(urllib.request.Request(url, method="HEAD", headers={"User-Agent": "site-check"}), timeout=15) as r:

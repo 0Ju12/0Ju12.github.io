@@ -2,7 +2,7 @@
 """data/portfolio.yaml 하나로 모든 포트폴리오 결과물을 생성합니다.
 
 생성물
-  docs/index.html   첫 화면 3D 관제실 · docs/onepage.html 한 장으로 보는 포트폴리오 (GitHub Pages로 배포)
+  docs/index.html   첫 화면 포트폴리오 · docs/room.html 그 안에서 팝업으로 여는 3D 관제실 (GitHub Pages로 배포)
   docs/resume.html  인쇄용 이력서 (scripts/pdf.js 로 PDF 변환)
   out/notion.md     노션에 붙여넣을 포트폴리오 문서
   out/profiles.md   LinkedIn·원티드·리멤버용 프로필 문구
@@ -354,7 +354,7 @@ def _plain(md_text):
 def search_index(data, en=False):
     """'포트폴리오에 질문하기'용 문단 색인 → docs/search.json (영문 search-en.json). 브라우저에서 BM25로 검색."""
     sfx = "-en" if en else ""
-    home = "en.html" if en else "onepage.html"
+    home = "en.html" if en else "index.html"
     L = (lambda ko, e: e if en else ko)
     out = []
     def add(text, title, url, sec):
@@ -438,7 +438,7 @@ def analytics():
 def sitemap(data):
     """검색 노출용 docs/sitemap.xml · docs/robots.txt (잠긴 이력서·강의 노트는 제외)"""
     base = "https://0ju12.github.io/"
-    urls = ["", "onepage.html", "globe/", "marble/", "popup/", "en.html"]
+    urls = ["", "room.html", "globe/", "marble/", "popup/", "en.html"]
     for g in data.get("featured") or []:
         for sp in g.get("projects") or []:
             urls += [f"projects/{sp['id']}.html", f"projects/{sp['id']}-en.html"]
@@ -548,6 +548,8 @@ def main():
             env.get_template("post.html.j2").render(post=post, **data), encoding="utf-8")
     if data["trend_posts"]:
         (DOCS / "posts" / "ai-trend.html").write_text(env.get_template("trend.html.j2").render(**data), encoding="utf-8")
+    import control_room
+    data["room_ids"] = [x["id"] for x in control_room.content()["screens"]] + ["me"]
     site_tpl = env.get_template("site.html.j2")
     theme = (data.get("site") or {}).get("theme", "minimal")
     layout = (data.get("site") or {}).get("layout")  # stack (templates/layouts/)
@@ -555,7 +557,7 @@ def main():
         html = env.get_template(f"layouts/{layout}.html.j2").render(alt_lang={"url": "en.html", "label": "EN", "code": "en"}, **data)
     else:
         html = site_tpl.render(theme=theme, **data)
-    (DOCS / "onepage.html").write_text(html, encoding="utf-8")   # 한 장으로 보기. 첫 화면(index.html)은 control_room.py 가 만듦
+    (DOCS / "index.html").write_text(html, encoding="utf-8")   # 첫 화면. 팝업으로 여는 관제실(room.html)은 control_room.py 가 만듦
     # 디자인 비교용 미리보기: python3 scripts/build.py --previews  → docs/design-<테마>.html
     for t in [] if "--previews" not in sys.argv else sorted(x.stem for x in (TEMPLATES / "themes").glob("*.css")):
         (DOCS / f"design-{t}.html").write_text(site_tpl.render(theme=t, **data), encoding="utf-8")
@@ -591,7 +593,7 @@ def main():
                   highlights=v.get("highlights") or data["highlights"], skills=v.get("skills") or data["skills"],
                   variant_label=v.get("label"))
         (DOCS / f"resume-{key}.html").write_text(env.get_template("resume-1page.html.j2").render(**vd), encoding="utf-8")
-    import control_room   # 첫 화면(3D 관제실) docs/index.html · 지구본 docs/globe/
+    # 3D 관제실 docs/room.html · 지구본 docs/globe/
     control_room.build(env, data)
     import stage_pages   # 같은 내용의 다른 모습: 구슬 기계 docs/marble/ · 팝업북 docs/popup/
     stage_pages.build(env, data)

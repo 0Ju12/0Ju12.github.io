@@ -3,7 +3,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, tall = () =>
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = t => t * t * (3 - 2 * t);
 const LITE_ = 1.0e6, FULL_ = 1.35e6, ASP = 1.3;   // ASP: 방 그림의 가로세로 비
 
-/* 이 파일 옆에 있는 그림들. 페이지는 docs/index.html 에서 열림 */
+/* 이 파일 옆에 있는 그림들. 페이지는 docs/room.html 이고, 첫 화면에서는 팝업(iframe) 안에 열림 */
 const file = u => new URL(u, import.meta.url).href;
 
 /* ── 받기 ── */
@@ -29,7 +29,7 @@ function close() { $('#sheet').classList.remove('on'); }
 
 /* ── 주소 ── #quake 처럼 보던 자리를 주소에 남겨, 뒤로 가기가 한 겹씩 닫게 함: '' → #quake → #quake-more, 그리고 #all · #globe */
 const here = () => decodeURIComponent(location.hash.slice(1)), up = h => h.endsWith('-more') ? h.slice(0, -5) : '';
-function nav(h, swap) { const was = here(); if (h === was) return; const u = h ? '#' + h : location.pathname + location.search; if (swap || (was && !h.startsWith(was) && h !== 'all' && h !== 'globe')) history.replaceState(history.state, '', u); else history.pushState({ in: 1 }, '', u); route(); }
+function nav(h, swap) { const was = here(); if (h === was) return; const u = h ? '#' + h : location.pathname + location.search; if (swap || (was && !h.startsWith(was) && h !== 'all' && h !== 'globe')) history.replaceState(history.state, '', u); else history.pushState({ in: (history.state?.in || 0) + 1 }, '', u); route(); }   // in: 이 안에서 쌓은 기록 수. 팝업을 닫을 때 그만큼 되돌림
 function shut() { if (history.state?.in) history.back(); else nav(up(here()), true); }
 function home() { const h = here(); if (h && !h.endsWith('-more') && history.state?.in) history.back(); else nav('', true); }
 let shown = '';
@@ -48,6 +48,9 @@ for (const a of toc) a.onclick = e => { e.preventDefault(); $(a.hash).scrollInto
 if (toc.length && globalThis.IntersectionObserver) { const io = new IntersectionObserver(es => { for (const x of es) if (x.isIntersecting) for (const a of toc) { const on = a.hash === '#' + x.target.id; a.classList.toggle('on', on); if (on && tall()) a.parentNode.scrollTo({ left: a.offsetLeft - 60, behavior: 'smooth' }); } }, { root: $('#all'), rootMargin: '-20% 0px -70% 0px' }); for (const a of toc) io.observe($(a.hash)); }
 const UNDER = ['main', '#top', '#gauge'], covered = () => shown === 'all' || shown === 'globe' && (!gl || k >= 1);
 addEventListener('popstate', route);
+/* 팝업 안에서: 포트폴리오로 가는 링크는 새로 열지 않고 팝업을 닫음 */
+const inside = parent !== window, leave = go => { if (inside) parent.postMessage({ room: 'close', go }, location.origin); }, front = new URL('../', import.meta.url).href;
+if (inside) addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return; const [u, h] = a.href.split('#'); if (u === front || u === front + 'index.html') { e.preventDefault(); leave(h ? '#' + h : ''); } });
 for (const a of document.querySelectorAll('a[href="#all"],a[href="#globe"]')) a.onclick = e => { e.preventDefault(); nav(a.hash.slice(1)); };
 for (const b of document.querySelectorAll('[data-shut]')) b.onclick = shut;
 for (const a of document.querySelectorAll('#all a[href="globe/"]')) a.onclick = e => { e.preventDefault(); nav('globe', true); };
@@ -55,7 +58,7 @@ addEventListener('message', e => { if (e.origin === location.origin && e.data ==
 $('#x').onclick = shut; $('#veil').onclick = shut;
 addEventListener('keydown', e => {
   if (covered()) { if (e.key === 'Escape') shut(); return; }
-  if (!isOpen()) { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k && D) step(k); if (e.key === 'Escape' && D && at !== 'home') home(); return; }
+  if (!isOpen()) { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k && D) step(k); if (e.key === 'Escape') { if (D && at !== 'home') home(); else leave(); } return; }
   if (e.key === 'Escape') shut(); if (e.key === 'Tab') { const f = [...$('#panel').querySelectorAll('button,a[href]')], a = document.activeElement; if (e.shiftKey && (a === f[0] || a === $('#body'))) { f.at(-1).focus(); e.preventDefault(); } else if (!e.shiftKey && a === f.at(-1)) { f[0].focus(); e.preventDefault(); } }
 });
 const pick = i => i === 'home' ? home() : nav(i);
