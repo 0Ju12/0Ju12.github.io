@@ -2,7 +2,7 @@
 name: Check NEO prep move
 on:
   pull_request:
-    paths: ["docs/neo/**", "docs/prep/**", "scripts/study.py", "templates/study_lock.html.j2", "tests/*prep*", ".github/workflows/neo-prep.yml"]
+    paths: ["docs/neo/**", "docs/prep/**", "scripts/study.py", "templates/study_lock.html.j2", "templates/interview/desk-bridge.js.j2", "templates/interview/boj-import.js.j2", "templates/prep/**", "tests/*prep*", ".github/workflows/neo-prep.yml"]
 permissions:
   contents: read
 jobs:
@@ -20,6 +20,12 @@ jobs:
       - run: npm install --no-save playwright@1.47.2 && npx playwright install --with-deps chromium
       - run: python tests/render_prep_move_fixture.py
       - run: node tests/neo-prep-browser.mjs
+      - name: 함께 바뀐 준비 화면 검사 (배포 때와 같은 것)
+        run: |
+          python tests/render_interview_fixture.py
+          node tests/interview-browser.cjs
+          node tests/desk-bridge-browser.cjs
+          node tests/desk-browser.cjs
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: prep-move, path: work/prep-move/*.png, retention-days: 3 }

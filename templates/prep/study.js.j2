@@ -113,10 +113,10 @@ function b64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0
 function loadIdx(){
   if(idxP)return idxP;
   idxP=(async function(){
-    if(IN_NEO){IDX=await (await fetch('search.enc.json')).json();return IDX}   // 네오 안: 이미 풀린 색인
     var K='study-key:'+D.salt,raw=null;try{raw=sessionStorage.getItem(K)||localStorage.getItem(K)}catch(_){}
-    if(!D.salt||!raw)throw new Error('nokey');
     var box=await (await fetch('search.enc.json',{cache:'no-cache'})).json();
+    if(!box.ct){IDX=box;return IDX}   // 네오 안: 이미 풀린 색인
+    if(!D.salt||!raw)throw new Error('nokey');
     var key=await crypto.subtle.importKey('raw',b64(raw),'AES-GCM',false,['decrypt']);
     var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(box.iv)},key,b64(box.ct));
     if(box.gz){var st=new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'));pt=await new Response(st).arrayBuffer()}

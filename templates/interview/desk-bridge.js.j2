@@ -5,7 +5,7 @@
    Framed by the desk, records are also mirrored to the desk server; opened by it, it can hand over a copy. */
 var DESK_BRIDGE=(function(){
  var ADDR='personal-assistant.port8501',DEFAULT='https://humble-tribble-x544gwrrjgrg2vq75.github.dev/',INBOX='prep-haewon-inbox',MAX_ITEMS=30,MAX_TEXT=20000;
- var HERE=/^\/prep\//.test(location.pathname)?'/prep/':'/study/';   // the same page, inside NEO on the phone
+ var HERE=(/^\/(prep|preparation)\//.exec(location.pathname)||['/study/'])[0];   // the same page, inside NEO on the phone or the PC
  var peer=null,timer=null,mirror=null,embedded=false;
  try{embedded=window.parent!==window&&window.parent.location.origin===location.origin}catch(_){}
  function deskOrigin(){var v=DEFAULT;try{v=localStorage.getItem(ADDR)||DEFAULT}catch(_){}
