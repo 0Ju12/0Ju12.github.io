@@ -137,6 +137,12 @@
       <p id="doc-meta" class="muted"></p>
       <article id="doc-text"></article>
     </section>
+    <section id="view-report" hidden>
+      <p class="back"><a href="#lab/lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>실험실</a></p>
+      <h2 id="report-title"></h2>
+      <p id="report-meta" class="muted"></p>
+      <article id="report-body"></article>
+    </section>
     <section id="view-lab" hidden>
       <div class="switch" role="tablist" aria-label="실험실 메뉴">
         <button type="button" role="tab" id="tab-lab" aria-controls="lab-panel" aria-selected="true">상황</button>
@@ -150,6 +156,7 @@
         <dl id="lab-facts" class="facts"></dl>
         <section id="lab-needs" hidden><h2>실험을 돌리려면 남은 것</h2><ul id="lab-needs-list" class="needs"></ul></section>
         <section id="lab-now" hidden><h2>지금 도는 실험</h2><ul id="lab-now-list" class="runs"></ul></section>
+        <section id="lab-reports" hidden><h2>실험 보고서</h2><p id="lab-reports-note" class="muted"></p><ul id="lab-reports-list" class="list"></ul></section>
         <section><h2>지난 결과</h2><ul id="lab-past-list" class="runs"></ul><p id="lab-past-note" class="muted" hidden>통과는 AI가 짠 시험을 통과했다는 뜻이에요. 처음 목표를 이뤘는지는 PC에서 직접 확인해 주세요.</p></section>
         <section><h2>후보 자동 수집</h2><ul id="lab-collect" class="runs"></ul></section>
       </div>
@@ -162,6 +169,7 @@
       </div>
       <div id="radar" role="tabpanel" aria-labelledby="tab-radar" hidden>
         <section class="watch-head"><h2 id="watch-title"></h2><p id="watch-text"></p></section>
+        <section id="period-youtube" class="period" aria-label="유튜브 수집 기간" hidden></section>
         <section id="watch-done" hidden><h2>분석한 영상</h2><ul id="videos-done" class="list"></ul></section>
         <section class="scope"><svg id="scope" viewBox="0 0 360 300" role="group" aria-label="분야와 날짜로 놓은 새 영상"></svg><div id="scope-pick" aria-live="polite"></div></section>
         <h2 id="watch-list">새 영상</h2>
@@ -172,6 +180,7 @@
       <div id="github" role="tabpanel" aria-labelledby="tab-github" hidden>
         <ul id="github-brief" class="brief" hidden></ul>
         <p id="github-none" class="muted" hidden>AI가 쓴 오늘의 요약은 아직 없어요. 궁금한 저장소는 아래에서 분석을 맡겨 보세요.</p>
+        <section id="period-github" class="period" aria-label="GitHub 수집 기간" hidden></section>
         <div id="spans" class="chips" role="group" aria-label="순위 기준"></div>
         <ol id="repos" class="ranks"></ol>
         <h2>오늘 별이 늘어난 언어</h2><div id="languages" class="bars"></div>

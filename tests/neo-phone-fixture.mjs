@@ -35,7 +35,7 @@ export function records(now = Date.now(), { on = true, seen = 40, lab = 'idle' }
     prep: { calendar: { [today]: { due: [], jobs: 3, posts: 0, practice: 4 }, [later(2)]: { due: ['예시전력'], jobs: 0, posts: 1, practice: 0 } }, picks: [{ q: '정규화를 왜 하나요?', why: '틀린 적 있음', c: '전문지식' }], weakness: [{ c: '프로젝트', due: 2, rate: .4, solid: 12, total: 40, tried: 20 }, { c: '전문지식', due: 0, rate: 0, solid: 0, total: 96, tried: 0 }], goals: ['상반기 데이터 엔지니어 입사'], posts: [1, 2, 3, 4].map(i => post(i)) },
     skills: Array.from({ length: 6 }, (_, i) => ({ name: '저장한 스킬 ' + (i + 1), task: '연습 상황을 하나 정하고 답을 만든 뒤 확인할 질문을 남겨 주세요.', mode: 'codex', web: false, routine: i ? null : { label: '매일 08:00', enabled: true, next_run: at(-600) } })),
   };
-  if (lab !== 'old') { desk.lab = labRecord(at, lab); desk.usage = usageRecord(now); }
+  if (lab !== 'old') { desk.lab = labRecord(at, lab); desk.usage = usageRecord(now); desk.collect = collectRecord(kst, at, lab); }
   const search = { v: 1, all: true, items: [{ k: '업무', id: 41, t: '이번 주 배운 것 요약', x: '윈도우 함수와 누적 합계를 다시 정리했어요.', d: today }, { k: '위키', id: 'w1', t: '재실행해도 안전한 적재', x: '같은 날짜를 두 번 넣어도 결과가 같아야 해요.', d: kst(1440 * 40) }, { k: '메모', id: 'n1', t: '포트폴리오 그림 순서', x: '관제실 다음에 연구를 둔다.', d: today }] };
   const career = { v: 1, generated_at: at(240), policy: { min_annual_krw: 9000000, preferred_annual_krw: 10000000 }, postings: [1, 2, 3, 4, 5].map(i => ({ ...post(i), id: String(i), status: 'open', eligible: true, salary_basis: i === 3 ? 'unknown' : 'fixed_annual', salary_min_krw: 10000000 })) };
   const results = Object.fromEntries(jobs.map(j => [j.id, { ...j, task: j.task + '\n표와 근거를 함께 보여 주세요.', cut: false, result: j.state === 'done' ? '## 결론\n재실행해도 **중복이 생기지 않게** 하려면 키를 먼저 정해요.\n\n- 날짜별로 지우고 다시 넣기\n- 키로 덮어쓰기\n\n```\nmerge into t using s on t.id = s.id when matched then update set v = s.v when not matched then insert values (s.id, s.v)\n```' : '' }]));
@@ -46,8 +46,22 @@ function usageRecord(now) {
   return [{ id: 'codex', name: 'ChatGPT', accounts: a([{ label: '5시간', used: 62, resets_at: s + 5400 }, { label: '주간', used: 18.4, resets_at: s + 300000 }]) },
     { id: 'claude', name: 'Claude', accounts: a([{ label: '5시간', used: 93, resets_at: s + 2400 }, { label: '주간', used: 75, resets_at: s + 200000 }]) }];
 }
+// What lab_reports.py sends: one that ran, one the owner merged, one whose test could not run.
+function labReportRecords() {
+  const base = { source: 'GitHub', url: 'https://github.com/sample-lab/tiny-etl', verdict: '', about: '표에서 빠진 값을 찾는 작은 도구를 예제 표에 써 봤어요.', question: '규칙 몇 개면 빠진 값을 모두 찾는지', measures: [], facts: [], told: [], limits: [], apply: '', guess: '', why_not: '', pr: '', learned: true };
+  return [
+    { ...base, id: '2026-12-27-gh-tiny-etl', title: '빠진 값을 찾는 도구 시험', day: '2026-12-27', result: 'pass', verdict: '채택', conclusion: '만든 코드가 시험을 통과했어요. 잰 값: 검출률 9/10건, 오탐 1건.', measures: [['검출률', '9/10건'], ['오탐', '1건']], facts: [['확인', '시험을 내 파일과 떼어 놓은 공간에서 돌렸고, 7개가 모두 통과했어요.']], told: ['규칙을 늘리면 더 찾을 수 있다고 봅니다.'], limits: ['날짜 형식이 섞인 표는 아직 보지 않았어요.'], apply: '연습용 적재 점검', pr: 'https://github.com/sample-lab/lab/pull/7' },
+    { ...base, id: '2026-12-20-merged-sample', title: '병합한 연습 실험', day: '2026-12-20', result: 'merged', verdict: '보류', conclusion: '더 확인한 뒤에 쓸지 정하기로 했어요.', facts: [['기록', '같은 입력이면 늘 같은 그림이 나와요.']] },
+    { ...base, id: '2026-12-19-not-run', title: '시험을 돌리지 못한 연습 실험', day: '2026-12-19', result: 'skip', conclusion: '코드는 만들었지만 시험을 돌리지 못했어요. 되는지는 아직 몰라요.', why_not: '시험을 돌리지 못해서 배울 결과가 없어요.', learned: false },
+  ];
+}
 function labRecord(at, lab) {
   return lab === 'busy'
-    ? { v: 1, auto: { on: true, min_score: 4 }, needs: [], collect: [{ id: 'youtube', name: 'YouTube', ok: true, last: at(240), next: at(-60), paused: false }, { id: 'github', name: 'GitHub', ok: true, last: at(180), next: at(-1260), paused: false }], totals: { analysed: 3, experiments: 5 } }
+    ? { v: 1, auto: { on: true, min_score: 4 }, needs: [], collect: [{ id: 'youtube', name: 'YouTube', ok: true, last: at(240), next: at(-60), paused: false }, { id: 'github', name: 'GitHub', ok: true, last: at(180), next: at(-1260), paused: false }], totals: { analysed: 3, experiments: 5 }, reports: labReportRecords() }
     : { v: 1, auto: { on: false, min_score: 0 }, needs: ['models', 'git', 'sandbox'], collect: [{ id: 'youtube', name: 'YouTube', ok: true, last: at(240), next: at(-60), paused: false }, { id: 'github', name: 'GitHub', ok: false, last: at(180), next: at(-1260), paused: false }], totals: { analysed: 0, experiments: 0 } };
+}
+function collectRecord(kst, at, lab) {
+  const days = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [kst(i * 1440), i < 14 ? 5 : 2]));
+  return { youtube: { choice: lab === 'busy' ? { days: 30 } : null, label: lab === 'busy' ? '최근 1개월' : '', from: kst(29 * 1440), to: kst(0), waiting: 70, days },
+    github: { choice: { days: 7 }, label: '최근 1주', from: kst(6 * 1440), to: kst(0), next: at(-1260) } };
 }
