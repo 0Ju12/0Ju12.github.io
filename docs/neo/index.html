@@ -15,6 +15,7 @@
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="neo.css">
+<link rel="stylesheet" href="guide.css">
 </head>
 <body>
 <header class="top">
@@ -53,6 +54,7 @@
         <div class="status" role="status"><b id="doing"></b><span id="doing-line"></span><small id="day-text"></small></div>
         <p class="seats" aria-label="일하는 모델"><span class="seat gpt">ChatGPT</span><span class="seat claude">Claude</span><span class="seat gemini">Gemini</span></p>
         <form id="quick"><input id="quick-task" aria-label="맡길 일" placeholder="무엇을 맡길까요?" autocomplete="off" enterkeyhint="next" maxlength="12000"><button aria-label="요청서 쓰기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6 18.5 12l-6 6"/></svg></button></form>
+        <p class="to-guide"><a href="#guide">맡길 수 있는 일을 그림으로 보기</a></p>
       </section>
       <a class="alert" id="stuck" href="#jobs" hidden><b id="stuck-title"></b><span id="stuck-why"></span></a>
       <section class="phone-focus" id="phone-focus" aria-labelledby="phone-focus-title" hidden>
@@ -107,10 +109,12 @@
         <button id="send">네오에게 보내기</button>
       </form>
       <p id="ask-note" class="note" role="status"></p>
+      <p class="to-guide"><a href="#guide">무엇을 맡길 수 있는지 그림으로 보기</a></p>
       <div id="skill-box" hidden><h2 id="skill-label">저장한 스킬로 시작하기</h2><div id="skills" class="cards" role="group" aria-labelledby="skill-label"></div></div>
       <h2>보낸 요청</h2><ul id="asked" class="list"></ul>
       <div id="routine-box" hidden><h2>루틴</h2><ul id="routines" class="list"></ul></div>
     </section>
+    <section id="view-guide" aria-label="할 수 있는 일" hidden></section>
     <section id="view-notes" hidden>
       <form class="jot" data-jot><textarea rows="1" maxlength="1000" aria-label="새 메모" placeholder="떠오른 생각을 한 줄로"></textarea><button>남기기</button></form>
       <p id="notes-line" class="muted" role="status"></p>

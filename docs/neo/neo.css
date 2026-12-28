@@ -57,6 +57,7 @@ button:active{filter:brightness(.88)}button:disabled{opacity:.5}button.quiet{col
 #stage[data-presence=compact] .core{grid-row:1/3;width:72px;min-width:0;margin:0}#stage[data-presence=compact] :is(#day,.turn,.seats){display:none}#stage[data-presence=compact] .rim{stroke-width:4;r:150px}#stage[data-presence=compact] #neo{left:5%;top:5%;width:90%}
 #stage[data-presence=compact] .status{justify-items:start;margin:0;padding-right:44px;text-align:left}#stage[data-presence=compact] .status b{font-size:18px}#stage[data-presence=compact] .status span{font-size:15px}#stage[data-presence=compact] #quick{grid-column:1/-1;margin-top:12px}
 
+.to-guide{margin:4px 0 0;text-align:center}.to-guide a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;text-decoration:none}
 .alert{display:block;margin:18px 0 0;padding:13px 16px;border-radius:14px;background:rgb(255 156 144/.12);color:var(--text);font-size:15px;line-height:1.5;text-decoration:none}.alert b,.alert span{display:block}.alert b{color:var(--bad)}.alert span{color:#d9c3c0;font-size:14.5px}
 .phone-focus h2{margin-top:28px}
 .today{list-style:none;margin:0;padding:0}.today a{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:14px;min-height:62px;padding:8px 0;color:inherit;text-decoration:none}.today li+li{border-top:1px solid var(--line)}

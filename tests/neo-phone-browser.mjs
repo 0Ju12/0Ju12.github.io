@@ -22,7 +22,7 @@ const checks = {
   async 'every screen fits, starts at the top and has touchable controls'() {
     await Promise.all([320, 360, 390, 600].map(async width => {
       const page = await open('busy', { width }); await page.waitForSelector('#phone-focus:visible');
-      for (const at of ['home', 'jobs', 'job/41', 'job/40', 'ask', 'notes', 'search', 'lab', 'lab/research', 'lab/radar', 'lab/github', 'news', 'prep', 'prep/t/cs']) {
+      for (const at of ['home', 'jobs', 'job/41', 'job/40', 'ask', 'notes', 'search', 'lab', 'lab/research', 'lab/radar', 'lab/github', 'news', 'prep', 'prep/t/cs', 'guide', 'guide/research', 'guide/experiment']) {
         await page.go(at);
         const seen = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - innerWidth, top: scrollY,
           small: [...document.querySelectorAll('button,main a,select,nav a')].filter(e => e.offsetParent && !e.closest('#scope,#when-bars,p.muted,article') && e.getBoundingClientRect().height < 38).map(e => e.id || e.textContent.slice(0, 20)) }));
@@ -59,6 +59,21 @@ const checks = {
     assert.ok(room[0] >= head[1] - 1, 'the menu of 준비 stays below the top bar');
     await page.go('home'); page.once('dialog', d => d.accept()); await page.tap('#forget'); await page.waitForSelector('#setup:visible');
     await page.end();
+  },
+  async 'the picture guide shows every job, and one press fills the request'() {
+    const page = await open('normal'); await page.waitForSelector('#phone-focus:visible'); await page.tap('.stage .to-guide a'); await page.waitForSelector('.can-dial');
+    const { JOBS, FIELDS } = await import('../docs/neo/guide.js'); let seen = 0;
+    for (const f of FIELDS) { await page.locator('#can-tab-' + f.id).dispatchEvent('click'); assert.equal(await page.getAttribute('#can-tab-' + f.id, 'aria-selected'), 'true'); seen += await page.locator('.can-job .can-scene').count(); }
+    assert.equal(seen, JOBS.length);
+    for (const j of JOBS) { await page.go('guide/' + j.id); assert.equal(await page.text('.can-title'), j.name); assert.doesNotMatch(await page.text('#view-guide'), /undefined|\[object|NaN/, j.id); }
+    await page.go('guide'); await page.evaluate(() => scrollTo(0, 500)); await page.waitForTimeout(80); await page.go('guide/learn'); assert.equal(await page.evaluate(() => scrollY), 0);
+    await page.go('guide'); assert.ok(await page.evaluate(() => scrollY) > 300, 'back at the same place');
+    await page.go('ask'); await page.fill('#task', '먼저 쓴 말'); await page.go('guide/essay'); await page.tap('.can-go'); await page.waitForSelector('#view-ask:visible');
+    await page.waitForFunction(() => /^먼저 쓴 말\n\n\[지원 회사/.test(document.querySelector('#task').value)); assert.equal(await page.inputValue('#mode'), 'pair');
+    assert.equal(await page.evaluate(() => { const t = document.querySelector('#task'); return t.value.slice(t.selectionStart, t.selectionEnd); }), '[지원 회사와 직무]');
+    await page.go('guide/research'); await page.tap('.can-go'); await page.waitForFunction(() => document.querySelector('#mode').value === 'research'); assert.ok(await page.isChecked('#web'));
+    await page.go('guide/videos'); await page.tap('.can-go'); await page.waitForSelector('#radar:visible'); await page.end();
+    const off = await open('off'); await off.waitForSelector('#phone-focus:visible'); await off.go('guide/essay'); assert.match(await off.text('.can-status'), /PC를 켜면/); await off.go('guide/notes'); assert.match(await off.text('.can-status'), /지금 바로/); await off.end();
   },
   async 'what a real phone meets: no key, old key, PC off, nothing there, slow, dropped'() {
     await Promise.all([

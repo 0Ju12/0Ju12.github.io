@@ -10,6 +10,7 @@ import { drawSearch, drawDoc, giveSearch } from './search.js';
 import { drawRoom, leavePrep } from './practice.js';
 import { drawPeriods, forgetPeriods } from './period.js';
 import { presence } from './look.js';
+import { drawGuide } from './guide.js';
 
 const LOOK = 20000;
 let gate = null, state = null, looked = false, waiting = [], timer = 0, round = 0, session = 0, draft = null, burst = 0;
@@ -217,9 +218,27 @@ function drawDesk(always = true) {
   if (view() === 'lab') drawNews(desk, state, location.hash.split('/')[1], deskSeen);
   if (view() === 'prep') drawPrep(desk, state, briefing(careerRaw));
   if (view() === 'ask') drawSkills(desk, useSkill);
+  if (view() === 'guide') showGuide();
+}
+// 할 수 있는 일: redrawn only when something it says has changed, so an open part and the place on the page stay.
+let guideMark = '', guideAt = 0, guideText = '';
+function showGuide() {
+  const id = location.hash.split('/')[1] || '', pc = pcStatus(state), done = state ? {} : null;
+  for (const j of state?.jobs || []) if (jobKind(j) === 'done') done[j.mode] = (done[j.mode] || 0) + 1;
+  const live = { here: 'phone', pc: pc.on ? 'on' : state?.pc ? 'off' : '', needs: desk?.lab?.needs || null, done }, mark = JSON.stringify([id, live]);
+  if (mark === guideMark) return;
+  guideMark = mark;
+  drawGuide($('#view-guide'), id, live, {
+    start: job => {
+      const typed = $('#task').value.trim(), task = typed && typed !== guideText.trim() ? typed + '\n\n' + job.task : job.task;   // words already typed stay
+      guideText = task; document.dispatchEvent(new CustomEvent('neo:ask', { detail: { task, web: Boolean(job.web), mode: job.mode } }));
+    },
+    open: job => { location.hash = job.open.phone; },
+  });
+  if (!id) scrollTo(0, guideAt);                                             // back from one job: the same place on the map
 }
 async function lookDesk() {
-  if (!gate || !['home', 'lab', 'prep', 'ask'].includes(view()) || Date.now() - deskAt < (view() === 'home' ? 300000 : 60000)) return;
+  if (!gate || !['home', 'lab', 'prep', 'ask', 'guide'].includes(view()) || Date.now() - deskAt < (view() === 'home' ? 300000 : 60000)) return;
   deskAt = Date.now(); const current = gate;
   try {
     const next = await current.desk();
@@ -240,7 +259,10 @@ function useSkill(skill) {
 }
 
 // 분석 맡기기 on a video or a repository: the words are put in the form, sending stays a press of its own.
-document.addEventListener('neo:ask', e => { location.hash = '#ask'; setTimeout(() => useSkill({ ...e.detail, mode: 'debate' })); });
+document.addEventListener('neo:ask', e => { location.hash = '#ask'; setTimeout(() => {
+  useSkill({ mode: 'debate', ...e.detail });
+  const gap = /\[[^\]]+\]/.exec($('#task').value); if (gap) $('#task').setSelectionRange(gap.index, gap.index + gap[0].length);   // the first [part to fill in]
+}); });
 
 // A new collecting period from 실험실 (period.js). It changes a setting on the PC and starts nothing here.
 document.addEventListener('neo:period', async e => {
@@ -301,22 +323,24 @@ async function drawJob(id) {
 
 // ---- moving around and looking again --------------------------------------------------------------------------
 let searchAt = 0;                          // coming back from a find lands on the same place in the list
-addEventListener('scroll', () => { if (gate && !$('#view-search').hidden && view() === 'search') searchAt = scrollY; }, { passive: true });
-const TITLES = { home: '네오', jobs: '업무', job: '업무', ask: '새 요청', lab: '실험실', prep: '준비', notes: '메모', search: '검색', doc: '기록' };
+addEventListener('scroll', () => { if (gate && !$('#view-search').hidden && view() === 'search') searchAt = scrollY; if (gate && location.hash === '#guide' && $('#view-guide').dataset.at === 'all') guideAt = scrollY; }, { passive: true });
+const TITLES = { home: '네오', jobs: '업무', job: '업무', ask: '새 요청', lab: '실험실', prep: '준비', notes: '메모', search: '검색', doc: '기록', guide: '할 수 있는 일' };
 function show() {
-  const id = location.hash.split('/')[1], name = ['home', 'jobs', 'job', 'ask', 'lab', 'prep', 'notes', 'search', 'doc'].includes(view()) ? view() : 'home';
+  const id = location.hash.split('/')[1], name = ['home', 'jobs', 'job', 'ask', 'lab', 'prep', 'notes', 'search', 'doc', 'guide'].includes(view()) ? view() : 'home';
   for (const el of document.querySelectorAll('[id^=view-]')) el.hidden = el.id !== 'view-' + name;
   for (const a of document.querySelectorAll('#tabs a')) {
-    if (a.hash === '#' + ({ job: 'jobs', notes: 'home' }[name] || name)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (a.hash === '#' + ({ job: 'jobs', notes: 'home', guide: 'ask' }[name] || name)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   $('#title').textContent = TITLES[name]; document.body.dataset.view = name; jobMark = '';
   $('#foot').hidden = name !== 'home';
   if (drawRoom(name === 'prep', gate.repo)) $('#view-prep').hidden = true;
   if (name === 'search') $('#find').setAttribute('aria-current', 'page'); else $('#find').removeAttribute('aria-current');
-  scrollTo(0, name === 'search' ? searchAt : 0);
+  if (name !== 'guide') { guideAt = 0; guideMark = ''; }
+  scrollTo(0, name === 'search' ? searchAt : name === 'guide' && !id ? guideAt : 0);
   if (name === 'job') drawJob(id);
   if (name === 'search' || name === 'doc') { giveSearch(index, state); if (name === 'search') { drawSearch(); scrollTo(0, searchAt); if (!$('#q').value) $('#q').focus(); } else drawDoc(id); lookIndex(); }
   drawHomeCareer();drawDesk(); lookDesk(); lookCareer(); lookHaewon();
+  if (name === 'ask' && id === 'saved') $('#skill-box').scrollIntoView({ block: 'center' });
   if (name === 'prep' && ['deadlines','career'].includes(id)) {
     const target = $('#prep-' + id);
     target?.focus({preventScroll:true});
