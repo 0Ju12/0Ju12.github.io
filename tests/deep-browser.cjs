@@ -9,6 +9,7 @@ module.exports=async function(page){
  await go('#/deep','.deep-i');assert.equal(await page.locator('.deep-i').count(),19);
  await page.locator('.deep-t summary').first().click();await fits();await shot('deep-home');
  await go('#/deep/dp-split','#dv-answer');await fits();
+ assert.equal(await page.locator('.cs-fn[hidden]').evaluateAll(x=>x.filter(e=>e.offsetParent).length),0,'쓰지 않는 사람 수 조절이 보임');
  await page.locator('#dv-answer').fill('과거로 배우고 미래로 시험했습니다.');assert.equal(await page.locator('#dv-compare').isVisible(),false);
  await page.locator('#dv-show').click();assert((await page.locator('#dv-compare').innerText()).includes('검증용 답변 예시'));
  await page.locator('[data-more]').first().click();assert.equal(await page.locator('.deep-tail').count(),2);await page.locator('.deep-tail textarea').last().fill('둘째 답');
