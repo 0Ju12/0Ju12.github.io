@@ -1,5 +1,5 @@
 // The 소식 and 준비 screens and the saved skills, drawn from desk.json (phone_desk.py on the PC writes it).
-import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL, researchBriefing, researchDriveBackup, crossSourceView, researchRecommendation, watchView, videoTask, repoTask, repoJob, docFacts, evenMarks } from './core.js';
+import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL, researchBriefing, researchDriveBackup, crossSourceView, researchRecommendation, watchView, videoTask, repoTask, repoJob, docFacts, evenMarks, deadlineRows } from './core.js';
 import { $, node, item, fill, shape, rich } from './dom.js';
 import { drawLab } from './lab.js';
 import {pcCandidates, sourceURL, kstTime, filterCareer, today as koreaDay} from './career.js';
@@ -226,8 +226,9 @@ export function drawPrep(desk, state, career=null) {
   const day = shown.cells.find(c => c.key === chosen);
   $('#month-day').textContent = day ? dayLine(day) : '날짜를 누르면 그날의 마감과 기록이 보여요.';
 
-  const lanes = pipeline(state?.applications || []);
-  $('#apply').replaceChildren(...(lanes.length ? [lane(lanes, today)] : [node('p', '적어 둔 지원 현황이 없어요.', { class: 'muted' })]));
+  const apps = state?.applications || [], ahead = new Set(deadlineRows(state, {}, today).list.map(a => a.id)), lanes = pipeline(apps.filter(a => !ahead.has(a.id)));
+  $('#deadlines').hidden = !ahead.size;                                       // alerts.js draws these: they have a deadline ahead
+  $('#apply').replaceChildren(...(lanes.length ? [lane(lanes, today)] : ahead.size ? [] : [node('p', '적어 둔 지원 현황이 없어요.', { class: 'muted' })]));
   drawCareer('#posts','#posts-status',career,p.posts,today,60);
   $('#prep-note').hidden = Boolean(desk); $('#prep-note').textContent = '연습, 익힘은 ' + EMPTY; $('#prep-desk').hidden = !desk;
   if (!desk) return;

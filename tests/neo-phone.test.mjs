@@ -22,7 +22,7 @@ test('the page is public: only its own scripts, only the GitHub API, nothing pri
   assert.match(html, /frame-src 'self';/);
   assert.match(html, /noindex,nofollow/);
   assert.doesNotMatch(html, /<script(?![^>]*src=)|\son\w+=|\sstyle=/);
-  for (const f of ['index.html', 'app.js', 'core.js', 'look.js', 'dom.js', 'desk.js', 'notes.js', 'search.js', 'haewon.js', 'practice.js', 'prep-store.js']) assert.doesNotMatch(read(f), /github_pat_[A-Za-z0-9]|innerHTML|insertAdjacentHTML/);
+  for (const f of ['index.html', 'app.js', 'core.js', 'look.js', 'dom.js', 'desk.js', 'notes.js', 'search.js', 'haewon.js', 'practice.js', 'prep-store.js', 'alerts.js', 'sw.js']) assert.doesNotMatch(read(f), /github_pat_[A-Za-z0-9]|innerHTML|insertAdjacentHTML/);
 });
 
 test('준비: every tool opens from NEO, odd addresses do not, and each menu name is a real screen', async () => {
@@ -487,4 +487,46 @@ test('experiment reports: only known results, known bases and https links get th
   assert.deepEqual([one.measures, one.told, one.url, one.pr], [[['검출률', '9/10건']], ['AI 설명'], '', 'https://github.com/a/b/pull/1']);
   assert.equal(read1({ learned: 'yes' })[0].learned, false);
   assert.deepEqual([read1({ result: 'amazing' }), read1({ id: '../x' }), read1({ title: null }), core.labReports({ lab: {} }), core.labReports(null)], [[], [], [], [], []]);
+});
+
+test('마감 알림: where this phone stands, and what the list of deadlines says', () => {
+  const { alertStep, deadlineRows, comingDays } = core, now = Date.now(), at = min => new Date(now - min * 60000).toISOString();
+  const state = (more = {}) => ({ capabilities: { due_alerts: true }, alerts: { key: 'k', phones: [] }, requests: [], pc: { on: true, seen: at(0) }, ...more });
+  const yes = { can: true, permission: 'granted' }, own = { want: true, device: 'd1', id: 'push-1', at: now };
+  assert.equal(alertStep(state({ capabilities: {} }), own, yes), 'old');
+  assert.equal(alertStep(null, own, yes), 'old');
+  assert.equal(alertStep(state(), own, { can: false, permission: '' }), 'none');
+  assert.equal(alertStep(state(), own, { can: true, permission: 'denied' }), 'denied');
+  assert.equal(alertStep(state(), {}, yes), 'off');
+  assert.equal(alertStep(state(), own, { can: true, permission: 'default' }), 'off');
+  assert.equal(alertStep(state(), own, yes), 'going');
+  assert.equal(alertStep(state({ alerts: { key: 'k', phones: ['d1'] } }), own, yes), 'on');
+  assert.equal(alertStep(state({ requests: [{ id: 'push-1', error: '안 돼요' }] }), own, yes), 'off');
+  assert.equal(alertStep(state({ requests: [{ id: 'push-1', error: '' }] }), own, yes), 'lost');          // taken once, and the PC has it no more
+  assert.equal(alertStep(state(), { ...own, at: now - 3600e3 }, yes), 'lost');                             // the PC was on and never got it
+  const app = (id, more) => ({ id, name: id, role: '', stage: '준비 중', due: '2027-01-01', time: '23:59', sent: false, ...more });
+  const apps = [app('a'), app('b', { due: '2027-01-31', time: '' }), app('c', { due: '2026-12-20' }), app('d', { due: '' }), { name: 'old', due: '2027-01-05' }];
+  const seen = deadlineRows(state({ applications: apps }), { a: { sent: true, id: 'apply-1' } }, '2026-12-29');
+  assert.deepEqual(seen.list.map(a => [a.id, a.left, a.soon, a.closes, a.sent, a.going]), [['a', 'D-3', true, '1월 1일(금) 23:59까지', true, true], ['b', 'D-33', false, '1월 31일(일), 시각은 공고에 없어요', false, false]]);
+  assert.deepEqual(Object.keys(seen.marks), ['a']);
+  assert.deepEqual(deadlineRows(state({ applications: apps, requests: [{ id: 'apply-1', error: '' }] }), seen.marks, '2026-12-29').marks, {});
+  assert.equal(comingDays({ today: '2026-12-29', upcoming: [{ name: '가', due: '2027-01-01', stage: '준비 중', time: '23:59' }] })[0].text, '준비 중, 23:59까지');
+  assert.equal(requestList({ requests: [{ id: 'push-1', job: null, error: '' }, { id: 'apply-1', job: null, error: '' }] }, ['push-2'], []).length, 0);
+});
+
+test('the part that shows alerts always shows one, opens only this page, and leaves loading alone', async () => {
+  const vm = await import('node:vm'), on = {}, shown = [], did = [];
+  const page = { url: 'https://site.example/neo/index.html#home', postMessage: m => did.push(m), focus: async () => did.push('focus') };
+  let open = [page];
+  vm.runInNewContext(read('sw.js'), { URL, self: { location: { href: 'https://site.example/neo/sw.js' }, addEventListener: (k, f) => { on[k] = f; }, skipWaiting() {},
+    registration: { showNotification: async (title, more) => shown.push({ title, ...more }) }, clients: { matchAll: async () => open, openWindow: async u => did.push(u) } } });
+  assert.equal(on.fetch, undefined);
+  const push = async data => { let work; on.push({ data: data === null ? null : { json: () => JSON.parse(data) }, waitUntil: p => { work = p; } }); await work; return shown.at(-1); };
+  const note = await push(JSON.stringify({ v: 1, title: '예시전력 마감 3일 전', body: '데이터', tag: 'due-1', go: '#prep/deadlines' }));
+  assert.deepEqual([note.title, note.body, note.tag, note.renotify, note.data.go], ['예시전력 마감 3일 전', '데이터', 'due-1', true, '#prep/deadlines']);
+  for (const odd of [null, 'not json', 'null', '{"title":5,"go":"https://evil.example"}']) { const n = await push(odd); assert.match(n.title, /지원 마감/); assert.equal(n.data.go, '#home'); }
+  assert.equal(shown.length, 5);
+  const press = async go => { let work; on.notificationclick({ notification: { close() {}, data: { go } }, waitUntil: p => { work = p; } }); await work; };
+  await press('#prep/deadlines'); assert.equal(JSON.stringify(did), '[{"go":"#prep/deadlines"},"focus"]');
+  open = [{ url: 'https://site.example/' }]; await press('#prep/deadlines'); assert.equal(did.at(-1), 'https://site.example/neo/#prep/deadlines');
 });
