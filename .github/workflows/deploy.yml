@@ -22,7 +22,7 @@ jobs:
         with: { python-version: "3.12" }
       - uses: actions/setup-node@v4
         with: { node-version: "20" }
-      - run: pip install pyyaml jinja2 markdown cryptography pypdf
+      - run: pip install pyyaml jinja2 markdown cryptography pypdf pillow
       - name: Check interview state and recording lifecycle
         run: |
           node --test tests/interview.test.cjs tests/cs-routine.test.cjs tests/cs-figures.test.cjs tests/opic.test.cjs tests/neo-phone.test.mjs tests/neo-prep.test.mjs tests/neo-career.test.mjs
@@ -33,6 +33,8 @@ jobs:
         run: python scripts/ops_record.py
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - name: 첫 화면의 지진 벽 그림을 오늘까지 모은 자료로 새로 그리기 (자료를 못 받으면 저장해 둔 그림을 그대로 씀)
+        run: python scripts/quake_wall.py
       - name: Build site
         run: python scripts/build.py --strict
         env:

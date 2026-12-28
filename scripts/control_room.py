@@ -4,6 +4,7 @@ build.py 가 부릅니다. 글과 수치는 새로 쓰지 않고 data/*.yaml 에
 한 장으로 보는 사이트는 docs/onepage.html 이고, 예전 주소 docs/control/ 는 첫 화면으로 넘깁니다.
 3D를 못 그리는 기기에는 still·still_dim.webp 를 대신 보여 줍니다.
 그림(day·glow·aux·still·scr/*.webp)은 미리 만들어 둔 파일이라, 벽 화면 속 그래프는 yaml 을 고쳐도 바뀌지 않습니다.
+가운데 '동아시아 지진' 벽만 배포할 때마다 scripts/quake_wall.py 가 새 자료로 다시 그립니다.
 """
 import json
 from pathlib import Path

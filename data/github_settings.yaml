@@ -24,7 +24,7 @@ repos:
     homepage: "https://0ju12.github.io/projects/masters.html"
     topics: [geophysics, gravity, magnetics, signal-processing, fft, numpy, python]
   ssafy-thread:
-    private: true   # SSAFY 관통 프로젝트 — 비공개 (2026-11-20 요청)
+    private: true   # 비공개 (2026-11-20 요청)
   heritage-rag-guide:
     description: "국보 입문 가이드 — 국가유산청 오픈API·위키백과 수집 → LangGraph RAG, 답변의 근거 번호를 코드로 검증"
     homepage: "https://0ju12.github.io/projects/heritage.html"
