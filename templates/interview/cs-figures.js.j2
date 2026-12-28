@@ -1,0 +1,58 @@
+/* ---------- CS 그림 (CS 루틴에서 글보다 먼저 보는 단계별 그림) ----------
+   개념 자료의 fig 가 여기 그림 이름. 그림마다 steps:[{cap, draw(n)}].
+   쉬운 순서로 통일: 첫 장면은 일상 비유, 가운데는 한 걸음씩, 마지막은 기억할 것 하나. 한 장면에 한 가지만.
+   폭 360 기준 SVG라 휴대폰에서도 글자가 줄지 않게 글자는 14 이상만 씀. 글자끼리 겹치거나 밖으로 나가면 tests/cs-figures.test.cjs 가 잡음.
+   숫자는 calc 에서 계산. 그림 본체는 cs-figures-(ds|os|net|db|sw).js.j2 가 CS_FIG.add 로 더함. */
+var CS_FIG=(function(){
+ function E(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+ function T(x,y,s,o){o=o||{};return '<text x="'+x+'" y="'+y+'" font-size="'+(o.z||14)+'" text-anchor="'+(o.a||'start')+'" class="f-'+(o.c||'text')+'"'+(o.b?' font-weight="700"':'')+'>'+E(s)+'</text>'}
+ function B(x,y,w,h,c,o){o=o||{};return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(o.r==null?6:o.r)+'" class="b-'+c+'"/>'}
+ function L(x1,y1,x2,y2,c,o){o=o||{};return '<path class="l-'+c+(o.k?' '+o.k:'')+'" d="M'+x1+' '+y1+'L'+x2+' '+y2+'"'+(o.dash?' stroke-dasharray="4 5"':'')+'/>'+(o.head?tip(x2,y2,Math.atan2(y2-y1,x2-x1),c):'')}
+ function tip(x,y,d,c){var p=function(t){return (x-9*Math.cos(d+t)).toFixed(1)+' '+(y-9*Math.sin(d+t)).toFixed(1)};return '<path class="h-'+c+'" d="M'+x+' '+y+'L'+p(.45)+'L'+p(-.45)+'Z"/>'}
+ /* 화살표, 휘어진 화살표(bend 만큼 옆으로) */
+ function A(x1,y1,x2,y2,c,o){o=o||{};return L(x1,y1,x2,y2,c||'ink',{head:1,dash:o.dash})}
+ function C(x1,y1,x2,y2,bend,c){var dx=x2-x1,dy=y2-y1,n=Math.sqrt(dx*dx+dy*dy),cx=(x1+x2)/2-dy/n*bend,cy=(y1+y2)/2+dx/n*bend;return '<path class="l-'+(c||'ink')+'" d="M'+x1+' '+y1+'Q'+cx.toFixed(1)+' '+cy.toFixed(1)+' '+x2+' '+y2+'"/>'+tip(x2,y2,Math.atan2(y2-cy,x2-cx),c||'ink')}
+ function X(x,y){return '<path class="l-bad thick" d="M'+(x-7)+' '+(y-7)+'L'+(x+7)+' '+(y+7)+'M'+(x+7)+' '+(y-7)+'L'+(x-7)+' '+(y+7)+'"/>'}
+ function V(x,y){return '<path class="l-ok thick" d="M'+(x-8)+' '+y+'L'+(x-2)+' '+(y+6)+'L'+(x+9)+' '+(y-7)+'"/>'}
+ function O(x,y,r,c){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" class="b-'+c+'"/>'}
+ var SOLID={ink:1,gold:1,ok:1,bad:1};
+ function fg(c){return SOLID[c]?'on':'text'}
+ /* 글자가 든 상자(여러 줄은 \n), 나란한 칸, 동그란 마디, 사람, 자물쇠, 종이, 표 */
+ function box(x,y,w,h,s,c,o){o=o||{};c=c||'soft';var ls=String(s).split('\n'),z=o.z||14,lh=z+5,y0=y+h/2-(ls.length-1)*lh/2+z*.36;return B(x,y,w,h,c,o)+ls.map(function(t,i){return t?T(x+w/2,+(y0+i*lh).toFixed(1),t,{a:'middle',z:z,c:o.c||(i&&!SOLID[c]?'muted':fg(c)),b:o.b!==0&&!i}):''}).join('')}
+ function cells(x,y,w,h,a,hl){return a.map(function(s,i){return box(x+i*w+1.5,y,w-3,h,s,(hl&&hl[i])||'soft',{r:4})}).join('')}
+ function node(x,y,s,c,r){return O(x,y,r||18,c||'soft')+T(x,y+5,s,{a:'middle',b:1,c:fg(c||'soft')})}
+ function P(x,y,c,name){return O(x,y,9,c)+'<path class="h-'+c+'" d="M'+(x-15)+' '+(y+30)+'Q'+(x-15)+' '+(y+12)+' '+x+' '+(y+12)+'Q'+(x+15)+' '+(y+12)+' '+(x+15)+' '+(y+30)+'Z"/>'+(name?T(x,y+48,name,{a:'middle',b:1,c:c}):'')}
+ function lock(x,y,c,open){return '<path class="l-'+c+' thick" d="M'+(x-7)+' '+y+'V'+(y-8)+'Q'+(x-7)+' '+(y-16)+' '+x+' '+(y-16)+'Q'+(x+7)+' '+(y-16)+' '+(x+7)+' '+(y-8)+(open?'':'V'+y)+'"/>'+B(x-12,y,24,18,c,{r:4})}
+ function doc(x,y,w,h,c){var s=B(x,y,w,h,c||'soft',{r:3});for(var i=0;i<Math.floor((h-12)/9);i++)s+=L(x+6,y+10+i*9,x+w-(i%3===2?14:6),y+10+i*9,'muted');return s}
+ function table(x,y,ws,rows,hl){var s='';rows.forEach(function(r,i){var cx=x;r.forEach(function(v,j){var c=(hl&&(hl[i+','+j]||hl[i]))||(i?'soft':null);if(c)s+=B(cx+1,y+i*28,ws[j]-2,26,c,{r:3});s+=v===''?'':T(cx+ws[j]/2,y+i*28+18,v,{a:'middle',b:!!(hl&&(hl[i+','+j]||hl[i])),c:c?fg(c):'muted'});cx+=ws[j]})});return s}
+ function head(s,c){return T(180,22,s,{a:'middle',b:1,c:c||'text'})}
+ function foot(s,c){return B(14,180,332,32,c?c+'-soft':'soft')+T(180,201,s,{a:'middle',b:1,c:c||'text'})}
+ function ko(n){n=Math.round(n);if(n>=1e8)return (n/1e8).toLocaleString('ko-KR')+'억';if(n>=1e4)return Math.round(n/1e4).toLocaleString('ko-KR')+'만';return n.toLocaleString('ko-KR')}
+
+ var PER_SEC=1e8,calc={
+  half:function(n){return Math.ceil(Math.log2(n))},
+  seconds:function(ops){return ops/PER_SEC},
+  pages:function(rows,perPage){return Math.ceil(rows/perPage)},
+  height:function(rows,fan){var h=1,cap=fan;while(cap<rows){cap*=fan;h++}return h},
+  waits:function(jobs){var t=0,w=0;jobs.forEach(function(j){w+=t;t+=j});return w},
+  scores:function(hit,wrong,missed){var p=hit/(hit+wrong),r=hit/(hit+missed);return {p:p,r:r,f1:2*p*r/(p+r)}},
+  steps:function(n){var a=[1,2];while(a.length<n)a.push(a[a.length-1]+a[a.length-2]);return a}};
+ var F={},H=220,kit={T:T,B:B,L:L,A:A,C:C,X:X,V:V,O:O,P:P,box:box,cells:cells,node:node,lock:lock,doc:doc,table:table,head:head,foot:foot,ko:ko,calc:calc};
+ function add(make){var m=make(kit);for(var k in m)F[k]={h:H,steps:m[k]}}
+ var SIZES=[10,100,1000,10000,100000];
+ function svg(id,i,n){var f=F[id],s=f.steps[i];return '<svg viewBox="0 0 360 '+f.h+'" role="img" aria-label="'+E(s.cap).replace(/"/g,'&quot;')+'">'+s.draw(n||s.n)+'</svg>'}
+ function tag(f,i){return i===0?'비유':i===f.steps.length-1?'기억할 것':'한 걸음 더'}
+ function html(c){var id=c.fig&&c.fig.id,f=F[id];if(!f)return '';
+  return '<section class="cs-fig" data-fig="'+id+'"><div class="cs-fh"><b>먼저 그림으로</b>'+(c.fig.from?'<small>'+E(c.fig.from)+'</small>':'')+'</div><div class="cs-fs">'+svg(id,0)+'</div><label class="cs-fn" hidden>사람 <output></output>명<input type="range" min="0" max="'+(SIZES.length-1)+'" step="1" aria-label="사람 수"></label><p class="cs-fc" aria-live="polite"><b class="cs-ft">'+tag(f,0)+'</b> <span>'+E(f.steps[0].cap)+'</span></p><div class="cs-fb"><button type="button" class="btn ghost sm" data-f="-1" disabled>이전</button><span class="cs-fd">'+f.steps.map(function(_,i){return '<button type="button" data-fi="'+i+'" aria-label="'+(i+1)+'번째 그림"'+(i?'':' aria-current="step"')+'></button>'}).join('')+'</span><button type="button" class="btn sm" data-f="1">다음</button></div></section>'}
+ function bind(root){Array.prototype.forEach.call((root||document).querySelectorAll('.cs-fig'),function(box){
+  var id=box.dataset.fig,f=F[id],at=0,q=function(s){return box.querySelector(s)},range=q('.cs-fn input');
+  function show(i){at=Math.max(0,Math.min(f.steps.length-1,i));var s=f.steps[at];q('.cs-fs').innerHTML=svg(id,at);q('.cs-ft').textContent=tag(f,at);q('.cs-fc span').textContent=s.cap;q('.cs-fn').hidden=!s.n;
+   if(s.n){range.value=SIZES.indexOf(s.n);q('.cs-fn output').textContent=s.n.toLocaleString('ko-KR')}
+   q('[data-f="-1"]').disabled=!at;var nx=q('[data-f="1"]');nx.textContent=at===f.steps.length-1?'처음부터':'다음';
+   Array.prototype.forEach.call(box.querySelectorAll('[data-fi]'),function(b,k){if(k===at)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')})}
+  range.oninput=function(){var n=SIZES[Number(range.value)],t=calc.seconds(n*n);q('.cs-fn output').textContent=n.toLocaleString('ko-KR');q('.cs-fs').innerHTML=svg(id,at,n);
+   q('.cs-fc span').textContent=t>1?ko(n)+'명이면 악수 방식만 '+Math.round(t)+'초가 걸려요. 나머지는 눈 깜짝할 사이예요.':ko(n)+'명이면 세 방법 모두 1초 안에 끝나요.'};
+  box.onclick=function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;if(b.dataset.fi)show(Number(b.dataset.fi));else if(b.dataset.f)show(b.dataset.f==='1'&&at===f.steps.length-1?0:at+Number(b.dataset.f))};
+ })}
+ return {html:html,bind:bind,svg:svg,calc:calc,figures:F,add:add}
+})();
