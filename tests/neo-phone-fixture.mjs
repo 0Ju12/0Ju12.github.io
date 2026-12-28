@@ -1,4 +1,5 @@
 // Made-up records in the shape phone_bridge.py, phone_desk.py and career_briefing.py write. Nothing here is anyone's real data.
+import { FIRST, FULL, MAP, OLD } from './neo-insight-sample.mjs';
 const iso = ms => new Date(ms).toISOString().replace('.000Z', '+00:00');
 export function records(now = Date.now(), { on = true, seen = 40, lab = 'idle' } = {}) {
   const at = min => iso(Math.floor((now - min * 60000) / 1000) * 1000), db = min => at(min).slice(0, 19).replace('T', ' ');
@@ -6,6 +7,7 @@ export function records(now = Date.now(), { on = true, seen = 40, lab = 'idle' }
   const today = kst(0), sha = 'a'.repeat(40);
   const job = (id, task, status, state, min, mode = 'debate', detail = true) => ({ id, task, status, state, created: db(min), mode, number: id === 41 ? 2 : 1, quota_retry_at: null, route_reason: mode === 'codex' ? '간단한 답변은 한 모델로 먼저 처리해요.' : '', detail });
   const jobs = [job(43, '발전량 예측 결과를 표로 정리하고 틀린 곳 찾기', 'Claude 초안 작성', 'running', 6), job(42, '면접에서 받을 만한 SQL 질문 열 개', '대기', 'queued', 9, 'codex'), job(41, '이번 주 배운 것 요약', '완료', 'done', 190, 'pair'), job(40, '[GitHub 순위] 시험 계획: sample-lab/tiny-etl', '중단', 'failed', 900, 'claude'), job(39, '데이터 파이프라인 재실행 설계', '완료', 'done', 3000)];
+  if (lab === 'busy') jobs.push(job(38, '[AI 기술 레이더] 예시 채널 새 영상 분석', '완료', 'done', 3100, 'radar-pair'), job(37, '[AI 기술 레이더] 옛 형식 분석', '완료', 'done', 9100, 'radar-pair'));
   const post = (i, more = {}) => ({ co: '예시회사 ' + i, title: '데이터 엔지니어', url: 'https://jobs.example.com/' + i, end: later(3 * i), new: i < 3, score: 90 - i * 7, matched: ['Python', 'SQL'], missing: ['Spark'], verification: i % 3 ? 'confirmed' : 'salary_unknown', salary_label: i % 3 ? '예시 연봉 조건' : '', checked_at: at(240), deadline_label: later(3 * i) + ' 18:00', evidence_url: 'https://jobs.example.com/' + i, deadline_at: '', salary_evidence_url: 'https://jobs.example.com/' + i, salary_min_krw: i % 3 ? 10000000 : null, preferred_salary: i === 1, salary_basis: i % 3 ? 'fixed_annual' : '', salary_caveat: '', location: '예시시', employment: '정규직', ...more });
   const flow = Array.from({ length: 7 }, (_, i) => ({ day: kst((6 - i) * 1440), found: i * 2, done: i > 3 ? 1 : 0 }));
   const source = (id, name, ok) => ({ fresh: ok, label: ok ? '최근 전체 성공' : '부분 수집', last_attempt: at(180), last_success: ok ? at(180) : null, name, retry_at: null, source: id });
@@ -35,10 +37,11 @@ export function records(now = Date.now(), { on = true, seen = 40, lab = 'idle' }
     prep: { calendar: { [today]: { due: [], jobs: 3, posts: 0, practice: 4 }, [later(2)]: { due: ['예시전력'], jobs: 0, posts: 1, practice: 0 } }, picks: [{ q: '정규화를 왜 하나요?', why: '틀린 적 있음', c: '전문지식' }], weakness: [{ c: '프로젝트', due: 2, rate: .4, solid: 12, total: 40, tried: 20 }, { c: '전문지식', due: 0, rate: 0, solid: 0, total: 96, tried: 0 }], goals: ['상반기 데이터 엔지니어 입사'], posts: [1, 2, 3, 4].map(i => post(i)) },
     skills: Array.from({ length: 6 }, (_, i) => ({ name: '저장한 스킬 ' + (i + 1), task: '연습 상황을 하나 정하고 답을 만든 뒤 확인할 질문을 남겨 주세요.', mode: 'codex', web: false, routine: i ? null : { label: '매일 08:00', enabled: true, next_run: at(-600) } })),
   };
-  if (lab !== 'old') { desk.lab = labRecord(at, lab); desk.usage = usageRecord(now); desk.collect = collectRecord(kst, at, lab); }
+  if (lab !== 'old') { desk.lab = labRecord(at, lab); desk.usage = usageRecord(now); desk.collect = collectRecord(kst, at, lab); desk.insight = lab === 'busy' ? MAP : FIRST; }
   const search = { v: 1, all: true, items: [{ k: '업무', id: 41, t: '이번 주 배운 것 요약', x: '윈도우 함수와 누적 합계를 다시 정리했어요.', d: today }, { k: '위키', id: 'w1', t: '재실행해도 안전한 적재', x: '같은 날짜를 두 번 넣어도 결과가 같아야 해요.', d: kst(1440 * 40) }, { k: '메모', id: 'n1', t: '포트폴리오 그림 순서', x: '관제실 다음에 연구를 둔다.', d: today }] };
   const career = { v: 1, generated_at: at(240), policy: { min_annual_krw: 9000000, preferred_annual_krw: 10000000 }, postings: [1, 2, 3, 4, 5].map(i => ({ ...post(i), id: String(i), status: 'open', eligible: true, salary_basis: i === 3 ? 'unknown' : 'fixed_annual', salary_min_krw: 10000000 })) };
   const results = Object.fromEntries(jobs.map(j => [j.id, { ...j, task: j.task + '\n표와 근거를 함께 보여 주세요.', cut: false, result: j.state === 'done' ? '## 결론\n재실행해도 **중복이 생기지 않게** 하려면 키를 먼저 정해요.\n\n- 날짜별로 지우고 다시 넣기\n- 키로 덮어쓰기\n\n```\nmerge into t using s on t.id = s.id when matched then update set v = s.v when not matched then insert values (s.id, s.v)\n```' : '' }]));
+  if (results[38]) { results[38].result = FULL; results[38].task = '[AI 기술 레이더] 예시 채널 새 영상 분석\n영상: 도구를 잇는 규칙을 예시로 설명하는 영상'; results[37].result = OLD; }
   return { state, desk, search, career, results, waiting: [], handed: { 'hw-20260101-sample-request': { v: 1, id: 'hw-20260101-sample-request', title: '공고 요약을 표로 정리', text: '이번 주 공고를 표로 정리해 주세요.\n마감이 가까운 순서로요.', mode: 'auto', web: false } } };
 }
 function usageRecord(now) {

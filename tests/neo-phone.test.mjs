@@ -1,5 +1,6 @@
 // 폰용 네오(docs/neo)의 규칙 점검: 접속 키 확인, 요청은 한 번만, PC 상태, 결과를 글자로만 보여 주기
 import './neo-guide.test.mjs';
+import './neo-insight.test.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
