@@ -24,6 +24,8 @@ const server=http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(n
   await p.goto(base+'onepage.html?role=ai#work');await p.waitForSelector('body.role-ai');ok(/\/\?role=ai#work$/.test(p.url())&&!await isOpen(),name+': one-page address');
   await p.goto(base+'#room');f=await inner();await f.locator('#gauge button',{hasText:'네오'}).click();await f.waitForFunction(()=>location.hash==='#neo');await f.locator('.more').click();await f.locator('#sheet a',{hasText:'구조와 자세한 과정'}).click();await p.waitForURL(/projects\/neo\.html$/);
   await p.evaluate(()=>history.back());f=await inner();ok(/^#neo/.test(await inHash(f)),name+': coming back from a project');await p.click('#room-x');await closed();
+  await p.goto(base+'#work');await p.evaluate(()=>document.querySelector('.roomwin').click());await inner();await p.evaluate(()=>{const x=document.querySelector('#room-x');x.click();x.click();document.querySelector('#room').dispatchEvent(new Event('close'))});await closed();await p.waitForTimeout(900);ok(url()==='#work',name+': closing twice stays on the page');
+  await p.evaluate(()=>{const a=document.querySelector('.roomwin');addEventListener('popstate',()=>setTimeout(()=>a.click()),{once:true});a.click();document.querySelector('#room-x').click()});await p.waitForTimeout(1000);ok(await isOpen(),name+': reopening at once stays open');await p.click('#room-x');await closed();
   await p.goto(base+'room.html');await p.waitForSelector('#gauge button');ok(await p.locator('#home').isVisible(),name+': room opens alone');
   assert.deepEqual(errs,[],name);await c.close();
  }
