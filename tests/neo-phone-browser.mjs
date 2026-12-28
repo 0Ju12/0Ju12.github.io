@@ -22,7 +22,7 @@ const checks = {
   async 'every screen fits, starts at the top and has touchable controls'() {
     await Promise.all([320, 360, 390, 600].map(async width => {
       const page = await open('busy', { width }); await page.waitForSelector('#phone-focus:visible');
-      for (const at of ['home', 'jobs', 'job/41', 'job/40', 'ask', 'notes', 'search', 'lab', 'lab/research', 'lab/radar', 'lab/github', 'news', 'prep', 'prep/t/cs', 'guide', 'guide/research', 'guide/experiment']) {
+      for (const at of ['home', 'jobs', 'job/41', 'job/40', 'ask', 'notes', 'search', 'lab', 'lab/research', 'lab/radar', 'lab/github', 'report/2026-12-27-gh-tiny-etl', 'news', 'prep', 'prep/t/cs', 'guide', 'guide/research', 'guide/experiment']) {
         await page.go(at);
         const seen = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - innerWidth, top: scrollY,
           small: [...document.querySelectorAll('button,main a,select,nav a')].filter(e => e.offsetParent && !e.closest('#scope,#when-bars,p.muted,article') && e.getBoundingClientRect().height < 38).map(e => e.id || e.textContent.slice(0, 20)) }));
@@ -104,9 +104,19 @@ const checks = {
     await page.tap(g + ' [data-k=save]'); await page.waitForSelector(g + ' .period-going'); await page.waitForTimeout(500); await look(); await page.waitForSelector(g + ' .note'); assert.match(await page.text(g + ' .period-now b'), /최근 1주/);
     await page.go('ask'); assert.ok(!/접수됨/.test(await page.text('#asked')));
     await page.end();
-    const old = await open('oldpc'); await old.waitForSelector('#phone-focus:visible'); await old.go('lab/radar'); await old.waitForSelector('#watch-title:visible'); assert.ok(!await old.isVisible(y)); await old.end();
+    const old = await open('oldpc'); await old.waitForSelector('#phone-focus:visible'); await old.go('lab/radar'); await old.waitForSelector('#watch-title:visible'); assert.match(await old.text(y), /새 버전으로 바꾸면/); assert.equal(await old.locator(y + ' button').count(), 0); await old.end();
     const off = await open('off'); await off.waitForSelector('#phone-focus:visible'); await off.go('lab/radar'); await off.tap(y + ' [data-k=open]'); await off.tap(y + ' [data-k=d3]'); await off.tap(y + ' [data-k=save]');
     await off.waitForFunction(() => /PC를 켜면 바뀌어요/.test(document.querySelector('#period-youtube').textContent)); await off.end();
+  },
+  async 'a finished experiment opens as a report, and what the AI said stays apart from what was seen'() {
+    const page = await open('busy'); await page.go('lab/lab'); await page.waitForSelector('#lab-reports:visible'); assert.equal(await page.locator('#lab-reports-list li').count(), 3);
+    await page.locator('#lab-reports-list a').first().tap(); await page.waitForSelector('#view-report:visible');
+    assert.match(await page.text('#report-meta'), /시험 통과, 판정 채택/); assert.match(await page.text('.measured'), /9\/10건/); assert.match(await page.text('.said'), /확인 전/); assert.equal(await page.getAttribute('.learns', 'data-on'), '1');
+    await page.reload(); await page.waitForSelector('.measured:visible');                    // the address opens it again
+    await page.tap('#view-report .back a'); await page.waitForSelector('#lab-panel:visible');
+    await page.go('report/2026-12-19-not-run'); assert.match(await page.text('.learns'), /배울 결과가 없어요/); await page.go('report/none'); assert.match(await page.text('#report-body'), /찾지 못했어요/);
+    await page.end();
+    const old = await open('normal'); await old.go('lab/lab'); await old.waitForSelector('#lab-panel:visible'); assert.match(await old.text('#lab-reports'), /새 버전으로 바꾸면/); assert.ok(!await old.locator('#lab-reports-list a').count()); await old.end();
   },
   async 'a look that finds nothing new leaves the screen, an open entry and the practice tool alone'() {
     const page = await open('normal'); await page.waitForSelector('#phone-focus:visible'); await page.go('jobs');

@@ -51,8 +51,12 @@ const on = { youtube: {}, github: {} }, seen = { desk: null, state: null };
 
 function draw(source) {
   const host = $('#period-' + source), view = seen.desk?.collect?.[source], me = on[source], how = HOW[source];
-  host.hidden = !view;                                                        // a PC older than this setting sends none
-  if (!view) return;
+  host.hidden = !seen.desk;
+  if (!view) {                                                                // a PC older than this setting sends none
+    me.drawn = '';
+    host.replaceChildren(node('p', '수집 기간은 PC의 네오를 새 버전으로 바꾸면 여기서 고를 수 있어요.', { class: 'muted' }));
+    return;
+  }
   const sent = mine()[source], step = progress(sent, seen.state), going = step === 'going', pcOn = pcStatus(seen.state).on;
   const { drawn, ...mark } = me, key = JSON.stringify([view, mark, sent, step, pcOn, seoul()]);
   if (drawn === key) return;                                                  // an open date picker and the focus are left alone

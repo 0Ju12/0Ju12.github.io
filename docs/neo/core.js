@@ -537,6 +537,20 @@ export function labView(desk, state, now = Date.now()) {
   return { on, known: Boolean(lab), auto: lab ? lab.auto.on : null, title, sub, short, line, going, past, last: past[0] || null, next, needs, collect, tone: !on ? 'off' : running ? 'live' : lab?.auto.on && !cannot ? 'on' : 'idle' };
 }
 
+// Reports on finished experiments. Only a known result, a known basis and https links get through.
+export const REPORT_WORDS = { pass: '시험 통과', fail: '시험 실패', skip: '시험 못 함', merged: '병합한 실험', unknown: '기록 부족', conflict: '기록 불일치' };
+const REPORT_BASIS = { 확인: '시험을 실제로 돌린 기록', 기록: '내가 병합한 실험 문서' };
+export function labReports(desk) {
+  const text = (v, n = 320) => typeof v === 'string' ? v.slice(0, n) : '', list = v => Array.isArray(v) ? v : [], lines = v => list(v).map(t => text(t)).filter(Boolean).slice(0, 8);
+  const link = v => { try { const u = new URL(v); return u.protocol === 'https:' && !u.username && !u.password ? u.href : ''; } catch { return ''; } };
+  return list(desk?.lab?.reports).filter(r => r && /^[\w.-]{1,100}$/.test(r.id) && Object.hasOwn(REPORT_WORDS, r.result) && text(r.title)).slice(0, 12).map(r => ({
+    id: r.id, title: text(r.title, 140), result: r.result, day: /^\d{4}-\d\d-\d\d$/.test(r.day) ? r.day : '', verdict: ['채택', '보류', '폐기'].includes(r.verdict) ? r.verdict : '',
+    conclusion: text(r.conclusion), about: text(r.about), question: text(r.question), apply: text(r.apply), guess: text(r.guess), why_not: text(r.why_not), learned: r.learned === true,
+    measures: list(r.measures).filter(m => Array.isArray(m) && text(m[0]) && text(m[1])).slice(0, 8).map(m => [text(m[0], 60), text(m[1], 80)]),
+    facts: list(r.facts).filter(f => Array.isArray(f) && Object.hasOwn(REPORT_BASIS, f[0]) && text(f[1])).slice(0, 8).map(f => ({ text: text(f[1]), basis: REPORT_BASIS[f[0]] })),
+    told: lines(r.told), limits: lines(r.limits), url: link(r.url), pr: link(r.pr) }));
+}
+
 // ---- 유튜브 and GitHub: what was analysed, what waits, why it waits, and the words of a request for one of them ----
 const RADAR_TAG = '[AI 기술 레이더]';                                        // radar.py: a finished job with this first line is listed as an analysis
 const VIDEO_URL = /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/, REPO_NAME = /^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/;

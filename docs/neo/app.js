@@ -2,6 +2,7 @@ import { hub, newRequest, pcStatus, homeFocus, requestList, doing, dbTime, jobSt
 import { $, node, item, fill, article } from './dom.js';
 import { drawNews, drawPrep, drawSkills, drawCareer } from './desk.js';
 import { labShort } from './lab.js';
+import { drawReport } from './reports.js';
 import { drawDay } from './dial.js';
 import {briefing, today} from './career.js';
 import { drawNotes, sendNotes, forgetNotes, unsentNotes } from './notes.js';
@@ -216,6 +217,7 @@ function drawDesk(always = true) {
   if (!always && mark === deskMark) return;                                 // a look that found nothing new leaves the screen alone
   deskMark = mark;
   if (view() === 'lab') drawNews(desk, state, location.hash.split('/')[1], deskSeen);
+  if (view() === 'report') drawReport(desk, location.hash.split('/')[1], deskSeen);
   if (view() === 'prep') drawPrep(desk, state, briefing(careerRaw));
   if (view() === 'ask') drawSkills(desk, useSkill);
   if (view() === 'guide') showGuide();
@@ -238,7 +240,7 @@ function showGuide() {
   if (!id) scrollTo(0, guideAt);                                             // back from one job: the same place on the map
 }
 async function lookDesk() {
-  if (!gate || !['home', 'lab', 'prep', 'ask', 'guide'].includes(view()) || Date.now() - deskAt < (view() === 'home' ? 300000 : 60000)) return;
+  if (!gate || !['home', 'lab', 'report', 'prep', 'ask', 'guide'].includes(view()) || Date.now() - deskAt < (view() === 'home' ? 300000 : 60000)) return;
   deskAt = Date.now(); const current = gate;
   try {
     const next = await current.desk();
@@ -317,6 +319,7 @@ async function drawJob(id) {
   $('#job-again').hidden = !['failed', 'cancelled'].includes(kind) || !job.task;
   $('#job-again').onclick = () => { $('#task').value = job.task; const mode = $('#mode'); if ([...mode.options].some(o => o.value === job.mode && !o.disabled)) mode.value = job.mode; $('#ask-note').textContent = ''; location.hash = '#ask'; };
   if (job.cut) $('#job-result').append(node('p', '결과가 길어 앞부분만 보여요. 전체는 PC에서 볼 수 있어요.', { class: 'muted' }));
+  if (job.result && Array.isArray(job.reports) && job.reports.length) $('#job-result').append(node('p', '네오가 참고한 실험 보고서: ' + job.reports.filter(t => typeof t === 'string').slice(0, 3).join(' / '), { class: 'muted' }));
   $('#job-copy').hidden = !job.result;
   $('#job-copy').onclick = async () => { try { await navigator.clipboard.writeText(job.result); $('#job-copy').textContent = '복사했어요'; } catch { $('#job-copy').textContent = '복사하지 못했어요'; } };
 }
@@ -324,12 +327,12 @@ async function drawJob(id) {
 // ---- moving around and looking again --------------------------------------------------------------------------
 let searchAt = 0;                          // coming back from a find lands on the same place in the list
 addEventListener('scroll', () => { if (gate && !$('#view-search').hidden && view() === 'search') searchAt = scrollY; if (gate && location.hash === '#guide' && $('#view-guide').dataset.at === 'all') guideAt = scrollY; }, { passive: true });
-const TITLES = { home: '네오', jobs: '업무', job: '업무', ask: '새 요청', lab: '실험실', prep: '준비', notes: '메모', search: '검색', doc: '기록', guide: '할 수 있는 일' };
+const TITLES = { home: '네오', jobs: '업무', job: '업무', ask: '새 요청', lab: '실험실', prep: '준비', notes: '메모', search: '검색', doc: '기록', guide: '할 수 있는 일', report: '실험 보고서' };
 function show() {
-  const id = location.hash.split('/')[1], name = ['home', 'jobs', 'job', 'ask', 'lab', 'prep', 'notes', 'search', 'doc', 'guide'].includes(view()) ? view() : 'home';
+  const id = location.hash.split('/')[1], name = ['home', 'jobs', 'job', 'ask', 'lab', 'prep', 'notes', 'search', 'doc', 'guide', 'report'].includes(view()) ? view() : 'home';
   for (const el of document.querySelectorAll('[id^=view-]')) el.hidden = el.id !== 'view-' + name;
   for (const a of document.querySelectorAll('#tabs a')) {
-    if (a.hash === '#' + ({ job: 'jobs', notes: 'home', guide: 'ask' }[name] || name)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (a.hash === '#' + ({ job: 'jobs', notes: 'home', guide: 'ask', report: 'lab' }[name] || name)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   $('#title').textContent = TITLES[name]; document.body.dataset.view = name; jobMark = '';
   $('#foot').hidden = name !== 'home';
