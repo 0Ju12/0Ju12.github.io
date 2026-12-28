@@ -389,6 +389,16 @@ test('requests that keep stopping are told once, not after one failure or while 
   assert.equal(core.stuck(null), null);
   assert.equal(core.jobKind({ status: '중단' }), 'failed');                      // an older PC sends only the word
 });
+test('the lab says when a video is being read, and a missing repository key does not hold reading back', () => {
+  const video = (state, id) => ({ id, state, created: '2026-12-28 02:55:00', task: '[AI 기술 레이더] 예시 채널 새 영상 분석' }), step = (needs, jobs, on = true) => {
+    const { label, n, state, note } = core.labView({ ...labDesk({ lab: { v: 1, auto: { on: false, min_score: 0 }, needs, collect: [] } }), radar: { kpi: { found: 3, analysed: 0 } } }, labState(on, jobs), LAB_NOW).line[1]; return [label, n, state, note]; };
+  assert.deepEqual(step(['github', 'sandbox'], []), ['분석', 0, 'off', '아직 없음']);
+  assert.deepEqual(step(['models'], []), ['분석', 0, 'stop', '준비 필요']);
+  assert.deepEqual(step(['github'], [video('running', 11), video('done', 10)]), ['분석', 1, 'live', '하는 중']);
+  assert.deepEqual(step(['github'], [video('done', 10)]), ['분석', 1, 'on', '자동']);
+  assert.equal(step(['github'], [video('running', 11)], false)[2], 'off');
+});
+
 test('the dial holds today in Korea: jobs, events and the next look, each at its hour', () => {
   const jobs = [{ created: '2026-12-28 00:00:00', state: 'done' }, { created: '2026-12-27 12:00:00', state: 'failed' }];
   const desk = { lab: { v: 1, auto: { on: false }, collect: [{ id: 'youtube', ok: true, next: '2026-12-28T05:00:00Z' }, { id: 'github', ok: true, next: '2026-12-29T00:00:00Z' }] } };

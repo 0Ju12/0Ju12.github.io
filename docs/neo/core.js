@@ -497,8 +497,9 @@ export function labView(desk, state, now = Date.now()) {
   const past = all.filter(r => !going.includes(r)).sort((a, b) => (b.finished || b.created || '').localeCompare(a.finished || a.created || ''));
   const running = going.filter(r => r.state !== 'queued').length, waiting = going.length - running, needs = lab?.needs || [];
   const real = past.filter(r => r.phase_label !== '계획' && r.state === 'done'), passed = real.filter(r => outcomeLine(r).tone === 'pass').length;
-  const collect = lab ? lab.collect : collected(state), found = count(kpi.found), analysed = count(kpi.analysed), made = Math.max(count(kpi.experiments) || 0, all.filter(r => r.phase_label !== '계획').length);
-  const cannot = needs.some(n => n.key !== 'sandbox');
+  const collect = lab ? lab.collect : collected(state), found = count(kpi.found), read = (state?.jobs || []).filter(j => String(j?.task).startsWith(RADAR_TAG)).map(jobKind), made = Math.max(count(kpi.experiments) || 0, all.filter(r => r.phase_label !== '계획').length);
+  const cannot = needs.some(n => n.key !== 'sandbox'), noModel = needs.some(n => ['programs', 'models'].includes(n.key));    // reading a video needs no repository key
+  const reading = on && read.includes('running'), analysed = Math.max(count(kpi.analysed) || 0, read.filter(k => k === 'done').length) || count(kpi.analysed);
   let title, sub, short;
   if (!on) [title, sub, short] = pcStatus(state, now).lost ? ['PC와 소식이 끊겨 실험실도 멈춰 있어요', 'PC가 켜져 있다면 네오를 다시 열어 주세요. 아래는 마지막 기록이에요.', 'PC 소식을 기다리는 중']
     : ['PC가 꺼져 있어 실험실도 쉬고 있어요', '아래는 PC가 켜져 있을 때의 마지막 기록이에요.', 'PC가 꺼져 쉬는 중'];
@@ -510,7 +511,7 @@ export function labView(desk, state, now = Date.now()) {
   const fresh = on && collect.some(c => c.last && now - time(c.last) < 26 * HOUR && !c.paused);
   const line = [
     { label: '모으기', n: found, state: fresh ? 'on' : 'off', note: fresh ? '자동' : on ? '멈춤' : '쉬는 중' },
-    { label: '분석', n: analysed, state: analysed ? 'on' : found && (cannot || !lab) ? 'stop' : 'off', note: analysed ? '자동' : cannot ? '준비 필요' : '아직 없음' },
+    { label: '분석', n: analysed, state: reading ? 'live' : analysed ? 'on' : found && (noModel || !lab) ? 'stop' : 'off', note: reading ? '하는 중' : analysed ? '자동' : noModel ? '준비 필요' : '아직 없음' },
     { label: '실험', n: made, state: running ? 'live' : made ? 'on' : 'off', note: running ? '도는 중' : lab ? lab.auto.on ? '자동' : '승인하면' : made ? '' : '아직 없음' },
     { label: '통과', n: passed, state: passed ? 'on' : 'off', note: real.length ? `${real.length}개 중` : '아직 없음' },
   ];
