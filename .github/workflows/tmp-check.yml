@@ -1,0 +1,47 @@
+name: Small fixes check (temporary)
+on: { push: { branches: [claude/site-small-fixes-check] } }
+permissions: { contents: read }
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: pip install pyyaml jinja2 markdown cryptography pypdf pillow
+      - run: |
+          node --test tests/interview.test.cjs tests/cs-routine.test.cjs tests/cs-figures.test.cjs tests/opic.test.cjs tests/neo-phone.test.mjs tests/neo-prep.test.mjs tests/neo-career.test.mjs
+          python -m unittest discover -s tests -p 'test_*.py'
+          python scripts/check_facts.py
+          python scripts/live_numbers.py ; git diff --stat
+          python scripts/quake_wall.py
+          python scripts/build.py --strict
+      - run: npm install playwright@1.47.2 && npx playwright install --with-deps chromium
+      - run: |
+          python tests/render_interview_fixture.py
+          for t in public-learning desk interview desk-bridge opic career; do node tests/$t-browser.cjs && echo "@OK $t" || echo "@FAIL $t"; done
+          python tests/render_illustrated_fixture.py --library
+          node tests/illustrated-browser.cjs && echo "@OK illustrated" || echo "@FAIL illustrated"
+          node scripts/pdf.js || echo "@FAIL pdf"
+          python scripts/check_site.py && echo "@OK check_site" || echo "@FAIL check_site"
+          node scripts/check_layout.js && echo "@OK layout" || echo "@FAIL layout"
+      - if: always()
+        run: |
+          pip install -q pillow pypdf cryptography
+          sudo apt-get install -y -q fonts-noto-cjk poppler-utils > /dev/null
+          git diff --exit-code -- data/resume_public.yaml
+          cp docs/career.html /tmp/c1.html; RESUME_PASSWORD=check-only python scripts/lock_resumes.py
+          cmp docs/career.html /tmp/c1.html && echo "T career untouched"; ls docs/resume* docs/career* docs/cv/
+          python -c "from pypdf import PdfReader as R; r=R('docs/career.pdf'); print('T pdf', len(r.pages), dict(r.metadata))"
+          pdftoppm -r 100 -png docs/career.pdf /tmp/pdfpage || true
+          node shots/cv.mjs; cp /tmp/pdfpage*.png /tmp/out/ || true
+          python - <<'P'
+          from PIL import Image; import glob,os,base64,io
+          for f in sorted(glob.glob('/tmp/out/*.png')):
+              b=io.BytesIO(); Image.open(f).convert('RGB').save(b,'JPEG',quality=82)
+              t=base64.b64encode(b.getvalue()).decode()
+              for i in range(0,len(t),4000): print('@@'+os.path.basename(f)[:-4]+' '+t[i:i+4000])
+          P
