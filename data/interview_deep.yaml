@@ -1,0 +1,44 @@
+# 심화 면접 (#/deep): 내 프로젝트의 설계 결정과 문제 해결을 그림으로 이해하고 꼬리 질문까지 연습하는 순서
+# 사실은 showcase_deep.yaml 이 원본이고 여기에는 쉬운 말과 연결만 둠. from 문장이 원본에 없으면 빌드가 멈춤.
+# 답변 예시와 꼬리 질문은 공개하지 않음: content/private/interview_deep.json → scripts/private_seal.py
+updated: "2026-12-28"
+themes:
+  - id: platform
+    name: "공개 데이터 플랫폼"
+    easy: "매일 자료를 받아 정리하고, 지도와 그래프로 보여 주는 자동 공장이에요."
+    flow: ["매일 정해진 시각에 자료를 받아 와요", "같은 자료가 두 번 쌓이지 않게 넣어요", "쓰기 좋은 표로 단계마다 다듬어요", "예측하고 화면으로 보여 줘요", "멈춘 곳이 없는지 지켜봐요"]
+    items:
+      - { id: dp-split, from: "왜 무작위 분할이 아니라 시계열 분할로 평가했나", ask: "정확도 0.99가 나왔는데 왜 믿지 않았나요?", cs: [data-leak, data-overfit] }
+      - { id: dp-tiles, from: "왜 타일 서버 대신 PMTiles 파일 하나인가", ask: "지도 서버도 없이 큰 지도를 어떻게 보여 주나요?", cs: [sw-cache, net-status] }
+      - { id: dp-csv, from: "왜 원본을 CSV로 두고 DB는 매번 다시 만드나", ask: "데이터베이스가 있는데 왜 원본을 CSV로 따로 두었나요?", cs: [data-pipeline, db-olap] }
+      - { id: dp-silent, from: "워크플로는 초록인데 산출물이 멈춤 (silent failure)", ask: "성공이라고 나오는데 결과가 멈춰 있던 문제를 어떻게 찾았나요?", cs: [sw-test, data-pipeline] }
+      - { id: dp-seams, from: "벡터 타일 지도에 생긴 흰 줄", ask: "가장 찾기 어려웠던 버그를 하나 말해 주세요.", cs: [sw-test] }
+  - id: llm
+    name: "AI 서비스"
+    easy: "AI는 말을 알아듣고 돕고, 틀리면 안 되는 일은 코드가 맡는 서비스들이에요."
+    flow: []
+    items:
+      - { id: ai-grade, from: "왜 AI가 채점하지 않게 했나 (어른 연습장)", ask: "AI 서비스인데 왜 채점은 AI에게 맡기지 않았나요?", cs: [sw-test] }
+      - { id: ai-plan, from: "왜 계획 전체를 모델에 맡기지 않았나", ask: "에이전트라면서 왜 모델이 다 정하지 않나요?", cs: [sw-oop] }
+      - { id: ai-logger, from: "왜 로깅 에이전트에는 모델을 쓰지 않았나", ask: "로깅 에이전트에 모델이 없다면 왜 에이전트라고 부르나요?", cs: [os-async] }
+      - { id: ai-cite, from: "왜 근거 번호를 검색 단계에서 고정했나", ask: "AI가 가짜 출처를 만들어 내면 어떻게 막나요?", cs: [data-rag] }
+      - { id: ai-source, from: "아리가 엉뚱한 자료를 근거로 답함 (어른 연습장)", ask: "AI가 엉뚱한 근거로 답하는 문제를 어떻게 고쳤나요?", cs: [data-rag, data-metrics] }
+      - { id: ai-twice, from: "다시 보내기 하면 섭취 기록이 두 번 쌓임", ask: "같은 요청이 두 번 오면 서버는 어떻게 해야 하나요?", cs: [net-http-idem, db-acid] }
+      - { id: ai-beef, from: "식물성 식단인데 소고기가 후보에 남음", ask: "조건에 안 맞는 추천이 나온 적이 있나요? 어떻게 막았나요?", cs: [data-metrics] }
+  - id: research
+    name: "석사 연구"
+    easy: "겹쳐 들리는 두 소리를 나누듯, 땅속에서 오는 두 신호를 나눈 연구예요."
+    flow: ["비행기로 잰 땅의 당기는 힘과 자석 힘이에요", "얕은 곳의 잔잔한 잡음을 줄여요", "두 신호가 얼마나 닮았는지 재요", "닮은 것과 안 닮은 것을 따로 모아요", "다른 방법으로 만든 결과와 맞춰 봐요"]
+    items:
+      - { id: ms-range, from: "상관계수 구간은 어떻게 정했나", ask: "기준값을 감으로 정한 것은 아닌가요?", cs: [data-metrics] }
+      - { id: ms-height, from: "상향 연속 높이는 왜 1,500 m인가", ask: "왜 하필 1,500 m인가요?", cs: [data-overfit] }
+      - { id: ms-check, from: "검증 기준은 왜 독립 모델인가", ask: "연구 결과가 맞다는 것을 어떻게 확인했나요?", cs: [data-leak] }
+  - id: experiments
+    name: "모델 실험"
+    easy: "점수가 올랐을 때 정말 좋아진 것인지 확인하는 방법을 먼저 정한 실험들이에요."
+    flow: ["여러 모델로 후보를 만들어요", "문항마다 얼마나 자신 있는지 저장해요", "전에 맞힌 문제를 새로 틀리는지 봐요", "낼 파일에 빠진 것이 없는지 검사해요"]
+    items:
+      - { id: ex-fixes, from: "왜 정확도 대신 fixes−breaks로 골랐나", ask: "점수가 올랐는데 왜 바로 바꾸지 않았나요?", cs: [data-metrics, sw-test] }
+      - { id: ex-small, from: "산불 4건뿐인데 어떻게 학습했나", ask: "산불 4건으로 학습한 모델을 믿을 수 있나요?", cs: [data-overfit] }
+      - { id: ex-forget, from: "순차 학습 뒤 BERTScore가 오히려 떨어짐", ask: "학습을 더 했는데 성능이 떨어진 이유는 무엇이었나요?", cs: [data-overfit] }
+      - { id: ex-axis, from: "회고: LSTM이 시간이 아니라 공간 축을 보고 있었음", ask: "나중에 알게 된 자신의 실수를 하나 말해 주세요.", cs: [data-leak] }

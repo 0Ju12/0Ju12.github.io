@@ -173,6 +173,34 @@ def decks(data, variants):
     return rebuild_decks(data, variants, _projects(data))
 
 
+def deep(sealed=None):
+    """심화 면접: 공개된 설계 결정·문제 해결(showcase_deep.yaml)에 쉬운 순서와 연결(interview_deep.yaml)을 붙이고,
+    답변 예시와 꼬리 질문은 잠긴 묶음(interview_deep.json)에서 가져옴. 이름이 어긋나면 빌드를 멈춤."""
+    import yaml
+    read = lambda n: yaml.safe_load((ROOT / "data" / n).read_text(encoding="utf-8")) or {}
+    base, plan, cs = read("showcase_deep.yaml"), read("interview_deep.yaml"), {c["id"] for c in read("cs_routine.yaml")["concepts"]}
+    if sealed is None:
+        sealed = _private("interview_deep.json", ROOT / "content" / "private" / "interview_deep.json")
+    extra, themes = {x["id"]: x for x in sealed}, []
+    for t in plan["themes"]:
+        src = base[t["id"]]
+        facts = {x["q"]: [["답", x["a"]]] for x in src.get("decisions") or []}
+        facts.update({x["title"]: [[s["k"], s["v"]] for s in x["steps"]] for x in src.get("trouble") or []})
+        lanes = [{"name": l["lane"], "steps": [[s["t"], s["d"]] for s in l["steps"]]} for l in src["arch"]]
+        if t["flow"] and len(t["flow"]) != len(lanes[0]["steps"]):
+            raise SystemExit(f"interview_deep.yaml: {t['id']} 흐름 설명 수가 구조와 다름")
+        items = []
+        for i in t["items"]:
+            if i["from"] not in facts or set(i["cs"]) - cs:
+                raise SystemExit(f"interview_deep.yaml: {i['id']} 의 from 또는 cs 가 원본에 없음")
+            more = extra.get(i["id"]) or {}
+            items.append(dict(i, facts=facts.pop(i["from"]), say=more.get("say", ""), tail=more.get("tail") or []))
+        if facts:
+            raise SystemExit(f"interview_deep.yaml: {t['id']} 에서 빠진 항목 {list(facts)}")
+        themes.append({"id": t["id"], "name": t["name"], "easy": t["easy"], "flow": t["flow"], "lanes": lanes, "items": items})
+    return {"updated": plan.get("updated", ""), "themes": themes}
+
+
 def cv(data):
     """맞춤 이력서용 데이터 (포트폴리오에 있는 사실만)"""
     def per(x):
@@ -230,6 +258,7 @@ def build(env, data):
     app["prep"] = {k: prep.get(k) for k in ("updated", "goals", "weekly", "experiences", "essays")}
     cs_f = ROOT / "data" / "cs_routine.yaml"   # CS 기초 루틴 개념 카드 (공개해도 되는 일반 지식)
     app["cs"] = (yaml.safe_load(cs_f.read_text(encoding="utf-8")) or {}) if cs_f.exists() else {}
+    app["deep"] = deep()
     from career_content import prepare_essays
     app["prep"]["essays"] = prepare_essays(prep, data)
     app["prep"]["opic_types"] = (prep.get("opic") or {}).get("types") or []
@@ -249,6 +278,8 @@ def build(env, data):
          "description": "드라이브 풀이 기록을 빌드 시 가져온 자료입니다."},
         {"name": "CS 기초 루틴", "path": "data/cs_routine.yaml", "updated": app["cs"].get("updated", ""),
          "description": "개념 카드(정의·핵심·꼬리 질문·확인 문제)입니다. 내가 쓴 정리와 자기평가는 이 브라우저에만 저장됩니다."},
+        {"name": "심화 면접", "path": "data/interview_deep.yaml", "updated": app["deep"].get("updated", ""),
+         "description": "내 프로젝트의 결정과 문제 해결을 그림과 꼬리 질문으로 연습하는 자료입니다."},
     ])
     # Public metadata contains no questions, answers or private file contents.
     (OUT / "version.json").write_text(json.dumps(release), encoding="utf-8")

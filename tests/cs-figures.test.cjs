@@ -1,19 +1,21 @@
 /* CS 그림: 개념 40개와 하나씩 이어지는지, 휴대폰에서 읽히는지(크기·넘침·겹침), 그림 속 숫자가 계산과 같은지 */
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
-const parts=[...read('templates/interview.html.j2').matchAll(/include '(interview\/cs-figures[\w-]*\.js\.j2)'/g)].map(m=>'templates/'+m[1]);
+const parts=[...read('templates/interview.html.j2').matchAll(/include '(interview\/(?:cs|deep)-figures[\w-]*\.js\.j2)'/g)].map(m=>'templates/'+m[1]);
 const FIG=new Function(parts.map(read).join('\n')+';return CS_FIG')();
 const yaml=read('data/cs_routine.yaml'),used=[...yaml.matchAll(/^    fig: \{ id: (\w+), from: "([^"]+)" \}$/gm)];
+const DEEP=new Set([...read('data/interview_deep.yaml').matchAll(/^      - \{ id: ([\w-]+),/gm)].map(m=>m[1]));
 const width=(t,z)=>[...t].reduce((v,c)=>v+(/[가-힣]/.test(c)?.9:/[A-Z]/.test(c)?.68:c===' '?.28:.58),0)*z;
 const texts=svg=>[...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)" font-size="(\d+)" text-anchor="(\w+)"[^>]*>([^<]*)</g)].map(([,x,y,z,a,t])=>{const w=width(t.replace(/&\w+;/g,'x'),+z),l=a==='start'?+x:a==='end'?x-w:x-w/2;return {t,z:+z,l,r:l+w,y:+y}});
 const each=f=>{for(const [id,fig] of Object.entries(FIG.figures))fig.steps.forEach((s,i)=>{for(const n of s.n?[10,100,1000,10000,100000]:[undefined])f(`${id} ${i+1}번째`,FIG.svg(id,i,n),s,fig)})};
 
 test('개념 40개마다 그림이 하나씩 있고, 이름이 틀린 그림은 없음',()=>{
  assert.equal(used.length,(yaml.match(/^  - id: /gm)||[]).length);
- assert.deepEqual(used.map(m=>m[1]).sort(),Object.keys(FIG.figures).sort());
+ assert.deepEqual(used.map(m=>m[1]).sort(),Object.keys(FIG.figures).filter(id=>!DEEP.has(id)).sort());
  assert(used.every(m=>m[2].startsWith('비유: ')));
  assert.equal(FIG.html({id:'x'}),'');assert.match(FIG.html({fig:{id:'tcp',from:'<b>'}}),/&lt;b&gt;/);
 });
+test('심화 면접 19개도 그림이 하나씩 있음',()=>{assert.equal(DEEP.size,19);for(const id of DEEP)assert.equal(FIG.figures[id]?.steps.length,3,id)});
 test('장면은 3~4개, 설명은 두세 문장, 이음표 없음',()=>each((at,svg,s,fig)=>{
  assert([3,4].includes(fig.steps.length),at);assert(s.cap.length<=70,`${at} 설명이 김(${s.cap.length}): ${s.cap}`);assert.doesNotMatch(s.cap,/[—–]/);
  assert.doesNotMatch(svg,/NaN|undefined|null/,at);
