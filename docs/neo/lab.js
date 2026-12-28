@@ -1,6 +1,7 @@
 // The lab at a glance, from the PC's own records. Nothing here starts, approves or stops an experiment.
 import { labView, outcomeLine, when, number } from './core.js';
 import { $, node, fill } from './dom.js';
+import { drawReportList } from './reports.js';
 
 const out = { target: '_blank', rel: 'noopener noreferrer' };
 const MARK = { pass: '통과', fail: '실패', skip: '확인 안 됨', wait: '대기', live: '진행 중' };
@@ -38,6 +39,7 @@ export function drawLab(desk, state) {
   fill('#lab-needs-list', v.needs.map(n => { const li = node('li'); li.append(node('b', n.title), node('span', n.text)); return li; }), '');
   $('#lab-now').hidden = !v.going.length;
   fill('#lab-now-list', v.going.map(run), '');
+  drawReportList(desk);
   fill('#lab-past-list', v.past.map(run), '아직 끝난 실험이 없어요. PC에서 후보를 승인하면 결과가 여기에 쌓여요.');
   $('#lab-past-note').hidden = !v.past.some(r => r.phase_label !== '계획' && r.state === 'done');
   fill('#lab-collect', v.collect.map(c => {

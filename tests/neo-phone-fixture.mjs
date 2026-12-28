@@ -46,8 +46,17 @@ function usageRecord(now) {
   return [{ id: 'codex', name: 'ChatGPT', accounts: a([{ label: '5시간', used: 62, resets_at: s + 5400 }, { label: '주간', used: 18.4, resets_at: s + 300000 }]) },
     { id: 'claude', name: 'Claude', accounts: a([{ label: '5시간', used: 93, resets_at: s + 2400 }, { label: '주간', used: 75, resets_at: s + 200000 }]) }];
 }
+// What lab_reports.py sends: one that ran, one the owner merged, one whose test could not run.
+function labReportRecords() {
+  const base = { source: 'GitHub', url: 'https://github.com/sample-lab/tiny-etl', verdict: '', about: '표에서 빠진 값을 찾는 작은 도구를 예제 표에 써 봤어요.', question: '규칙 몇 개면 빠진 값을 모두 찾는지', measures: [], facts: [], told: [], limits: [], apply: '', guess: '', why_not: '', pr: '', learned: true };
+  return [
+    { ...base, id: '2026-12-27-gh-tiny-etl', title: '빠진 값을 찾는 도구 시험', day: '2026-12-27', result: 'pass', verdict: '채택', conclusion: '만든 코드가 시험을 통과했어요. 잰 값: 검출률 9/10건, 오탐 1건.', measures: [['검출률', '9/10건'], ['오탐', '1건']], facts: [['확인', '시험을 내 파일과 떼어 놓은 공간에서 돌렸고, 7개가 모두 통과했어요.']], told: ['규칙을 늘리면 더 찾을 수 있다고 봅니다.'], limits: ['날짜 형식이 섞인 표는 아직 보지 않았어요.'], apply: '연습용 적재 점검', pr: 'https://github.com/sample-lab/lab/pull/7' },
+    { ...base, id: '2026-12-20-merged-sample', title: '병합한 연습 실험', day: '2026-12-20', result: 'merged', verdict: '보류', conclusion: '더 확인한 뒤에 쓸지 정하기로 했어요.', facts: [['기록', '같은 입력이면 늘 같은 그림이 나와요.']] },
+    { ...base, id: '2026-12-19-not-run', title: '시험을 돌리지 못한 연습 실험', day: '2026-12-19', result: 'skip', conclusion: '코드는 만들었지만 시험을 돌리지 못했어요. 되는지는 아직 몰라요.', why_not: '시험을 돌리지 못해서 배울 결과가 없어요.', learned: false },
+  ];
+}
 function labRecord(at, lab) {
   return lab === 'busy'
-    ? { v: 1, auto: { on: true, min_score: 4 }, needs: [], collect: [{ id: 'youtube', name: 'YouTube', ok: true, last: at(240), next: at(-60), paused: false }, { id: 'github', name: 'GitHub', ok: true, last: at(180), next: at(-1260), paused: false }], totals: { analysed: 3, experiments: 5 } }
+    ? { v: 1, auto: { on: true, min_score: 4 }, needs: [], collect: [{ id: 'youtube', name: 'YouTube', ok: true, last: at(240), next: at(-60), paused: false }, { id: 'github', name: 'GitHub', ok: true, last: at(180), next: at(-1260), paused: false }], totals: { analysed: 3, experiments: 5 }, reports: labReportRecords() }
     : { v: 1, auto: { on: false, min_score: 0 }, needs: ['models', 'git', 'sandbox'], collect: [{ id: 'youtube', name: 'YouTube', ok: true, last: at(240), next: at(-60), paused: false }, { id: 'github', name: 'GitHub', ok: false, last: at(180), next: at(-1260), paused: false }], totals: { analysed: 0, experiments: 0 } };
 }

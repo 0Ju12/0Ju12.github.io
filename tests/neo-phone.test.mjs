@@ -454,3 +454,13 @@ test('what is left of each plan is what the PC read, and an old number is not sh
   assert.match(rows[0].windows[0].text, /에 갱신$/); assert.equal(rows[0].windows[1].text, ''); assert.match(rows[0].windows[2].text, /갱신됐어요/);
   assert.equal(rows[1].note, '다시 로그인이 필요해요.'); assert.equal(rows[2].name, 'Claude 계정 2'); assert.equal(rows[2].windows[0].left, 0);
 });
+
+test('experiment reports: only known results, known bases and https links get through', () => {
+  const r = { id: '2026-12-27-gh-a', title: '연습', day: '2026-12-27', result: 'pass', verdict: '채택', conclusion: '통과했어요.', measures: [['검출률', '9/10건'], ['빈 값', '']], facts: [['확인', '7개 통과'], ['추정', '열 배 빨라요']], told: ['AI 설명', 3], limits: [], url: 'javascript:alert(1)', pr: 'https://github.com/a/b/pull/1', learned: true };
+  const read1 = more => core.labReports({ lab: { reports: [{ ...r, ...more }] } });
+  const [one] = read1({});
+  assert.deepEqual(one.facts, [{ text: '7개 통과', basis: '시험을 실제로 돌린 기록' }]);
+  assert.deepEqual([one.measures, one.told, one.url, one.pr], [[['검출률', '9/10건']], ['AI 설명'], '', 'https://github.com/a/b/pull/1']);
+  assert.equal(read1({ learned: 'yes' })[0].learned, false);
+  assert.deepEqual([read1({ result: 'amazing' }), read1({ id: '../x' }), read1({ title: null }), core.labReports({ lab: {} }), core.labReports(null)], [[], [], [], [], []]);
+});
