@@ -74,7 +74,7 @@ data-projects:
     regret:
       - "전력 수요 자료가 1년치뿐이라 같은 계절을 두 번 학습하지 못했고, 관측 기온을 '완벽한 예보'로 넣어 실제 운영 성능은 이보다 나쁠 것"
       - "Airflow는 DAG 1회 실행까지만 확인했고 상시 운영은 해 보지 못함"
-      - "채용 공고 분석은 1주일치(107건)라 추세는 판단을 보류함"
+      - "채용 공고 분석은 해외 공고 512건을 본 것이라 국내 공고와는 다를 수 있고, 추세는 판단을 보류함"
     conflict:
       - "점수가 높게 나오는 무작위 분할을 쓸지, 운영 조건과 같은 시계열 분할을 쓸지 → 점수가 낮아져도 시계열 분할을 기준 지표로 택함"
       - "자동 배포 두 개가 서로 덮어써 사이트 일부가 404 → 원인을 찾아 한쪽은 자기 섹션만 교체하도록 고침"
@@ -89,7 +89,7 @@ data-projects:
     regret:
       - "Only one year of demand data, so no season is seen twice; observed temperature stands in for a perfect forecast, so real operation would be worse"
       - "Airflow was verified with one DAG run only, not run continuously"
-      - "The job-posting analysis covers one week (107 postings), so trends are left open"
+      - "The job-posting analysis covers 512 overseas postings, so Korean demand may differ and trends are left open"
     conflict:
       - "Report the flattering random split or the time-ordered split that matches operation? I made the time-ordered split the reference metric even though it scores lower"
       - "Two deploy workflows overwrote each other and part of the site returned 404 → traced the cause and made one replace only its own section"

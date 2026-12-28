@@ -35,6 +35,8 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
       - name: 첫 화면의 지진 벽 그림을 오늘까지 모은 자료로 새로 그리기 (자료를 못 받으면 저장해 둔 그림을 그대로 씀)
         run: python scripts/quake_wall.py
+      - name: 늘어나는 숫자(테스트·프로젝트·공고 수)를 data-projects 의 오늘 결과로 바꾸기 (못 받으면 적혀 있는 값을 그대로 씀)
+        run: python scripts/live_numbers.py
       - name: Build site
         run: python scripts/build.py --strict
         env:
