@@ -1,0 +1,73 @@
+{ # 팝업북 docs/popup/: 펼친 면 일곱 장(멈춘 그림)과 그 사이 책장 넘기는 그림 묶음(t{a}.bin)을 이어 보여 줌. 3D를 쓰지 않음. 스크립트가 꺼져 있으면 그림과 글이 차례로 나옴 #}
+{% import "_head.j2" as h %}{% import "_sheet.j2" as sheet %}
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#93bcc0">
+<script>document.documentElement.className='js'</script>
+{% set title = profile.name ~ ' — 팝업북으로 보는 포트폴리오' %}<title>{{ title }}</title>
+{{ h.meta(title, '책장을 넘길 때마다 그때 한 일이 종이 무대로 일어섭니다. 공개 데이터부터 학부 연구까지.', 'popup/', '../', image='og/popup.jpg') }}
+<link rel="stylesheet" href="../assets/vendor/pretendard/pretendardvariable-dynamic-subset.css">
+<style>
+:root{--ink:#1f3440;--soft:#3d525c;--acc:#c43c17;--line:#1f344026;--paper:#fbf5e9}
+*{box-sizing:border-box}html{background:#d9bf9c;color-scheme:light}body{margin:0;color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,system-ui,sans-serif;word-break:keep-all;overflow-x:hidden}
+a{color:inherit}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:23px;background:#ffffffa6;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;transition:background .2s}.btn:hover{background:#fff}.btn.on{background:var(--ink);color:#fff;font-weight:700}.btn.on:hover{background:#0f212b}.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+h1{font-size:clamp(46px,6.2vw,110px);line-height:1;letter-spacing:-.045em;margin:0 0 18px}.big{font-size:clamp(19px,1.85vw,31px);font-weight:700;line-height:1.4;margin:0 0 6px}.ch p{margin:0}.ch .when{color:#a2310f;font-weight:700;margin:0 0 4px}.ch h2{font-size:clamp(28px,3vw,52px);line-height:1.14;letter-spacing:-.035em;margin:0 0 6px;text-wrap:balance}.ch .place{color:var(--soft);margin:0 0 12px}.ch .line{font-size:17px;text-wrap:pretty}
+{{ sheet.css() }}
+#top{position:fixed;z-index:6;right:clamp(12px,2.2vw,34px);top:clamp(12px,2.4vh,26px);display:flex;gap:8px}#top .btn{min-height:44px;padding:0 16px;font-weight:500;background:#ffffffb3;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ch{position:relative;padding:0 0 40px}.ch>picture img{display:block;width:100%;height:auto}.ch .txt{padding:20px clamp(20px,5vw,96px);max-width:760px}
+#turn,#frames{display:none}
+.js,.js body{height:100%;overflow:hidden}.js #book{position:fixed;inset:0;overflow:hidden;touch-action:pan-y}
+.js .ch{position:absolute;inset:0;padding:0;visibility:hidden}.js .ch.on{visibility:visible}.js .ch>picture img,.js #frames{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 60%}
+.js #frames{display:block;z-index:2;opacity:0;pointer-events:none;transition:opacity .16s}.js #frames.play{opacity:1;transition:none}
+.js .ch>picture{opacity:0;transition:opacity .3s}.js .ch.on>picture,.js .ch.under>picture{opacity:1}.js .ch.under{visibility:visible;z-index:0}.js .ch.on{z-index:1}
+.js .txt{position:absolute;z-index:3;left:clamp(20px,5vw,96px);top:clamp(92px,17vh,190px);width:min(400px,29vw);max-width:none;padding:0}.js .ch{pointer-events:none}.js .ch.on .txt{pointer-events:auto}
+.js .txt>*{opacity:0;transform:translateY(12px);transition:opacity .25s,transform .25s}.js .ch.on.say .txt>*{opacity:1;transform:none;transition:opacity .6s,transform .6s}.js .ch.say .txt>:nth-child(2){transition-delay:.06s}.js .ch.say .txt>:nth-child(3){transition-delay:.12s}.js .ch.say .txt>:nth-child(n+4){transition-delay:.18s}
+.txtwrap{z-index:4}.js .ch .txt{z-index:4}
+.js #turn{position:fixed;z-index:5;left:clamp(20px,5vw,96px);bottom:clamp(18px,4.5vh,46px);display:flex;align-items:center;gap:10px}
+#turn button{width:54px;height:54px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;transition:background .2s,opacity .2s}#turn button:not(#mid):hover{background:#0f212b}#turn button[disabled]{opacity:.28;cursor:default}#turn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#dots{display:flex}#dots a{display:grid;place-items:center;width:30px;height:44px}#dots a::after{content:"";width:9px;height:9px;border-radius:50%;background:#1f344055;transition:transform .2s,background .2s}#dots a.on::after{background:var(--acc);transform:scale(1.5)}#where{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#turn>#mid{display:none}
+@media(max-width:820px),(orientation:portrait){
+ .js .ch>picture img,.js #frames{object-position:50% 84%}
+ .js .txt{left:22px;right:22px;top:76px;width:auto}h1{font-size:46px;margin-bottom:10px}.ch .when{font-size:14px;margin:0}.ch h2{font-size:29px;margin:0 0 4px}.js .place,.js .txt .nums{display:none}.ch .line{font-size:15.5px;line-height:1.5}.js .ch:not(#cover) .act.only{display:none}.js #cover .act{margin-top:14px}
+ .js #turn{left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));display:grid;grid-template-columns:54px 1fr 54px;gap:8px 10px}#dots{grid-column:1/-1;justify-content:center;order:-1}#dots a{height:30px}#turn>#mid{display:flex;width:auto;height:54px;color:var(--ink);border-radius:27px;font-size:16px;background:#fff} #me .act [data-open]{display:none}#prev{order:0}#turn>#mid{order:1}#next{order:2}
+ #top{gap:6px}#top .btn{padding:0 13px;font-size:14px}
+}
+@media(max-width:699px) and (min-height:740px) and (orientation:portrait){.js .txt .nums{display:block;margin-top:12px}.nums div:first-child dt{font-size:34px}.js .txt .nums dd{font-size:14px}}
+@media(orientation:portrait) and (min-width:700px){.js .txt{top:110px;max-width:560px}h1{font-size:84px}.ch h2{font-size:48px}.ch .line{font-size:20px}}
+@media(max-height:640px) and (orientation:portrait){.js .txt{top:68px}.ch h2{font-size:24px}.ch .line{font-size:14.5px;line-height:1.42;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}h1{font-size:38px;margin-bottom:6px}.big{font-size:16px}}
+@media(max-height:760px) and (orientation:landscape){.js .txt{top:78px}.js .txt .nums div:nth-child(n+2){display:none}.ch h2{font-size:clamp(22px,2.6vw,34px)}.ch .line{font-size:15px}.nums div:first-child dt{font-size:28px}.js .txt .nums{margin-top:10px}.act{margin-top:12px}h1{font-size:clamp(38px,5vw,64px)}}
+@media(max-height:560px) and (orientation:landscape){ #dots{display:none}.js .txt{top:62px}.js .txt .nums,.js .place{display:none}.ch .line{font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}#turn button{width:46px;height:46px}.act{gap:6px}.btn{min-height:40px;padding:0 14px;font-size:14px}.js #turn{bottom:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style></head><body>
+<nav id="top" aria-label="다른 화면"><a class="btn" href="../index.html">관제실</a><a class="btn" href="../index.html#all">전체 내용</a><a class="btn" href="../cv.html">이력서</a></nav>
+{% macro pic(i, alt) %}<picture><source media="(max-width:820px),(orientation:portrait)" srcset="{{ i }}p.webp" width="900" height="1948"><img src="{{ i }}.webp" width="1920" height="1080" {{ 'loading="lazy" decoding="async"'|safe if i else 'fetchpriority="high"'|safe }} alt="{{ alt }}"></picture>{% endmacro %}
+{% set ALT = {'now':'동아시아 지도 위에 지진 표시가 꽂혀 있고, 뒤로 송전탑과 하루 전력 곡선이 선 종이 무대','ssafy':'집과 회사, 병원, 은행이 늘어선 종이 거리와 107가지 상황 말풍선','pohang':'커다란 종이 휴대폰과 0.32에서 0.74로 오르는 막대, 뒤로 바닷가 공장','ghasha':'층층이 쌓은 등고선 지형과 바다 위 시추 시설, 뒤로 캐나다 로키 산맥','under':'이산화탄소를 넣는 지층 단면과 산불이 번지는 숲','me':'봉투에서 나온 이력서와 두 상장, 학사모'} %}
+<main id="book">
+<section class="ch on say" id="cover">{{ pic(0, '펼친 책 위에 종이로 만든 산과 풍력기, 집, 시추 시설이 서 있고 가운데 이영주라는 글자가 서 있습니다.') }}<div class="txt"><h1>{{ profile.name }}</h1><p class="big">{{ pitch.h1[:2]|join(' ') }}<br>{{ pitch.h1[2:]|join(' ') }}</p><p class="place">{{ profile.title }}</p><div class="act"><a class="btn on" href="#{{ stops[0].id }}">책장 넘기기</a></div></div></section>
+{% for s in stops %}<section class="ch" id="{{ s.id }}">{{ pic(loop.index, ALT[s.id]) }}
+<div class="txt"><p class="when">{{ s.when }}</p><h2>{{ s.title }}</h2><p class="place">{{ s.place }}</p><p class="line">{{ s.line }}</p>{% if s.metrics %}<dl class="nums">{% for m in s.metrics[:1] %}<div><dt>{{ m.v }}</dt><dd>{{ m.k }}</dd></div>{% endfor %}</dl>{% endif %}
+<div class="act{{ ' only' if s.id != 'me' }}">{% if s.id == 'me' %}<a class="btn on" href="../cv.html">이력서</a><a class="btn" href="mailto:{{ profile.email }}">메일 보내기</a>{% endif %}<a class="btn{{ '' if s.id == 'me' else ' on' }}" href="../index.html#all" data-open="d-{{ s.id }}">자세히 보기</a></div></div></section>
+{% endfor %}<canvas id="frames" aria-hidden="true"></canvas></main>
+<nav id="turn" aria-label="책장"><button id="prev" aria-label="앞 장" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="mid" class="btn">책장 넘기기</button><button id="next" aria-label="다음 장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div id="dots"><a href="#cover" class="on" aria-label="첫 장"></a>{% for s in stops %}<a href="#{{ s.id }}" aria-label="{{ s.nav }}"></a>{% endfor %}</div><span id="where" aria-live="polite"></span></nav>
+{{ sheet.dialogs(stops) }}
+<script>
+(()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)'),tall=matchMedia('(max-width:820px),(orientation:portrait)'),ch=$$('.ch'),dots=$$('#dots a'),cv=$('#frames'),g=cv.getContext('2d'),N=ch.length;
+{{ sheet.js() }}
+let cur=0,busy=false,want=null;const packs=new Map();
+/* 묶음: [장수 u32][길이 u32 × 장수][webp …] */
+const pack=i=>{const k=i+(tall.matches?'p':'');if(i<0||i>N-2)return Promise.resolve(null);if(!packs.has(k))packs.set(k,fetch(`t${k}.bin`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{const d=new DataView(b),n=d.getUint32(0,true);let o=4+4*n;return Array.from({length:n},(_,j)=>{const l=d.getUint32(4+4*j,true),x=new Blob([new Uint8Array(b,o,l)],{type:'image/webp'});o+=l;return x})}).catch(()=>{packs.delete(k);return null}));return packs.get(k)};
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),still=i=>{const m=ch[i].querySelector('img');m.loading='eager';return m.decode?m.decode().catch(()=>{}):Promise.resolve()};
+const warm=()=>{if(navigator.connection?.saveData)return;still(Math.min(N-1,cur+1));if(!calm.matches){pack(cur);pack(cur-1)}};
+function label(){dots.forEach((a,i)=>{const on=i===cur;a.classList.toggle('on',on);on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});$('#prev').disabled=cur===0;$('#next').disabled=cur===N-1;$('#where').textContent=cur?dots[cur].getAttribute('aria-label'):'';$('#mid').textContent=cur?'자세히 보기':'책장 넘기기';ch.forEach((c,i)=>c.inert=i!==cur);history.replaceState(null,'',cur?'#'+ch[cur].id:location.pathname+location.search)}
+async function go(to){to=Math.max(0,Math.min(N-1,to));if(busy){want=to;return}if(to===cur)return;busy=true;const a=ch[cur],b=ch[to],back=to<cur;a.classList.remove('say');let shots=null;
+ if(Math.abs(to-cur)===1&&!calm.matches){const p=await Promise.race([pack(Math.min(cur,to)),wait(1500)]);if(p){const bm=await Promise.all(p.map(x=>createImageBitmap(x))).catch(()=>null);if(bm)shots=back?bm.reverse():bm}}
+ const ready=Promise.race([still(to),wait(2500)]);
+ if(shots){cv.width=shots[0].width;cv.height=shots[0].height;const T=1500,n=shots.length;await new Promise(done=>{let t0=null,last=-1;const f=t=>{t0??=t;const k=Math.min(n-1,Math.floor((t-t0)/T*n));if(k!==last){last=k;g.drawImage(shots[k],0,0);cv.classList.add('play')}t-t0<T?requestAnimationFrame(f):done()};requestAnimationFrame(f);setTimeout(done,T+1200)})}
+ await ready;cur=to;a.classList.add('under');a.classList.remove('on');b.classList.add('on');label();b.offsetWidth;b.classList.add('say');cv.classList.remove('play');await wait(shots?170:320);a.classList.remove('under');shots?.forEach(x=>x.close());busy=false;warm();if(want!==null){const w=want;want=null;go(w)}}
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);$('#mid').onclick=()=>cur?ch[cur].querySelector('[data-open]').click():go(1);
+$$('#dots a,#cover .act a').forEach(a=>a.onclick=e=>{e.preventDefault();go(ch.findIndex(c=>'#'+c.id===a.getAttribute('href')))});
+addEventListener('keydown',e=>{if($('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey)return;const k={ArrowRight:1,PageDown:1,ArrowLeft:-1,PageUp:-1}[e.key];if(k){e.preventDefault();go(cur+k)}});
+let x0=null,y0=0,wt=0;const bk=$('#book');bk.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.target.closest('.txt'))return;x0=e.clientX;y0=e.clientY});addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>44&&Math.abs(dx)>Math.abs(dy)*1.4)go(cur+(dx<0?1:-1))});addEventListener('pointercancel',()=>x0=null);
+addEventListener('wheel',e=>{if($('dialog[open]')||busy||e.timeStamp-wt<500||Math.abs(e.deltaY)+Math.abs(e.deltaX)<18)return;wt=e.timeStamp;go(cur+((e.deltaY||e.deltaX)>0?1:-1))},{passive:true});
+const h=ch.findIndex(c=>'#'+c.id===location.hash);if(h>0){ch[0].classList.remove('on','say');cur=h;ch[h].classList.add('on','say');still(h)}label();if(document.readyState==='complete')warm();else addEventListener('load',warm)})()
+</script></body></html>
