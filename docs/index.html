@@ -980,14 +980,14 @@ html.room-on{overflow:hidden}
 <dialog class="room-dlg" id="room" aria-labelledby="room-t"><div class="room-bar"><b id="room-t">3D 관제실</b><a href="room.html">전체 화면</a><button type="button" id="room-x" aria-label="관제실 닫기">×</button></div><div class="room-in" id="room-in"></div></dialog>
 <script>
 (function(){
-var d=document.getElementById('room'),box=document.getElementById('room-in'),root=document.documentElement,f=null,y=0,was='',from=null,then=null,OLD=/^(quake|power|sensor|neo|research|fire|ssafy|pospeak|me|all|globe)(-more)?$|^s-/;
+var d=document.getElementById('room'),box=document.getElementById('room-in'),root=document.documentElement,f=null,y=0,was='',closing=false,from=null,then=null,OLD=/^(quake|power|sensor|neo|research|fire|ssafy|pospeak|me|all|globe)(-more)?$|^s-/;
 if(!d.showModal)return;
 function here(){return location.pathname+location.search}
 function show(h){if(f)return;y=scrollY;from=document.activeElement;f=document.createElement('iframe');f.title='3D 관제실';f.src='room.html'+(h?'#'+h:'');f.onload=function(){if(f)f.contentWindow.focus()};box.append(f);document.body.style.paddingRight=innerWidth-root.clientWidth+'px';d.showModal();root.classList.add('room-on')}
-function hide(){if(!f)return;f.remove();f=null;d.close();root.classList.remove('room-on');document.body.style.paddingRight='';if(from&&from.focus)from.focus({preventScroll:true});var to=location.hash!==was&&document.getElementById(location.hash.slice(1));if(to)to.scrollIntoView();else scrollTo(0,y);if(then){var t=then;then=null;location.hash=t}}
+function hide(){if(!f)return;f.remove();f=null;closing=false;d.close();root.classList.remove('room-on');document.body.style.paddingRight='';if(from&&from.focus)from.focus({preventScroll:true});var to=location.hash!==was&&document.getElementById(location.hash.slice(1));if(to)to.scrollIntoView();else scrollTo(0,y);if(then){var t=then;then=null;location.hash=t}}
 function open(h){was=location.hash;history.pushState({room:1},'',here()+'#room');show(h)}
 /* 닫기: 관제실 안에서 쌓인 기록까지 한 번에 되돌림. 뒤로 가기는 안쪽 화면부터 한 겹씩 닫힘 */
-function shut(go){if(!f)return;then=go||null;var n=1,me=f;try{n+=(f.contentWindow.history.state||{}).in||0}catch(e){}history.go(-n);setTimeout(function(){if(f===me){history.replaceState(null,'',here());hide()}},700)}
+function shut(go){if(!f||closing)return;closing=true;then=go||null;var n=1,me=f;try{n+=(f.contentWindow.history.state||{}).in||0}catch(e){}history.go(-n);setTimeout(function(){if(f===me){history.replaceState(null,'',here());hide()}},700)}
 function old(){var h=decodeURIComponent(location.hash.slice(1)),s=history.state||{};if(s.room&&h==='room')return show(s.at||'');if(f||h!=='room'&&!OLD.test(h))return;history.replaceState(null,'',here());open(h==='room'?'':h)}
 addEventListener('popstate',function(){if((history.state||{}).room)show('');else hide()});
 /* 관제실에서 프로젝트 글로 갔다가 돌아오면 보던 화면부터 다시 엶 */
@@ -996,7 +996,7 @@ addEventListener('hashchange',function(){if(!(history.state||{}).room)old()});
 document.querySelectorAll('[data-room]').forEach(function(a){a.addEventListener('click',function(e){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();open(a.dataset.room)})});
 document.getElementById('room-x').onclick=function(){shut()};
 d.addEventListener('cancel',function(e){e.preventDefault();shut()});
-d.addEventListener('close',function(){if(f)shut()});
+d.addEventListener('close',function(){if(f&&!d.open)shut()});
 d.addEventListener('click',function(e){if(e.target===d)shut()});
 addEventListener('message',function(e){if(f&&e.source===f.contentWindow&&e.origin===location.origin&&e.data&&e.data.room==='close')shut(/^#[\w-]+$/.test(e.data.go||'')?e.data.go:null)});
 old();
