@@ -12,9 +12,27 @@ test('the page is public: only its own scripts, only the GitHub API, nothing pri
   const html = read('index.html');
   assert.match(html, /connect-src https:\/\/api\.github\.com;/);
   assert.match(html, /script-src 'self';/);
+  assert.match(html, /frame-src 'self';/);
   assert.match(html, /noindex,nofollow/);
   assert.doesNotMatch(html, /<script(?![^>]*src=)|\son\w+=|\sstyle=/);
-  for (const f of ['index.html', 'app.js', 'core.js', 'look.js', 'dom.js', 'desk.js', 'notes.js', 'search.js', 'haewon.js']) assert.doesNotMatch(read(f), /github_pat_[A-Za-z0-9]|innerHTML|insertAdjacentHTML/);
+  for (const f of ['index.html', 'app.js', 'core.js', 'look.js', 'dom.js', 'desk.js', 'notes.js', 'search.js', 'haewon.js', 'practice.js']) assert.doesNotMatch(read(f), /github_pat_[A-Za-z0-9]|innerHTML|insertAdjacentHTML/);
+});
+
+test('준비: every tool opens from NEO, odd addresses do not, and each menu name is a real screen', async () => {
+  const src = read('practice.js').replace(/^import .*dom\.js';$/m, '').replace(/^addEventListener.*$/m, '');
+  const { GROUPS, toolOf, groupOf } = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
+  const page = fs.readFileSync(new URL('../templates/interview.html.j2', import.meta.url), 'utf8');
+  const nav = page.slice(page.indexOf('var SUBNAV='), page.indexOf('var GROUP_OF='));
+  const real = new Set([...nav.matchAll(/\['([a-z-]+)','/g)].map(m => m[1])), mine = Object.values(GROUPS).flat().map(x => x[0]);
+  assert.deepEqual([...real].filter(r => !mine.includes(r)), [], 'missing from NEO');
+  assert.deepEqual(mine.filter(r => !real.has(r)), [], 'not a screen');
+  assert.equal(new Set(mine).size, mine.length);
+  assert.equal(toolOf('#prep/t/mock'), 'mock');
+  assert.equal(toolOf('#prep/t/deep/dp-split'), 'deep/dp-split');
+  for (const bad of ['#prep', '#prep/deadlines', '#prep/t/', '#prep/t/javascript:alert(1)', '#prep/t/../x', '#prep/t/a/"onload="x', '#home/t/mock']) assert.equal(toolOf(bad), '', bad);
+  assert.deepEqual(groupOf('deep/dp-split'), { group: 'interview', base: 'deep' });
+  assert.deepEqual(groupOf('deck/intro'), { group: 'interview', base: 'decks' });
+  assert.deepEqual(groupOf('none'), { group: 'today', base: '' });
 });
 
 test('a key is accepted only for the private repository and with write access', async () => {

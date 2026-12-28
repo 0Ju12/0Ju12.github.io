@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- This page is public and holds nothing private. Scripts and styles come from here only, and the only
      address it can talk to is the GitHub API. Looks live in neo.css and look.js. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://api.github.com; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
@@ -31,7 +31,11 @@
       <button>연결</button>
     </form>
     <p id="key-note" class="note" role="alert"></p>
+    <p><a href="#prep">연결 전에도 취업 준비는 쓸 수 있어요</a></p>
   </section>
+
+  <div id="room" hidden><nav id="room-tabs" aria-label="준비 메뉴"></nav><nav id="room-subs" aria-label="세부 메뉴" hidden></nav></div>
+  <section id="practice" aria-label="준비 도구" hidden></section>
 
   <div id="app" hidden>
     <p id="problem" class="note" role="alert" hidden></p>
@@ -156,6 +160,8 @@
       </div>
     </section>
     <section id="view-prep" hidden>
+      <h2>지금 연습하기</h2>
+      <div class="starts"><a href="#prep/t/mock">모의 면접</a><a href="#prep/t/deep">심화 면접</a><a href="#prep/t/cs">CS 개념 1개</a><a href="#prep/t/essay">자소서 이어 쓰기</a><a href="#prep/t/weakness">약한 유형 복습</a></div>
       <div class="month-head"><h2 id="month-title"></h2><span><button type="button" class="step" id="month-back" aria-label="이전 달">‹</button><button type="button" class="step" id="month-next" aria-label="다음 달">›</button></span></div>
       <div id="month" class="month"></div>
       <p id="month-day" class="day-line" role="status"></p>

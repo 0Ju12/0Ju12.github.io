@@ -5,6 +5,7 @@ import {briefing, today} from './career.js';
 import { drawNotes, sendNotes, forgetNotes, unsentNotes } from './notes.js';
 import { drawHaewon } from './haewon.js';
 import { drawSearch, drawDoc, giveSearch } from './search.js';
+import { drawRoom } from './practice.js';
 import { presence } from './look.js';
 
 const LOOK = 20000;
@@ -226,6 +227,7 @@ function show() {
     if (a.hash === '#' + ({ job: 'jobs', notes: 'home' }[name] || name)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   $('#foot').hidden = name !== 'home';
+  if (drawRoom(name === 'prep', true)) $('#view-prep').hidden = true;
   if (name === 'search') $('#find').setAttribute('aria-current', 'page'); else $('#find').removeAttribute('aria-current');
   scrollTo(0, name === 'search' ? searchAt : 0);
   if (name === 'job') drawJob(id);
@@ -266,7 +268,14 @@ function setup(message = '') {
   $('#send').disabled = false;
   $('#job-copy').onclick = null; $('#job-copy').hidden = true;
   $('#job-task').textContent = ''; $('#job-result').replaceChildren();
-  $('#setup').hidden = false; $('#app').hidden = $('#tabs').hidden = $('#pc').hidden = $('#find').hidden = true; $('#key-note').textContent = message;
+  $('#app').hidden = $('#pc').hidden = $('#find').hidden = true; $('#key-note').textContent = message;
+  alone();
+}
+// Without a key only 준비 works: its records are this browser's own.
+function alone() {
+  const prep = view() === 'prep';
+  drawRoom(prep, false); $('#setup').hidden = prep; $('#tabs').hidden = !prep;
+  if (prep) for (const a of document.querySelectorAll('#tabs a')) { if (a.hash === '#prep') a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
 }
 function enter(key) {
   const mine = ++session;
@@ -325,7 +334,7 @@ $('#forget').onclick = async () => {
   finally { button.disabled = false; }
 };
 document.addEventListener('neo:notes', () => { drawNotes(state, waiting); flushNotes(); });
-addEventListener('hashchange', () => gate && show());
+addEventListener('hashchange', () => gate ? show() : alone());
 document.addEventListener('visibilitychange', () => { if (gate && document.visibilityState === 'visible') look(); });
 const key = await loadKey();
 if (key) enter(key); else setup();
