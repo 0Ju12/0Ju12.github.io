@@ -34,7 +34,11 @@ async function phone() {
   const tool = async (hash, wanted) => { await page.evaluate(h => { location.hash = h; }, hash); const f = page.frameLocator('#practice-frame'); await f.locator(wanted).first().waitFor({ timeout: 30000 }); return f; };
   return { context, page, errors, connect, tool };
 }
-const shot = (p, name) => p.screenshot({ path: path.join(ROOT, name + '.png') });
+const shot = async (p, name) => {
+  await p.screenshot({ path: path.join(ROOT, name + '.png') });
+  // The same picture, small, in the log: made-up data only, and readable without downloading the artifact.
+  console.log(`PICTURE ${name} ` + (await p.screenshot({ type: 'jpeg', quality: 45, scale: 'css' })).toString('base64'));
+};
 const T = Date.now(), old = { v: 1, q: { q1: { b: 2, n: 2, ok: 1, s: 'ok', due: '2026-12-01', ts: 5 } }, memo: { q1: '메모' }, defense: { 'demo:0': { answer: '예전 답', note: '', rating: '설명 가능', ts: 5 } }, essay: { e1: { t: '자소서 글', ts: 7 } }, updatedAt: T, resetAt: 0 };
 try {
   // 1. The phone that has the records: one last password.
@@ -69,7 +73,8 @@ try {
   const inner = b.page.frames().find(x => x.url().includes('/prep/'));
   await inner.goto(site + '/prep/notes/py-01.html'); assert.equal(await inner.locator('h1').innerText(), '첫 판 노트');
   await inner.goto(site + '/prep/lab/index.html'); assert.equal(await inner.locator('#pw').count(), 0);
-  assert.equal(await inner.evaluate(async () => (await fetch('app.js')).ok), true);
+  const part = await inner.evaluate(async () => { const r = await fetch('app.js'); return `${r.status} ${r.url} ${location.href}`; });
+  assert.match(part, /^200 /, part + ' · ' + asked.slice(-6));
   // 4. A later edition comes by itself.
   closed = false; edition = 'study-next'; asked.length = 0;
   await b.page.reload(); f = await b.tool('#prep/t/deep', '.deep-i');
