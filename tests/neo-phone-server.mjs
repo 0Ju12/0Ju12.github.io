@@ -8,7 +8,7 @@ import { records } from './neo-phone-fixture.mjs';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.json': 'application/json' };
 export const CASES = {
   normal: {}, busy: { lab: 'busy' }, oldpc: { lab: 'old' }, off: { on: false, seen: 7200 }, lost: { seen: 3000 }, empty: { missing: true }, nodesk: { nodesk: true }, slow: { wait: 2500 },
-  expired: { fail: 401, after: 12 }, dropped: { fail: 502, after: 12 }, badkey: { fail: 401 }, blocked: { fail: 403 }, down: { fail: 502 }, public: { public: true },
+  expired: { fail: 401, after: 14 }, dropped: { fail: 502, after: 14 }, badkey: { fail: 401 }, blocked: { fail: 403 }, down: { fail: 502 }, public: { public: true },
 };
 export function serve(root, port = 0) {
   const seen = new Map();

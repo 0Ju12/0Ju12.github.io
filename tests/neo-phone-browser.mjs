@@ -37,6 +37,11 @@ const checks = {
     for (const tab of ['research', 'radar', 'github', 'lab']) { await page.tap('#tab-' + tab); assert.equal(await page.getAttribute('#tab-' + tab, 'aria-selected'), 'true'); }
     await page.tap('#tab-radar'); await page.locator('#scope .mark').first().dispatchEvent('click'); assert.ok(await page.locator('#scope-pick .title').count());
     await page.reload(); await page.waitForSelector('#radar:visible');                       // the address remembers the part
+    assert.match(await page.text('#watch-title'), /아직 분석한 영상이 없어요/); assert.match(await page.text('#watch-text'), /확인하지 못해 자동 분석이/); assert.ok(!await page.isVisible('#watch-done'));
+    await page.locator('#videos button').first().tap(); await page.waitForFunction(() => /^\[AI 기술 레이더\]/.test(document.querySelector('#task').value)); assert.ok(await page.isChecked('#web'));
+    await page.tap('#tabs a[href="#home"]'); await page.tap('#phone-focus a[href="#lab/radar"]'); await page.waitForSelector('#radar:visible');
+    await page.tap('#tab-github'); await page.locator('#repos button').first().tap(); await page.waitForFunction(() => /^GitHub 저장소 https/.test(document.querySelector('#task').value));
+    await page.fill('#task', ''); await page.tap('#tabs a[href="#lab"]');
     await page.tap('#tab-research'); await page.tap('#research-source button:nth-child(2)'); await page.locator('#research-items summary').first().tap();
     assert.ok(await page.locator('#research-items details[open]').count());
     await page.tap('#tabs a[href="#home"]'); await page.fill('#quick-task', '표 하나'); await page.tap('#quick button');
@@ -57,7 +62,7 @@ const checks = {
   },
   async 'what a real phone meets: no key, old key, PC off, nothing there, slow, dropped'() {
     await Promise.all([
-      (async () => { const p = await open('normal', { key: false }); assert.ok(await p.isVisible('#setup')); assert.ok(!await p.isVisible('#tabs')); await p.go('prep'); assert.ok(await p.isVisible('#practice-room')); await p.end(); })(),
+      (async () => { const p = await open('normal', { key: false }); assert.ok(await p.isVisible('#setup')); assert.ok(!await p.isVisible('#tabs')); await p.go('prep'); assert.ok(await p.isVisible('#setup')); assert.match(await p.text('#key-note'), /준비 공간이 바로 열려요/); await p.end(); })(),
       (async () => { const p = await open('badkey'); await p.waitForFunction(() => /만료/.test(document.querySelector('#key-note').textContent)); await p.end(); })(),
       (async () => { const p = await open('expired'); await p.waitForSelector('#phone-focus:visible'); await p.go('job/41'); await p.waitForSelector('#setup:visible'); assert.match(await p.text('#key-note'), /새 키/); assert.equal(await p.locator('#job-result p').count(), 0); await p.end(); })(),
       (async () => { const p = await open('dropped'); await p.waitForSelector('#phone-focus:visible'); await p.go('job/41'); await p.waitForFunction(() => /응답하지 않아요/.test(document.querySelector('#job-result').textContent)); await p.go('home'); assert.ok(await p.isVisible('#phone-focus')); await p.end(); })(),
@@ -65,7 +70,8 @@ const checks = {
       (async () => { const p = await open('lost'); await p.waitForSelector('#phone-focus:visible'); assert.equal(await p.text('#pc'), 'PC 소식 없음'); assert.match(await p.text('#doing-line'), /네오를 다시 열어/); await p.end(); })(),
       (async () => { const p = await open('empty'); await p.waitForSelector('#link-pc:visible'); assert.ok(!await p.isVisible('#phone-focus')); await p.go('lab'); await p.waitForFunction(() => /새 버전의 네오/.test(document.querySelector('#news-empty').textContent)); await p.end(); })(),
       (async () => { const p = await open('nodesk'); await p.waitForSelector('#phone-focus:visible'); await p.waitForFunction(() => /PC에서 네오를/.test(document.querySelector('#focus-lab-note').textContent)); await p.end(); })(),
-      (async () => { const p = await open('oldpc'); await p.go('lab'); await p.waitForSelector('#lab-panel:visible'); assert.match(await p.text('#lab-facts'), /알 수 없음/); await p.end(); })(),
+      (async () => { const p = await open('busy'); await p.go('lab/radar'); await p.waitForSelector('#watch-done:visible'); assert.equal(await p.locator('#videos-done li').count(), 3); assert.match(await p.text('#watch-title'), /3개를 분석/); await p.end(); })(),
+      (async () => { const p = await open('oldpc'); await p.go('lab'); await p.waitForSelector('#lab-panel:visible'); assert.match(await p.text('#lab-facts'), /알 수 없음/); await p.go('lab/radar'); assert.match(await p.text('#watch-text'), /아직 시작하지 못했어요/); await p.end(); })(),
       (async () => { const p = await open('slow'); await p.waitForSelector('#app:visible', { timeout: 9000 }); assert.equal(await p.text('#pc'), '확인하는 중'); await p.go('lab'); assert.match(await p.text('#news-empty'), /불러오는 중/); await p.waitForSelector('#lab-panel:visible', { timeout: 15000 }); await p.end(); })(),
     ]);
   },

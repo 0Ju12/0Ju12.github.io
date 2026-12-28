@@ -1,5 +1,5 @@
 // The 소식 and 준비 screens and the saved skills, drawn from desk.json (phone_desk.py on the PC writes it).
-import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL, researchBriefing, researchDriveBackup, crossSourceView, researchRecommendation } from './core.js';
+import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL, researchBriefing, researchDriveBackup, crossSourceView, researchRecommendation, watchView, videoTask, repoTask, repoJob, docFacts } from './core.js';
 import { $, node, item, fill, shape } from './dom.js';
 import { drawLab } from './lab.js';
 import {pcCandidates, sourceURL, kstTime, filterCareer, today as koreaDay} from './career.js';
@@ -12,7 +12,7 @@ const share = (el, name, value) => { el.style.setProperty(name, value); return e
 // ---- 소식 ------------------------------------------------------------------------------------------------------
 let field = '', picked = -1, span = 'today', tab = 'lab', swept = false;
 const news = { desk: null, state: null, seen: false };
-export const NEWS = ['lab','research','radar','github'];
+export const NEWS = ['lab','radar','github','research'];
 let researchSource='';
 
 export function drawNews(desk, state, wanted, seen = true) {
@@ -90,6 +90,7 @@ function drawResearch(data){
     for(const [label,key] of [['고른 이유','why'],['확인한 근거','evidence'],['환경','environment'],['성공 기준','validation'],['주의','risks']])
       if(words(c[key]))details.append(node('strong',label),node('p',words(c[key])));
     const rec=researchRecommendation(c.recommendation);if(rec)details.append(node('strong','추천 규칙'),node('p',rec.label+(rec.priority_count?`, 우선 주제 ${rec.priority_count}개 일치`:'')));
+    const facts=docFacts(c.analysis);if(facts)details.append(node('strong','README에서 확인한 것'),node('p',facts));
     card.append(details); const links=node('p',null,{class:'acts'});
     for(const [label,key] of [['README','readme_url'],['커밋','commit_url']]){
       const url=researchURL(c[key]); if(url)links.append(node('a',label,{href:url,...out}));
@@ -103,6 +104,12 @@ function chips(target, list, on, choose) {
     b.onclick = () => choose(key);
     return b;
   }));
+}
+// Writes the request into 새 요청. It leaves this phone only when 보내기 is pressed there.
+function askFor(task, name) {
+  const b = node('button', '분석 맡기기', { type: 'button', 'aria-label': name + ' 분석 맡기기' });
+  b.onclick = () => document.dispatchEvent(new CustomEvent('neo:ask', { detail: { task, web: true } }));
+  return b;
 }
 const videoLine = v => [v.channel, dayText(v.day)].filter(Boolean).join(', ');
 function pips(score) {
@@ -145,13 +152,15 @@ function drawRadar(radar) {
   if (!swept) { swept = true; svg.classList.add('sweep'); parts.push(shape('path', { class: 'arm', d: `M${C}L${C[0]} ${C[1] - R}A${R} ${R} 0 0 1 ${at(-50, 1)}Z` })); setTimeout(() => { svg.classList.remove('sweep'); svg.querySelector('.arm')?.remove(); }, 2300); }
   svg.replaceChildren(...parts);
 
-  const v = radar.items[picked], pick = $('#scope-pick');
+  const w = watchView({ radar, lab: news.desk?.lab }, news.state), v = w.items.find(x => x.n === picked) || w.items.find(x => x.url && x.url === radar.items[picked]?.url), pick = $('#scope-pick');
   pick.replaceChildren(...(v ? [video(v, 'b')] : [node('p', radar.items.length ? '점을 누르면 어떤 영상인지 보여요. 안쪽일수록 새 영상이에요.' : '아직 찾은 영상이 없어요.')]));
-  const k = radar.kpi;
-  $('#radar-line').textContent = `채널 ${number(k.channels)}개에서 영상 ${number(k.found)}개를 찾아 ${number(k.analysed)}개를 분석했어요.` + (radar.checked ? ` 마지막 확인은 ${when(radar.checked)}이에요.` : '');
+  $('#watch-title').textContent = w.title; $('#watch-text').textContent = w.text;
+  $('#radar-line').textContent = radar.checked ? `마지막 확인은 ${when(radar.checked)}이에요.` : '';
   chips('#fields', [['', '전체'], ...map.fields.map(f => [f.name, `${f.name} ${f.n}`])], field, key => { field = key; picked = -1; again(); });
-  const list = radar.items.map((x, n) => [x, map.marks[n].sector]).filter(([, s]) => !field || map.fields[s].name === field).map(([x]) => x);
-  fill('#videos', list.sort((a, b) => (b.score || 0) - (a.score || 0) || b.day.localeCompare(a.day)).slice(0, 40).map(x => { const li = node('li'); li.append(video(x, 'span')); return li; }), '이 분야에는 아직 영상이 없어요.');
+  const list = w.items.filter(x => !field || map.fields[map.marks[x.n].sector].name === field), rows = xs => xs.map(x => { const li = node('li'); li.append(video(x, 'span')); return li; });
+  const done = list.filter(x => !x.fresh).sort((a, b) => (b.score || 0) - (a.score || 0) || b.day.localeCompare(a.day));
+  $('#watch-done').hidden = !done.length; fill('#videos-done', rows(done), '');
+  fill('#videos', rows(list.filter(x => x.fresh).sort((a, b) => b.day.localeCompare(a.day))), field ? '이 분야에는 기다리는 새 영상이 없어요.' : '기다리는 새 영상이 없어요.');
 }
 function video(v, tag) {
   const box = node('div', null, { class: 'video' }), head = node(tag, v.title, { class: 'title' });
@@ -161,7 +170,8 @@ function video(v, tag) {
   const acts = node('p', null, { class: 'acts' });
   if (v.job) acts.append(node('a', '분석 읽기', { href: '#job/' + v.job }));
   if (safe(v.url)) acts.append(node('a', '영상 보기', { href: v.url, ...out }));
-  if (!v.score && !v.summary) box.append(node('p', '아직 분석하지 않았어요.', { class: 'muted' }));
+  if (v.asked) box.append(node('p', v.asked, { class: 'muted' }));
+  else if (v.fresh && videoTask(v)) acts.append(askFor(videoTask(v), v.title));
   box.append(acts);
   return box;
 }
@@ -176,7 +186,7 @@ function bar(label, value, part, tail, extra = 0) {
   return row;
 }
 function drawGithub(gh) {
-  $('#github-brief').hidden = !gh.lines.length; $('#github-brief').replaceChildren(...gh.lines.map(l => node('li', l)));
+  $('#github-brief').hidden = !gh.lines.length; $('#github-none').hidden = gh.lines.length > 0; $('#github-brief').replaceChildren(...gh.lines.map(l => node('li', l)));
   chips('#spans', SPANS, span, key => { span = key; again(); });
   const rows = gh[span] || [], top = Math.max(1, ...rows.map(r => r.gain || 0));
   $('#repos').replaceChildren(...rows.map((r, i) => {
@@ -185,8 +195,10 @@ function drawGithub(gh) {
     if (gh.mine.includes(r.name)) name.append(node('em', '관심사'));
     a.append(node('span', i + 1, { class: 'rank' }), name, node('strong', (span === 'new' ? '★ ' : '+') + number(r.gain)), share(node('i', null, { 'aria-hidden': 'true' }), '--w', (100 * (r.gain || 0) / top).toFixed(1) + '%'));
     if (r.text) a.append(node('p', r.text));
+    const job = repoJob(news.state, r.name), acts = node('p', null, { class: 'acts' });
+    acts.append(job?.done ? node('a', '분석 읽기', { href: '#job/' + job.id }) : job ? node('span', job.text, { class: 'muted' }) : askFor(repoTask(r.name), r.name));
     a.append(node('small', [r.language, span !== 'new' && `전체 별 ${number(r.stars)}`, r.age != null && `${r.age}일 전 공개`, span === 'today' && moveText(r.move), r.check && '별이 갑자기 늘어 확인이 필요해요'].filter(Boolean).join(', ')));
-    li.append(a); return li;
+    li.append(a, acts); return li;
   }));
   const most = Math.max(1, ...gh.languages.map(l => l[1]));
   $('#languages').replaceChildren(...gh.languages.map(([name, n]) => bar(name, '+' + number(n), n / most)));
