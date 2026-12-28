@@ -1,0 +1,88 @@
+{# 구슬 기계 docs/marble/: 미리 그린 벽 일곱 칸 위에서 구슬이 스크롤을 따라 굴러감. 뒤 그림 → 바퀴 → 구슬(canvas) → 앞 그림 순으로 겹침. 3D를 쓰지 않음 #}
+{% import "_head.j2" as h %}{% import "_sheet.j2" as sheet %}
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#9fc3bb">
+<script>document.documentElement.className='js'</script>
+{% set title = profile.name ~ ' — 구슬 기계로 보는 포트폴리오' %}<title>{{ title }}</title>
+{{ h.meta(title, '데이터 한 건이 구슬이 되어 수집, 정제, 모델, 검증을 지나 결과로 쌓입니다.', 'marble/', '../', image='og/marble.jpg') }}
+<link rel="stylesheet" href="../assets/vendor/pretendard/pretendardvariable-dynamic-subset.css">
+<style>
+:root{--ink:#12303d;--soft:#2f4f58;--acc:#c93f08;--line:#12303d26;--paper:#f4f7f3;--u:calc(100vw/12);--x0:0px;--wall:#9fc3bb}
+*{box-sizing:border-box}html{background:var(--wall);color-scheme:light}body{margin:0;color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,system-ui,sans-serif;word-break:keep-all;overflow-x:hidden}
+a{color:inherit}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+#stage{position:relative;overflow:hidden}
+.tile{position:relative;height:calc(var(--u)*10.6)}.tile>img,.tile>canvas{position:absolute;left:var(--x0);top:0;width:calc(var(--u)*12);height:calc(100% + 1px);max-width:none;display:block;pointer-events:none}.tile>canvas{height:100%}
+#wheel{position:absolute;border-radius:50%;background-size:calc(var(--u)*12) calc(var(--u)*10.6);will-change:transform}
+.hero{position:absolute;z-index:3;left:clamp(20px,5vw,96px);top:clamp(96px,20vh,220px)}h1{font-size:clamp(46px,6.2vw,110px);line-height:1;letter-spacing:-.045em;margin:0 0 18px}.hero .big{font-size:clamp(19px,1.85vw,31px);font-weight:700;line-height:1.4;margin:0 0 6px}.hero p{margin:0}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:23px;background:#ffffffa6;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;transition:background .2s}.btn:hover{background:#fff}.btn.on{background:var(--acc);color:#fff;font-weight:700}.btn.on:hover{background:#a93204}.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.card{position:absolute;z-index:3;left:clamp(20px,5vw,96px);top:11%;width:min(400px,31vw)}.card .when{color:#a23206;font-weight:700;margin:0 0 4px}.card h2{font-size:clamp(28px,2.7vw,46px);line-height:1.15;letter-spacing:-.03em;margin:0 0 6px;text-wrap:balance}.card .place{color:var(--soft);margin:0 0 14px}.card .line{margin:0;font-size:17px;text-wrap:pretty}
+{{ sheet.css() }}
+.card .nums div:first-child dt{color:#a23206}
+#rail{position:fixed;z-index:5;right:clamp(14px,2.2vw,34px);top:50%;transform:translateY(-50%);display:grid;gap:2px}#rail::before,#rail::after{content:"";position:absolute;right:7px;top:21px;bottom:21px;width:2px;background:#12303d40;border-radius:1px}#rail::after{background:var(--acc);transform-origin:top;transform:scaleY(var(--p,0))}
+#rail a{position:relative;z-index:1;display:flex;align-items:center;justify-content:flex-end;gap:12px;min-height:42px;text-decoration:none;font-size:14px;color:var(--ink)}#rail a span{opacity:0;padding:2px 10px;border-radius:12px;background:#ffffffd9;transition:opacity .2s}#rail:hover span,#rail a.on span,#rail a:focus-visible span{opacity:1}#rail a::after{content:"";width:12px;height:12px;margin-right:2px;border-radius:50%;background:#f7f4ee;box-shadow:0 0 0 2px #12303d55;transition:transform .2s}#rail a.on{font-weight:700}#rail a.on::after{background:radial-gradient(circle at 35% 30%,#ffb08a,#f0641e 45%,#b83f07);transform:scale(1.4)}
+#top{position:fixed;z-index:6;right:clamp(12px,2.2vw,34px);top:clamp(12px,2.4vh,26px);display:flex;gap:8px}#top .btn{min-height:44px;padding:0 16px;font-weight:500;background:#ffffffb3;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+footer{position:relative;padding:26px clamp(20px,5vw,96px) 40px;font-size:14px;background:#c9bda4;color:#3b3527}
+@media(max-width:820px){
+ :root{--u:calc(100vw/.60/12);--x0:calc(100vw/.60*-.36)}
+ #stage{padding-top:31vh;padding-top:31svh}.tile.top>img{-webkit-mask:linear-gradient(#0000,#000 9%);mask:linear-gradient(#0000,#000 9%)}
+ .hero{left:22px;right:22px;top:88px}.hero .act{margin-top:16px}
+ .card{left:12px;right:34px;width:auto;top:60%;padding:14px 16px 16px;border-radius:18px;background:#f4f7f3e0;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 24px #12303d2e}.card .when{font-size:14px;margin:0}.card h2{font-size:25px;margin:0}.card .place{display:none}.card .line{font-size:15px;line-height:1.5;margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ .card .nums{margin-top:10px;gap:0}.card .nums div:nth-child(n+2){display:none}.card .nums div{border:0;padding:0;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}.card .nums div:first-child dt{font-size:24px;white-space:nowrap}.card .nums dd{font-size:13px;line-height:1.4;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.card .act{margin-top:12px}.card .btn{min-height:44px;padding:0 16px}.card .btn:not(.on){background:#fff}
+ #rail{right:4px;gap:0}#rail a{min-height:38px;width:26px}#rail span{display:none}#rail a::after{width:9px;height:9px;margin-right:3px}#rail::before,#rail::after{top:19px;bottom:19px}#top{gap:6px}#top .btn{padding:0 13px;font-size:14px}
+ #result .card{top:77%}
+ #me{height:calc(var(--u)*10.6 + 60px);background:#c9bda4}#me>img:not(.f){height:calc(var(--u)*10.6)}#me>.f,#me>canvas{height:calc(var(--u)*10.6)}
+}
+@media(max-height:560px) and (min-width:821px){ #rail{display:none}.card{top:9%}.card .nums div:nth-child(n+2),.card .nums dd,.card .place{display:none}.card .nums{margin-top:10px}.card .line{font-size:15px;line-height:1.5}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style></head><body>
+<nav id="top" aria-label="다른 화면"><a class="btn" href="../index.html">관제실</a><a class="btn" href="../index.html#all">전체 내용</a><a class="btn" href="../cv.html">이력서</a></nav>
+<main id="stage">
+{% macro pics(i, alt, lazy=True) %}<img src="{{ i }}.webp" srcset="{{ i }}_s.webp 1500w, {{ i }}.webp 2200w" sizes="(max-width:820px) 167vw, 100vw" width="2200" height="1943" {{ 'loading="lazy" decoding="async"'|safe if lazy else 'fetchpriority="high"'|safe }} alt="{{ alt }}">{% if i == 3 %}<div id="wheel" aria-hidden="true"></div>{% endif %}<canvas aria-hidden="true"></canvas><img class="f" src="{{ i }}f.webp" width="1500" height="1325" loading="lazy" decoding="async" alt="">{% endmacro %}
+<section class="tile top" id="top0">{{ pics(0, '연한 청록색 벽에 달린 큰 유리 깔때기. 색색의 구슬이 가득하고, 아래로 놋쇠 레일이 이어집니다.', False) }}</section>
+<div class="hero"><h1>{{ profile.name }}</h1><p class="big">{{ pitch.h1[:2]|join(' ') }}<br>{{ pitch.h1[2:]|join(' ') }}</p><p>{{ profile.title }}</p><div class="act"><a class="btn on" href="#{{ stops[0].id }}">구슬 굴리기</a></div></div>
+{% set ALT = {'collect':'지진 지도가 걸린 벽과 그 아래 작은 깔때기 셋: 지진, 전력, 기온','clean':'회색 구슬을 걸러 유리병에 떨어뜨리는 체','model':'구슬을 하나씩 싣고 도는 나무 바퀴와 두 모델의 결과 화면','check':'구슬이 지나는 문과 연결된 큰 눈금판','result':'자동 테스트 수만큼 구슬이 쌓이는 유리 기둥 셋: 365, 110, 55','me':'구슬을 꽂아 이영주라고 쓴 판과 구슬이 모이는 그릇'} %}
+{% for s in stops %}<section class="tile st" id="{{ s.id }}">{{ pics(loop.index, ALT[s.id]) }}
+<article class="card"><p class="when">{{ s.when }}</p><h2>{{ s.title }}</h2><p class="place">{{ s.place }}</p><p class="line">{{ s.line }}</p>{% if s.metrics %}<dl class="nums">{% for m in s.metrics[:2] %}<div><dt>{{ m.v }}</dt><dd>{{ m.k }}</dd></div>{% endfor %}</dl>{% endif %}
+<div class="act">{% if s.id == 'me' %}<a class="btn on" href="../cv.html">이력서</a><a class="btn" href="mailto:{{ profile.email }}">메일 보내기</a>{% endif %}<a class="btn{{ '' if s.id == 'me' else ' on' }}" href="../index.html#all" data-open="d-{{ s.id }}">자세히 보기</a></div></article></section>
+{% endfor %}</main>
+<nav id="rail" aria-label="구슬이 지나는 순서"><a href="#top0" class="on" aria-label="처음"><span>처음</span></a>{% for s in stops %}<a href="#{{ s.id }}" aria-label="{{ s.nav }}"><span>{{ s.nav }}</span></a>{% endfor %}</nav>
+<footer>벽과 기계는 이 사이트를 위해 만든 3D 그림입니다. <a href="../popup/">팝업북으로 보기</a></footer>
+{{ sheet.dialogs(stops) }}
+<script>
+(()=>{const P={{ path|safe }},$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches,all=$$('.tile'),cv=$$('.tile>canvas'),links=$$('#rail a'),rail=$('#rail'),wheel=$('#wheel');
+{{ sheet.js() }}
+const small=()=>innerWidth<=820,U=()=>small()?innerWidth/.6/12:innerWidth/12;
+const spot=i=>{if(!i)return 0;const r=all[i].getBoundingClientRect().top+scrollY;if(small())return r-64;const y=r+U()*3.5-innerHeight*.5+10;return i===5&&innerHeight>620?Math.max(y,r+U()*8.05-innerHeight):y};
+const go=(i,h=true)=>{scrollTo({top:spot(i),behavior:calm?'auto':'smooth'});if(h)history.replaceState(null,'',i?'#'+all[i].id:location.pathname)};
+$$('a[href^="#"]').forEach(a=>a.onclick=e=>{const i=all.findIndex(t=>'#'+t.id===a.getAttribute('href'));if(i<0)return;e.preventDefault();go(i)});
+addEventListener('keydown',e=>{if($('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey)return;const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(!k)return;const i=links.findIndex(a=>a.classList.contains('on'));go(Math.max(0,Math.min(all.length-1,i+k)))});
+const hh=all.findIndex(s=>'#'+s.id===location.hash);if(hh>0)addEventListener('load',()=>scrollTo(0,spot(hh)));
+if(!P.pts)return;
+/* 길: [x, 세로, 걸리는 시간] 점들. at(u) 는 시간 u 에 구슬이 있는 자리 */
+const pts=P.pts,end=pts.at(-1)[2],G=P.gap,H=P.h;let hint=0;
+const at=u=>{let i=hint;if(pts[i][2]>u)i=0;while(i<pts.length-2&&pts[i+1][2]<u)i++;hint=i;const a=pts[i],b=pts[i+1],f=Math.min(1,Math.max(0,(u-a[2])/(b[2]-a[2]||1)));return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
+const uAt=v=>{if(v>=pts[0][1])return 0;for(let i=1;i<pts.length;i++)if(pts[i][1]<=v){const a=pts[i-1],b=pts[i];return a[2]+(b[2]-a[2])*(a[1]-v)/((a[1]-b[1])||1)}return end};
+const span=all.map((_,i)=>[uAt(-H*i+.6),uAt(-H*(i+1)-.6)]),us=(()=>{let b=0,d=9;for(const p of pts){const q=Math.hypot(p[0]-P.sieve[0],p[1]-P.sieve[1]);if(q<d){d=q;b=p[2]}}return b})(),ug=(()=>{let b=0,d=9;for(const p of pts){const q=Math.hypot(p[0]-P.gate[0],p[1]-P.gate[1]);if(q<d){d=q;b=p[2]}}return b})();
+const pick=n=>{const r=((Math.imul(n,2654435761)>>>0)/4294967296);return r<.27?0:r<.5?1:r<.7?2:r<.8?3:4};
+const ball=new Image();ball.src='ball.webp';const shade=document.createElement('canvas');
+function size(){const d=Math.min(2,devicePixelRatio||1),u=U();cv.forEach(c=>{const w=Math.round(u*12*d),h=Math.round(u*H*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}});
+ const k=u*d,s=shade;s.width=s.height=Math.ceil(k*.9);const g=s.getContext('2d');g.translate(s.width/2,s.height/2);g.rotate(Math.atan2(.75,.55));g.scale(1.6,1);const r=k*P.R*1.12,q=g.createRadialGradient(0,0,r*.35,0,0,r);q.addColorStop(0,'rgba(40,96,92,.62)');q.addColorStop(.7,'rgba(40,96,92,.42)');q.addColorStop(1,'rgba(40,96,92,0)');g.fillStyle=q;g.beginPath();g.arc(0,0,r,0,7);g.fill();
+ const w=P.wheel,rr=1.29;wheel.style.cssText=`width:${rr*2*u}px;height:${rr*2*u}px;left:${(w.x+6-rr)*u+(small()?-.36*12*u:0)}px;top:${(-w.v-H*3-rr)*u}px;background-image:url(${small()?'3_s':'3'}.webp);background-position:${-(w.x+6-rr)*u}px ${-(-w.v-H*3-rr)*u}px`}
+let S=null,last=0,drift=0,lit=all.map(()=>0),val=.99;
+function draw(i,k,t){const c=cv[i],g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);const X=x=>(x+6)*k,Y=v=>(-v-H*i)*k;
+ const put=(x,v,col,r=P.R)=>{const s=.4*k*r/.13;g.drawImage(ball,col*ball.naturalHeight,0,ball.naturalHeight,ball.naturalHeight,X(x)-s/2,Y(v)-s/2,s,s)};
+ const n0=Math.ceil((S-span[i][1])/G),n1=Math.floor((S-span[i][0])/G),L=[];
+ for(let n=n0;n<=n1;n++){const u=S-n*G;if(u<0||u>end)continue;let col=pick(n),p;if(col===4&&u>us){const q=(u-us)/1.5;if(q>1)continue;p=[P.sieve[0]+(P.jar[0]-P.sieve[0])*q+.18*Math.sin(n*9),P.sieve[1]-.25+(P.jar[1]-P.sieve[1]+.25)*q*q]}else p=at(u);L.push([p,col,u>P.wheel.u0-.1&&u<P.wheel.u1+.1])}
+ for(const[p,,w]of L)if(!w&&Math.hypot(p[0]+P.shadow[0]-P.wheel.x,p[1]+P.shadow[1]-P.wheel.v)>1.5)g.drawImage(shade,X(p[0]+P.shadow[0])-shade.width/2,Y(p[1]+P.shadow[1])-shade.height/2);
+ for(const[p,col]of L)put(p[0],p[1],col);
+ const el=lit[i]?(t-lit[i])/1000:0;
+ if(i===4){const[x,v,r]=P.dial,a=(210-240*val)*Math.PI/180;g.save();g.translate(X(x),Y(v));g.lineCap='round';g.strokeStyle='#0003';g.lineWidth=k*.05;g.beginPath();g.moveTo(k*.05,k*.06);g.lineTo(k*(.05+.95*Math.cos(a)),k*(.06-.95*Math.sin(a)));g.stroke();g.strokeStyle='#e2521b';g.lineWidth=k*.05;g.beginPath();g.moveTo(-k*.2*Math.cos(a),k*.2*Math.sin(a));g.lineTo(k*.95*Math.cos(a),-k*.95*Math.sin(a));g.stroke();g.fillStyle='#1f3c4a';g.beginPath();g.arc(0,0,k*.09,0,7);g.fill();g.font=`800 ${k*.42}px "Pretendard Variable",Pretendard,sans-serif`;g.textAlign='center';g.fillText(val.toFixed(2),0,k*.72);g.restore()}
+ if(i===5)P.cols.forEach(([x,v,m],j)=>{for(let q=0;q<m;q++){const e=calm?9:(el-.3-j*.25-q*.16)/.45;if(e<=0)continue;const y=v+.19+q*.262,f=Math.min(1,e);put(x,y+(2.4-q*.262)*(1-f*f),j===0?0:j===1?2:1,.13)}})}
+function frame(t){const dt=Math.min(.05,(t-last)/1000||.016);last=t;const u=U(),top=all[0].getBoundingClientRect().top,foc=innerHeight*(small()?.40:.52),want=uAt(-(foc-top)/u)+3;if(!calm)drift+=dt*.42;
+ S=S===null||calm?want+drift:S+dt*.42+(want+drift-S-dt*.42)*(1-Math.exp(-dt*9));
+ const m=innerHeight*(small()?.42:.5);let now=0;all.forEach((s,i)=>{const r=s.getBoundingClientRect();if(r.top+u*2<m)now=i;const see=r.bottom>-50&&r.top<innerHeight+50;if(see&&!lit[i]&&r.top+u*(small()?2.5:3)<innerHeight*.8)lit[i]=t;if(see){if(i===4){const to=lit[4]&&t-lit[4]>1100?.81:.99;val=calm?.81:val+(to-val)*(1-Math.exp(-dt*3.2));if(Math.abs(to-val)<.001)val=to}if(ball.naturalWidth)draw(i,cv[i].width/12,t)}});
+ if(scrollY<60)now=0;if(scrollY+innerHeight>document.documentElement.scrollHeight-4)now=all.length-1;
+ if(now!==cur){cur=now;links.forEach((a,i)=>{const on=i===now;a.classList.toggle('on',on);on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});rail.style.setProperty('--p',now/(all.length-1))}
+ wheel.style.transform=`rotate(${-(S-P.wheel.u0)/P.wheel.r}rad)`;if(!calm)requestAnimationFrame(frame)}
+let cur=-1;size();addEventListener('resize',()=>{size();S=null;if(calm)requestAnimationFrame(frame)});if(calm){addEventListener('scroll',()=>requestAnimationFrame(frame),{passive:true});ball.onload=()=>requestAnimationFrame(frame)}requestAnimationFrame(frame)})()
+</script></body></html>

@@ -58,7 +58,7 @@ html:not(.js),html:not(.js) body{height:auto;overflow:auto}html:not(.js) :is(#gl
 <header class="top"><div class="w">
   <h2 id="all-t">{{ profile.name }}</h2><p class="big">{{ profile.title }}<br>{{ profile.background }}</p>
   {% set av = profile.availability or {} %}<p class="s">{% if av.role %}희망 직무 {{ av.role }}{% endif %}{% if av.location %} · 근무지 {{ av.location }}{% endif %}{% if av.start %} · 입사 {{ av.start }}{% endif %}</p>
-  <nav class="jump" aria-label="바로가기"><a class="b" href="resume-1page.pdf" download>이력서 PDF</a><a class="b" href="portfolio.pdf" download>포트폴리오 PDF</a><a class="b" href="mailto:{{ profile.email }}">메일 보내기</a><a class="b" href="onepage.html">한 장으로 보기</a><a class="b" href="onepage.html?ask=">포트폴리오에 질문하기</a><a class="b" href="en.html" hreflang="en" lang="en">English</a></nav>
+  <nav class="jump" aria-label="바로가기"><a class="b" href="resume-1page.pdf" download>이력서 PDF</a><a class="b" href="portfolio.pdf" download>포트폴리오 PDF</a><a class="b" href="mailto:{{ profile.email }}">메일 보내기</a><a class="b" href="onepage.html">한 장으로 보기</a><a class="b" href="marble/">구슬 기계로 보기</a><a class="b" href="popup/">팝업북으로 보기</a><a class="b" href="onepage.html?ask=">포트폴리오에 질문하기</a><a class="b" href="en.html" hreflang="en" lang="en">English</a></nav>
 </div></header>
 <div class="w grid"><nav class="toc" aria-label="내용 고르기">{% for i, n in [('work', '프로젝트'), ('live', '대시보드'), ('ai', 'AI 활용'), ('career', '이력'), ('paper', '논문 · 발표'), ('skill', '기술'), ('post', '글'), ('place', '지구본'), ('contact', '연락처')] %}<a href="#s-{{ i }}">{{ n }}</a>{% endfor %}</nav><div>
 <section id="s-work"><h3>프로젝트</h3>

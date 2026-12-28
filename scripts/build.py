@@ -438,7 +438,7 @@ def analytics():
 def sitemap(data):
     """검색 노출용 docs/sitemap.xml · docs/robots.txt (잠긴 이력서·강의 노트는 제외)"""
     base = "https://0ju12.github.io/"
-    urls = ["", "onepage.html", "globe/", "en.html"]
+    urls = ["", "onepage.html", "globe/", "marble/", "popup/", "en.html"]
     for g in data.get("featured") or []:
         for sp in g.get("projects") or []:
             urls += [f"projects/{sp['id']}.html", f"projects/{sp['id']}-en.html"]
@@ -593,6 +593,8 @@ def main():
         (DOCS / f"resume-{key}.html").write_text(env.get_template("resume-1page.html.j2").render(**vd), encoding="utf-8")
     import control_room   # 첫 화면(3D 관제실) docs/index.html · 지구본 docs/globe/
     control_room.build(env, data)
+    import stage_pages   # 같은 내용의 다른 모습: 구슬 기계 docs/marble/ · 팝업북 docs/popup/
+    stage_pages.build(env, data)
     import build_en
     build_en.main()
     import lock_resumes
