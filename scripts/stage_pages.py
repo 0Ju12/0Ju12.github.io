@@ -48,4 +48,6 @@ def build(env, data):
     for name, stops, more in (("marble", marble, {"path": path.read_text(encoding="utf-8").strip() if path.exists() else "{}"}), ("popup", popup, {})):
         if not (DOCS / name).exists():
             continue
-        (DOCS / name / "index.html").write_text(env.get_template(f"{name}.html.j2").render(stops=stops(), **more, **data), encoding="utf-8")
+        html = env.get_template(f"{name}.html.j2").render(stops=stops(), **more, **data)
+        assert html.lstrip().lower().startswith("<!doctype") and "#}" not in html, f"{name}: 템플릿 주석이 화면에 새어 나옴"
+        (DOCS / name / "index.html").write_text(html, encoding="utf-8")
