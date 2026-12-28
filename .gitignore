@@ -21,7 +21,5 @@ __pycache__/
 # Synthetic browser fixtures and screenshots
 /work/
 
-# 빌드할 때마다 시각이 바뀌는 면접 앱 버전 표시 — 배포 빌드(CI)가 새로 만듦
-docs/study/version.json
-docs/interview/version.json
-docs/study/edition.json
+# 준비 공간의 잠긴 상자 — 배포 빌드(CI)가 새로 만듦
+docs/prep/box/

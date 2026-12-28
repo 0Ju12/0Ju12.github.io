@@ -6,35 +6,36 @@ import { gzipSync } from 'node:zlib';
 import { prepStore, unlock, safePath, readRecords, addExtra, to64 } from '../docs/neo/prep-store.js';
 import { github } from './fake-github.mjs';
 
-const KEY = to64(new Uint8Array(32).fill(7)), OTHER = to64(new Uint8Array(32).fill(8));
-async function lock(path, text, key = KEY) {
-  const raw = gzipSync(text), iv = wc.getRandomValues(new Uint8Array(12)), aes = await wc.subtle.importKey('raw', Buffer.from(key, 'base64'), 'AES-GCM', false, ['encrypt']);
-  const box = JSON.stringify({ iv: to64(iv), gz: 1, ct: to64(new Uint8Array(await wc.subtle.encrypt({ name: 'AES-GCM', iv }, aes, raw))) });
-  return path.endsWith('.json') ? box : `<html><script id="box" type="application/json">${box}</script></html>`;
+const OWN = await wc.subtle.generateKey({ name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['encrypt', 'decrypt']);
+const DOOR = { v: 1, key: await wc.subtle.exportKey('jwk', OWN.privateKey) }, KEY = new Uint8Array(32).fill(7);
+async function lock(text) {
+  const raw = gzipSync(text), iv = wc.getRandomValues(new Uint8Array(12)), aes = await wc.subtle.importKey('raw', KEY, 'AES-GCM', false, ['encrypt']);
+  return JSON.stringify({ iv: to64(iv), gz: 1, ct: to64(new Uint8Array(await wc.subtle.encrypt({ name: 'AES-GCM', iv }, aes, raw))) });
 }
 const PAGES = { 'index.html': '<p>면접 답변</p>', 'lab/index.html': '<p>실험실</p>', 'search.enc.json': '{"a":[1]}', 'notes/py-01.html': '<p>노트 ' + '가'.repeat(5000) + '</p>' };
-async function edition(version, pages = PAGES, key = KEY) {
-  const files = {}, locked = {};
-  for (const [p, t] of Object.entries(pages)) { files[p] = createHmac('sha256', Buffer.from(key, 'base64')).update(t).digest('hex').slice(0, 32); locked[p] = await lock(p, t, key); }
-  return { site: { version, built_at: '2026-12-28T00:00:00+00:00', salt: 'c2FsdA==', files }, locked };
+async function edition(version, pages = PAGES) {
+  const files = {}, locked = {}, wrap = to64(new Uint8Array(await wc.subtle.encrypt({ name: 'RSA-OAEP' }, OWN.publicKey, KEY)));
+  for (const [p, t] of Object.entries(pages)) { files[p] = createHmac('sha256', KEY).update(t).digest('hex').slice(0, 32); locked[p] = await lock(t); }
+  return { site: { version, built_at: '2026-12-28T00:00:00+00:00', wrap, files }, locked };
 }
+async function ready(options) { const gh = github(options); await gh.put('prep-door', 'door.json', DOOR); gh.log.length = 0; return gh; }
 const text = d => new TextDecoder().decode(d);
 
 test('every locked page arrives in the private store and reads back the same', async () => {
-  const gh = github(), store = prepStore(gh.repo), { site, locked } = await edition('v1'), steps = [];
+  const gh = await ready(), store = prepStore(gh.repo), { site, locked } = await edition('v1'), steps = [];
   assert.equal(await store.edition(), null);
-  const moved = await store.moveIn(site, KEY, async p => locked[p], (i, n) => steps.push(`${i}/${n}`), 0);
+  const moved = await store.moveIn(site, async p => locked[p], (i, n) => steps.push(`${i}/${n}`), 0);
   assert.deepEqual(Object.keys(moved.files).sort(), Object.keys(PAGES).sort());
   assert.equal(steps.at(-1), '4/4');
   const again = await store.edition();
   for (const p of Object.keys(PAGES)) assert.equal(text(await store.page(again.files[p])), PAGES[p]);
-  assert.equal(again.key, KEY);
+  assert(!JSON.stringify(again).includes(site.wrap) && !('key' in again));
 });
-test('a later edition moves without a password and fetches only what changed', async () => {
-  const gh = github(), store = prepStore(gh.repo), one = await edition('v1');
-  await store.moveIn(one.site, KEY, async p => one.locked[p], undefined, 0);
+test('a later edition moves by itself and fetches only what changed', async () => {
+  const gh = await ready(), store = prepStore(gh.repo), one = await edition('v1');
+  await store.moveIn(one.site, async p => one.locked[p], undefined, 0);
   const two = await edition('v2', { ...PAGES, 'index.html': '<p>새 질문</p>' }), asked = [];
-  const { key } = await store.edition(), now = await store.moveIn(two.site, key, async p => { asked.push(p); return two.locked[p]; }, undefined, 0);
+  const now = await store.moveIn(two.site, async p => { asked.push(p); return two.locked[p]; }, undefined, 0);
   assert.deepEqual(asked, ['index.html']);
   assert.equal(now.version, 'v2');
   assert.equal(text(await store.page(now.files['index.html'])), '<p>새 질문</p>');
@@ -42,9 +43,11 @@ test('a later edition moves without a password and fetches only what changed', a
 });
 test('a wrong key, a damaged answer or a public repository moves nothing', async () => {
   const { site, locked } = await edition('v1');
-  const wrong = github(); await assert.rejects(prepStore(wrong.repo).moveIn(site, OTHER, async p => locked[p], undefined, 0)); assert.equal(wrong.refs.size, 0);
-  const spoilt = github({ spoil: true }); await assert.rejects(prepStore(spoilt.repo).moveIn(site, KEY, async p => locked[p], undefined, 0)); assert.equal(spoilt.refs.size, 0);
-  const open = github({ isPrivate: false }); await assert.rejects(prepStore(open.repo).moveIn(site, KEY, async p => locked[p], undefined, 0)); assert.deepEqual(open.log, []);
+  const other = await wc.subtle.generateKey({ name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['decrypt', 'encrypt']);
+  const wrong = github(); await wrong.put('prep-door', 'door.json', { v: 1, key: await wc.subtle.exportKey('jwk', other.privateKey) });
+  const none = github(), spoilt = await ready({ spoil: true }), open = await ready({ isPrivate: false });
+  for (const gh of [wrong, none, spoilt, open]) { await assert.rejects(prepStore(gh.repo).moveIn(site, async p => locked[p], undefined, 0)); assert(!gh.refs.has('prep')); }
+  assert.deepEqual(open.log, []);
   await assert.rejects(prepStore(open.repo).keep('phone-abcdefabcdef', { v: 1, state: {} })); assert.deepEqual(open.log, []);
 });
 test('only plain page names are accepted', () => {
@@ -52,7 +55,7 @@ test('only plain page names are accepted', () => {
   for (const p of ['../index.html', '/index.html', 'notes/../x.html', 'a/b/c.html', 'sw.js', 'https://x.html', '']) assert(!safePath(p), p);
 });
 test('each device keeps its own record file, also when two save at once', async () => {
-  const gh = github(), store = prepStore(gh.repo), a = { v: 1, state: { q: { a: 1 } } }, b = { v: 1, state: { q: { b: 1 } } }, c = { v: 1, state: { q: { c: 1 } } };
+  const gh = await ready(), store = prepStore(gh.repo), a = { v: 1, state: { q: { a: 1 } } }, b = { v: 1, state: { q: { b: 1 } } }, c = { v: 1, state: { q: { c: 1 } } };
   await store.keep('phone-aaaaaaaaaaaa', a);
   gh.raceOnce(() => store.keep('pc-bbbbbbbbbbbb', b));
   await store.keep('phone-cccccccccccc', c);
@@ -68,4 +71,13 @@ test('the records of this browser go whole, and nothing already here is overwrit
   addExtra({ 'ez:py-01': '9', 'ez:sql-02': '1', 'neo.key': 'x' }, storage);
   assert.equal(m.get('ez:py-01'), '3'); assert.equal(m.get('ez:sql-02'), '1'); assert.equal(m.get('neo.key'), 'secret');
 });
-test('unlock refuses a page with nothing locked in it', async () => { await assert.rejects(unlock('<html></html>', 'index.html', KEY)); });
+test('a move cut short goes on from what already arrived', async () => {
+  const gh = await ready(), store = prepStore(gh.repo), { site, locked } = await edition('v1'), asked = [];
+  let kept = {}; const memo = { read: () => kept, write: v => { kept = structuredClone(v); } };
+  await assert.rejects(store.moveIn(site, async p => { if (p === 'notes/py-01.html') throw new Error('화면이 꺼짐'); return locked[p]; }, undefined, 0, memo));
+  assert(!gh.refs.has('prep')); assert.equal(Object.keys(kept).length, 3);
+  const now = await store.moveIn(site, async p => { asked.push(p); return locked[p]; }, undefined, 0, memo);
+  assert.deepEqual(asked, ['notes/py-01.html']); assert.deepEqual(kept, {});
+  for (const p of Object.keys(PAGES)) assert.equal(text(await store.page(now.files[p])), PAGES[p]);
+});
+test('unlock refuses a page with nothing locked in it', async () => { await assert.rejects(unlock('<html></html>', KEY)); });

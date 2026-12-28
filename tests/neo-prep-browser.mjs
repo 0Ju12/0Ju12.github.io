@@ -1,5 +1,5 @@
-// The whole move in a real browser at phone size, with made-up pages and a pretend GitHub: one last password, then
-// NEO's key alone. python tests/render_prep_move_fixture.py first.
+// The whole move in a real browser at phone size, with made-up pages and a pretend GitHub: NEO's key alone, no
+// password anywhere. python tests/render_prep_move_fixture.py first.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -9,15 +9,16 @@ import { github } from './fake-github.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = path.resolve(import.meta.dirname || path.dirname(new URL(import.meta.url).pathname), '../work/prep-move');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm' };
-let edition = 'study', closed = false; const asked = [];
+let edition = 'box', closed = false; const asked = [];
 const server = http.createServer((q, r) => {
   let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
   asked.push(p);
-  if (p.startsWith('/study/')) p = closed && !/\/(lab|fonts)\/(?!index)/.test(p) ? '/none' : '/' + edition + p.slice(6);
+  if (p.startsWith('/prep/box/')) p = closed ? '/none' : '/prep/' + edition + p.slice(9);
   fs.readFile(path.join(ROOT, p), (e, data) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream' }); r.end(data || ''); });
 });
 await new Promise(ok => server.listen(0, '127.0.0.1', ok));
-const site = `http://localhost:${server.address().port}`, gh = github(), KEY = 'github_pat_' + 'A'.repeat(30);
+const gh = github(); await gh.put('prep-door', 'door.json', JSON.parse(fs.readFileSync(path.join(ROOT, 'door.json'), 'utf8')));
+const site = `http://localhost:${server.address().port}`, KEY = 'github_pat_' + 'A'.repeat(30);
 const browser = await chromium.launch();
 async function phone(colorScheme = 'light') {
   const context = await browser.newContext({ colorScheme, viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
@@ -42,17 +43,20 @@ const shot = async (p, name) => {
 };
 const T = Date.now(), old = { v: 1, q: { q1: { b: 2, n: 2, ok: 1, s: 'ok', due: '2026-12-01', ts: 5 } }, memo: { q1: '메모' }, defense: { 'demo:0': { answer: '예전 답', note: '', rating: '설명 가능', ts: 5 } }, essay: { e1: { t: '자소서 글', ts: 7 } }, updatedAt: T, resetAt: 0 };
 try {
-  // 1. The phone that has the records: one last password.
+  // 1. The phone that has the records opens the old address: it leads to NEO, and nothing opens before NEO is connected.
   const a = await phone();
-  await a.page.goto(site + '/neo/index.html');
+  await a.page.goto(site + '/study/index.html#/deep'); await a.page.waitForURL(/\/neo\/index\.html#prep\/t\/deep/);
+  await a.page.waitForSelector('#setup:not([hidden])'); assert.equal(await a.page.locator('#practice-frame').count(), 0);
+  assert.equal(await a.page.locator('input[type=password]:not(#key)').count(), 0); await shot(a.page, '1-old-address');
   await a.page.evaluate(([o]) => { localStorage.setItem('interview-app-v1', JSON.stringify(o)); localStorage.setItem('ez:py-01', '2'); }, [old]);
-  await a.connect();
-  let f = await a.tool('#prep/t/deep', '#pw');
-  await a.page.getByText('마지막으로 한 번만 비밀번호').waitFor(); await shot(a.page, '1-last-password');
-  await f.locator('#pw').fill('made-up-pass'); await f.locator('#go').click();
+  // Connecting is all it takes. The phone is put away half way through, then opened again.
+  let cut = true; await a.context.route('**/prep/box/notes/sql-01.html.json', r => cut ? r.abort() : r.continue());
+  await a.page.goto('about:blank'); await a.connect();
+  await a.page.evaluate(() => { location.hash = '#prep/t/deep'; }); await a.page.getByText('준비를 다시 열면 이어서 해요').waitFor({ timeout: 30000 });
+  cut = false; asked.length = 0; await a.page.reload();
   await a.page.getByText(/다 옮겼어요. 파일 5개/).waitFor({ timeout: 60000 });
-  f = await a.tool('#prep/t/deep', '.deep-i'); await shot(a.page, '2-moved');
-  assert.match(await a.page.locator('#practice-frame').getAttribute('src'), /^\.\.\/prep\//);
+  assert(!asked.includes('/prep/box/notes/py-01.html.json'), 'a page that had arrived was fetched again');
+  let f = await a.tool('#prep/t/deep', '.deep-i'); await shot(a.page, '2-moved');
   // 2. Writing an answer: it is in the private store, beside everything older.
   f = await a.tool('#prep/t/deep/dp-split', '#dv-answer');
   await f.locator('#dv-answer').fill('네오에서 쓴 답');
@@ -64,7 +68,7 @@ try {
   assert.equal(kept.state.defense['deep-dp-split:0'].answer, '네오에서 쓴 답'); assert.equal(kept.state.defense['demo:0'].answer, '예전 답');
   assert.equal(kept.state.essay.e1.t, '자소서 글'); assert.equal(kept.state.memo.q1, '메모'); assert.equal(kept.extra['ez:py-01'], '2');
   assert(!JSON.stringify(kept).includes(KEY));
-  // 3. A new phone, the old page gone: NEO's key alone opens everything, records included.
+  // 3. A new phone, the published boxes gone: NEO's key alone opens everything, records included.
   closed = true;
   const b = await phone('dark'); await b.connect();
   f = await b.tool('#prep/t/deep/dp-split', '#dv-answer');
@@ -77,11 +81,11 @@ try {
   await inner.waitForURL(/#\/algo/);                 // opened alone, the lab leads back to its tool, inside NEO's copy
   assert(inner.url().startsWith(site + '/prep/index.html')); assert(asked.includes('/study/lab/app.js'));
   // 4. A later edition comes by itself.
-  closed = false; edition = 'study-next'; asked.length = 0;
+  closed = false; edition = 'box-next'; asked.length = 0;
   await b.page.reload(); f = await b.tool('#prep/t/deep', '.deep-i');
   await until(b.page, async () => (await (await caches.open('neo-prep')).match('/prep/version.json').then(r => r.json())).version === 'fixture-v2', '다음 판');
-  assert(!asked.includes('/study/notes/sql-01.html'), 'an unchanged note was fetched again');
-  assert(asked.includes('/study/notes/py-01.html'));
+  assert(!asked.includes('/prep/box/notes/sql-01.html.json'), 'an unchanged note was fetched again');
+  assert(asked.includes('/prep/box/notes/py-01.html.json'));
   // 5. Offline, the phone still opens it.
   await b.context.setOffline(true); await b.page.evaluate(() => { location.hash = '#prep/t/mock'; });
   await b.page.frameLocator('#practice-frame').locator('#app').waitFor(); await b.context.setOffline(false);

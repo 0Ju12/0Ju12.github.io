@@ -28,5 +28,6 @@ export function github({ isPrivate = true, spoil = false } = {}) {
     }
     throw fail(500);
   };
-  return { repo: { call, check: async () => { if (!isPrivate) throw new Error('공개 저장소'); } }, log, files: b => trees.get(commits.get(refs.get(b)).tree), blobs, commits, refs, raceOnce: go => { before = go; } };
+  const put = async (branch, name, value) => { const sha = await save(new TextEncoder().encode(JSON.stringify(value))), t = { [name]: sha }, tree = hash(Object.entries(t)); trees.set(tree, t); const c = hash([branch, tree]); commits.set(c, { tree, parents: [] }); refs.set(branch, c); };
+  return { put, repo: { call, check: async () => { if (!isPrivate) throw new Error('공개 저장소'); } }, log, files: b => trees.get(commits.get(refs.get(b)).tree), blobs, commits, refs, raceOnce: go => { before = go; } };
 }

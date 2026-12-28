@@ -1,6 +1,6 @@
 // 준비 inside NEO on the phone. NEO keeps the menu; the practice tools run in a frame on this same site, so they read
 // and write the very records this browser already has. Their content lives in the private store (prep-store.js) and
-// opens with NEO's key alone. Until it has moved there, the locked page is shown and asks for its password once.
+// opens with NEO's key alone. A new edition moves there by itself; there is no password and no other page.
 import { $, node } from './dom.js';
 import { prepStore, shelf, readRecords, addExtra, digest } from './prep-store.js';
 
@@ -38,62 +38,58 @@ function dress() {
     ';color-scheme:' + (light ? 'light' : 'dark') + '}header.top,#subnav,.storage-bar{display:none!important}main#app{padding:4px 16px 40px}.back{display:none!important}';
   doc.head.append(skin);
 }
-// Where the tools come from: 'prep' (NEO's own copy), 'study' (the old locked page), or '' while NEO is looking.
-let place = '';
-const page = () => `../${place}/index.html`;
-const onPage = w => /\/(?:prep|study)\/index\.html$/.test(w.location.pathname);
+let opened = false;                                 // true once this phone holds the content
+const PAGE = '../prep/index.html', onPage = w => w.location.pathname.endsWith('/prep/index.html');
 function follow() {
   // Following a link inside the tool moves NEO's menu and address along, so 뒤로 and a reload land on the same page.
   dress();
   const w = frame.contentWindow;
-  w.addEventListener('hashchange', follow);        // unlocking rewrites the page and drops listeners; adding the same one twice is one
-  if (!onPage(w) || inside()?.getElementById('box')) return;
+  w.addEventListener('hashchange', follow);        // adding the same one twice is one
+  if (!onPage(w)) return;
   const route = w.location.hash.replace(/^#\/?/, '');
   if (!location.hash.startsWith('#prep') || !toolOf(HEAD + route) || route === toolOf(location.hash) || asked) return;
   history.replaceState(null, '', HEAD + route); menu(route);
 }
 function open(route) {
-  if (!place) return;
-  const target = page() + '#/' + route;
+  if (!opened) return;
+  const target = PAGE + '#/' + route;
   if (!frame) {
     frame = node('iframe', null, { id: 'practice-frame', title: '준비 도구', allow: 'microphone; clipboard-write', src: target });
     frame.addEventListener('load', () => { asked = null; follow(); });
     $('#practice-room').append(frame); return;
   }
   const w = frame.contentWindow, doc = inside();
-  if (doc && !doc.getElementById('box') && w.location.pathname.endsWith(`/${place}/index.html`)) { if (w.location.hash.replace(/^#\/?/, '') !== route) w.location.hash = '#/' + route; }
-  else { asked = route; frame.src = target; }      // a lecture note, or still locked: load the page at the right place
+  if (doc && onPage(w)) { if (w.location.hash.replace(/^#\/?/, '') !== route) w.location.hash = '#/' + route; }
+  else { asked = route; frame.src = target; }      // a lecture note: load the page at the right place
 }
 
 // ---- One line under the menu: what NEO is doing with the prep space, only while there is something to say ----------
-function say(text = '', link) {
+function say(text = '') {
   let p = $('#prep-move');
   if (!p) { p = node('p', null, { id: 'prep-move', role: 'status' }); $('#room').append(p); }
-  p.hidden = !text; p.replaceChildren(text, ...(link ? [' ', node('a', link[0], { href: link[1] })] : []));
+  p.hidden = !text; p.textContent = text;
 }
 
 // ---- The move and the records -----------------------------------------------------------------------------------------
 const DEVICE = 'neo.device', KEPT = 'neo.prep.kept';
-let store = null, repoNow = null, moving = null, incoming = [], timer = 0;
+let store = null, repoNow = null, moving = null, tried = false, incoming = [], timer = 0;
 function device() {
   let id = localStorage.getItem(DEVICE);
   if (!/^phone-[a-z0-9]{12}$/.test(id || '')) { id = 'phone-' + [...crypto.getRandomValues(new Uint8Array(12))].map(b => (b % 36).toString(36)).join(''); localStorage.setItem(DEVICE, id); }
   return id;
 }
-/* The old page leaves the key it made from the password; the password itself never reaches NEO. */
-function oldKey(salt) { const k = 'study-key:' + salt; return sessionStorage.getItem(k) || localStorage.getItem(k) || ''; }
-const published = async () => { const r = await fetch('../study/edition.json', { cache: 'no-cache' }); if (!r.ok) return null; const e = await r.json(); return e && typeof e.files === 'object' ? e : null; };
-const lockedText = async path => { const r = await fetch('../study/' + path, { cache: 'no-cache' }); if (!r.ok) throw new Error('옛 준비 공간에서 파일을 받지 못했어요.'); return r.text(); };
+const box = async name => { const r = await fetch('../prep/box/' + name + '.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('새 내용을 받지 못했어요.'); return r.text(); };
+// What already arrived, so a move cut short by a locked phone goes on from there.
+const memo = { read() { try { return JSON.parse(localStorage.getItem('neo.prep.moving')) || {}; } catch { return {}; } }, write: v => localStorage.setItem('neo.prep.moving', JSON.stringify(v)) };
 async function ready() {
   const reg = await navigator.serviceWorker.register('../prep/sw.js', { scope: '../prep/' });
   const w = reg.active || reg.waiting || reg.installing;
   if (w.state !== 'activated') await new Promise((ok, no) => { w.addEventListener('statechange', () => { if (w.state === 'activated') ok(); if (w.state === 'redundant') no(new Error('준비 공간을 여는 부품을 켜지 못했어요.')); }); if (w.state === 'activated') ok(); });
 }
-function goTo(where) {
-  if (place === where) return;
-  place = where;
-  if (frame) { frame.remove(); frame = null; }
-  const route = toolOf(location.hash); if (route || !repoNow) open(route);
+function start() {
+  if (opened) return;
+  opened = true;
+  const route = toolOf(location.hash); if (route) open(route);
 }
 /* This device's records go to its own file in the private store. Other devices' files are only read. */
 async function keepRecords(mine = store) {
@@ -104,50 +100,43 @@ async function keepRecords(mine = store) {
   await mine.keep(device(), { v: 1, device: device(), at: new Date().toISOString(), ...records });
   if (mine === store) localStorage.setItem(KEPT, mark);
 }
-function keepSoon(ms = 60000) { if (store && place === 'prep' && !timer) timer = setTimeout(() => keepRecords().catch(() => { /* still on this phone; the next change tries again */ }), ms); }
+function keepSoon(ms = 60000) { if (store && opened && !timer) timer = setTimeout(() => keepRecords().catch(() => { /* still on this phone; the next change tries again */ }), ms); }
 function giveRecords() {
-  if (!incoming.length || !frame || place !== 'prep') return;
+  if (!incoming.length || !frame) return;
   for (const r of incoming.splice(0)) frame.contentWindow.postMessage({ type: 'prep:restore', state: r.state }, location.origin);
 }
 async function settle(repo) {
   const mine = store = prepStore(repo), current = () => store === mine, count = word => (i, n) => { if (current()) say(i < n ? `${word} ${i} / ${n}` : ''); };
-  let held = await shelf.has();
-  if (held) { await ready(); if (!current()) return; goTo('prep'); }
+  const held = await shelf.has();
+  if (held) { await ready(); if (!current()) return; start(); }
   try {
-    let edition = await mine.edition(), site = await published();
-    const first = !edition, key = site && (edition?.salt === site.salt ? edition.key : '') || (site ? oldKey(site.salt) : '');
+    let edition = await mine.edition();
+    const first = !edition, site = await box('edition').then(JSON.parse).catch(e => { if (first) throw e; return null; });
     if (!current()) return;
-    if (first && !key) {
-      if (site) say('마지막으로 한 번만 비밀번호를 넣어 주세요. 그다음부터는 비밀번호 없이 열려요.', toolOf(location.hash) ? null : ['넣으러 가기', HEAD + 'deep']);
-      goTo('study'); return;
-    }
-    if (site && key && edition?.version !== site.version) {
-      try { edition = await mine.moveIn(site, key, lockedText, first ? count('준비 공간을 네오로 옮기는 중') : () => {}); }
-      catch (e) {                                  // the edition NEO already has keeps working
-        if (first) throw e;
-        if (current() && e.name === 'OperationError') say('새 내용이 나왔는데 옛 비밀번호로 열리지 않아요. 지금 있는 내용은 그대로 쓸 수 있어요.');
-      }
+    if (site && edition?.version !== site.version) {
+      try { edition = await mine.moveIn(site, box, first ? count('준비 공간을 네오로 옮기는 중') : () => {}, undefined, memo); }
+      catch (e) { if (first) throw e; }            // the edition NEO already has keeps working
     }
     if (!current()) return;
-    if (edition && held?.version !== edition.version) { await shelf.fill(mine, edition, held ? () => {} : count('준비 공간을 이 폰에 받는 중')); if (!current()) { await shelf.clear(); return; } }
+    if (held?.version !== edition.version) { await shelf.fill(mine, edition, held ? () => {} : count('준비 공간을 이 폰에 받는 중')); if (!current()) { await shelf.clear(); return; } }
     if (!held) { await ready(); if (!current()) return; }
     const others = await mine.others(device());
     if (!current()) return;
     for (const r of others) addExtra(r.extra);
-    incoming = others; goTo('prep');
+    incoming = others; start();
     if (inside()?.getElementById('app')) giveRecords();
     await keepRecords(mine);
     if (current() && first) say(`다 옮겼어요. 파일 ${Object.keys(edition.files).length}개와 연습 기록이 네오에 있어요.`);
   } catch (e) {
     if (!current()) { if (!repoNow) await shelf.clear(); return; }
-    if (held) { say(); return; }                   // offline, or GitHub is slow: what this phone holds is enough
-    say('준비 공간을 아직 옮기지 못했어요. ' + (e.message || '')); goTo('study');
+    moving = null;                                 // opening 준비 again tries again and goes on from what arrived
+    say(held ? '' : '준비 공간을 아직 옮기지 못했어요. ' + (e.message || '') + ' 준비를 다시 열면 이어서 해요.');
   }
 }
 /* The key left this phone: so does the prep content. The records stay where they always were, in this browser. */
 export async function leavePrep() {
   store = repoNow = moving = null; incoming = []; clearTimeout(timer); timer = 0; localStorage.removeItem(KEPT); say();
-  goTo('study');
+  opened = false; if (frame) { frame.remove(); frame = null; }
   try { await shelf.clear(); } catch { /* nothing kept */ }
 }
 function menu(route) {
@@ -159,10 +148,10 @@ function menu(route) {
 }
 /* Called on every move. True when the tool covers the screen and the rest of 준비 should stay hidden. */
 export function drawRoom(onPrep, repo) {
-  const route = toolOf(location.hash), tool = onPrep && Boolean(route || !repo);
-  if (repo !== repoNow) { store = null; moving = null; repoNow = repo; place = ''; if (frame) { frame.remove(); frame = null; } }
-  if (!repo) place = 'study';
-  else if (onPrep && !moving) moving = settle(repo).catch(() => { if (repoNow === repo) { say('준비 공간을 여는 데 실패했어요. 옛 화면을 보여 드려요.'); goTo('study'); } });
+  const route = toolOf(location.hash), tool = onPrep && Boolean(route);
+  if (repo !== repoNow) { store = moving = null; tried = false; repoNow = repo; opened = false; if (frame) { frame.remove(); frame = null; } }
+  // It begins as soon as NEO is connected, whatever tab is open; after a failure, opening 준비 tries again.
+  if (repo && !moving && (onPrep || !tried)) { tried = true; moving = settle(repo).catch(() => { if (repoNow === repo) { moving = null; say('준비 공간을 열지 못했어요. 준비를 다시 열어 주세요.'); } }); }
   $('#room').hidden = !onPrep; $('#practice-room').hidden = !tool;
   document.body.classList.toggle('tool', tool);
   if (onPrep) menu(route);
@@ -171,12 +160,7 @@ export function drawRoom(onPrep, repo) {
 }
 addEventListener('message', e => {
   if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin) return;
-  if (e.data?.type === 'prep:ready') {
-    follow();
-    // The locked page has just been opened with the password: the move can begin.
-    if (place === 'study' && repoNow && store) moving = settle(repoNow).catch(() => {});
-    else giveRecords();
-  }
+  if (e.data?.type === 'prep:ready') { follow(); giveRecords(); }
   if (e.data?.type === 'prep:state') keepSoon();
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && place === 'prep') keepRecords().catch(() => {}); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && opened) keepRecords().catch(() => {}); });

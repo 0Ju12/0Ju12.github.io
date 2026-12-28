@@ -2,7 +2,7 @@
 name: Check NEO prep move
 on:
   pull_request:
-    paths: ["docs/neo/**", "docs/prep/**", "scripts/study.py", "templates/study_lock.html.j2", "templates/interview/desk-bridge.js.j2", "templates/interview/boj-import.js.j2", "templates/prep/**", "tests/*prep*", ".github/workflows/neo-prep.yml"]
+    paths: ["docs/neo/**", "docs/prep/**", "scripts/study.py", "docs/study/**", "templates/interview/desk-bridge.js.j2", "templates/interview/boj-import.js.j2", "templates/prep/**", "tests/*prep*", ".github/workflows/neo-prep.yml"]
 permissions:
   contents: read
 jobs:
