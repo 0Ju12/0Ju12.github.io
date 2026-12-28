@@ -109,8 +109,9 @@ export function newRequest(task, mode, web, id = crypto.randomUUID()) {
   return { v: 1, id, task: task.trim().slice(0, MAX_TASK), mode, web: Boolean(web) };
 }
 
+const korean = text => text.replace('AM', '오전').replace('PM', '오후');          // some browsers write AM and PM even in Korean
 const clock = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-export const when = value => { const d = new Date(value); return Number.isNaN(d.getTime()) ? '' : clock.format(d); };
+export const when = value => { const d = new Date(value); return Number.isNaN(d.getTime()) ? '' : korean(clock.format(d)); };
 // The PC's database keeps UTC without saying so: "2026-12-24 01:02:03".
 export const dbTime = value => when(String(value || '').replace(' ', 'T') + 'Z');
 export function jobStatus(job){
@@ -515,7 +516,7 @@ export function dayMarks(state, desk, now = Date.now()) {
   const words = off || [jobs ? `오늘 맡긴 일 ${jobs}건` : '', next.length && same(next[0]) ? `다음 자동 수집 ${clockText(next[0])}` : ''].filter(Boolean).join(', ');
   return { now: part(now), marks, words };
 }
-export const clockText = ms => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit' }).format(new Date(ms));
+export const clockText = ms => korean(new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit' }).format(new Date(ms)));
 
 // Deadlines and events in one list, the nearest first.
 export function comingDays(home) {

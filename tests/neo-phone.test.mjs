@@ -390,5 +390,6 @@ test('the dial holds today in Korea: jobs, events and the next look, each at its
   assert.deepEqual(d.marks.map(m => [m.kind, +(m.at * 24).toFixed(2)]), [['done', 9], ['event', 18], ['collect', 14]]);
   assert.equal((d.now * 24).toFixed(2), '12.02'); assert.match(d.words, /오늘 맡긴 일 1건, 다음 자동 수집 오후 2:00/);
   assert.match(core.dayMarks(labState(false, jobs), desk, LAB_NOW + 36e5).words, /부터 꺼져 있어요/);
+  assert.doesNotMatch(core.when('2026-12-28T05:00:00Z') + core.clockText(Date.parse('2026-12-28T00:00:00Z')), /AM|PM/);
   assert.deepEqual(core.comingDays(labState().home).map(x => [x.title, x.left]), [['모임', 'D-day'], ['예시 분석', 'D-2']]);
 });
