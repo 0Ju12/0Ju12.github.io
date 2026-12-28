@@ -3,7 +3,7 @@
 # 일반 CS 지식이라 공개돼도 되는 내용만 둔다(개인 답변·평가 결과는 넣지 않음).
 # - 내가 쓴 문단·자기평가·진단은 앱에서 쓰면 그 브라우저(S.cs)에 저장되고, 기존 백업·기기 옮기기에 함께 담긴다
 # - link: 포트폴리오·data-projects 에 이미 있는 사실만 (면접에서 '내 경험'과 이어 말하기용)
-# - fig: 글보다 먼저 보여 줄 그림 (templates/interview/cs-figures.js.j2 의 이름)과 그 앞에 붙는 한 줄
+# - fig: 글보다 먼저 보여 줄 그림 (templates/interview/cs-figures-*.js.j2 의 이름)과 그 그림의 비유
 # - tails: "꼬리 질문 → 답할 방향" 형식. check: 4지선다 확인 문제 (a 는 0부터 센 정답 위치)
 #   정답 위치가 한 칸에 몰리지 않게 섞어 둔다 (tests/test_cs_routine.py 가 확인)
 updated: '2026-12-21'
@@ -31,7 +31,7 @@ concepts:
   - id: ds-bigo
     area: ds
     title: "시간 복잡도와 Big-O"
-    fig: { id: bigo, from: "문제마다 복잡도를 적어 본 적이 있으니, 숫자로 얼마나 차이 나는지부터 봐요." }
+    fig: { id: bigo, from: "비유: 명단에서 이름 찾기" }
     one: "입력 크기 n이 커질 때 연산 횟수가 늘어나는 정도를 가장 빠르게 커지는 항으로 나타낸 것입니다."
     points:
       - "상수와 낮은 차수 항은 버리고 증가율만 봅니다: O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(2ⁿ)."
@@ -46,6 +46,7 @@ concepts:
   - id: ds-array-list
     area: ds
     title: "배열과 연결 리스트"
+    fig: { id: array, from: "비유: 영화관 좌석과 보물찾기" }
     one: "배열은 원소를 메모리에 연속으로 저장해 인덱스로 바로 접근하고, 연결 리스트는 노드가 다음 노드를 가리켜 중간 삽입·삭제가 쉽습니다."
     points:
       - "접근: 배열 O(1), 연결 리스트 O(n)."
@@ -59,6 +60,7 @@ concepts:
   - id: ds-stack-queue
     area: ds
     title: "스택과 큐, DFS와 BFS"
+    fig: { id: stackq, from: "비유: 접시 더미와 가게 줄" }
     one: "스택은 나중에 넣은 것을 먼저 꺼내고(LIFO), 큐는 먼저 넣은 것을 먼저 꺼냅니다(FIFO)."
     points:
       - "스택: 함수 호출 스택, 괄호 짝 검사, 깊이 우선 탐색(DFS), 되돌리기."
@@ -73,6 +75,7 @@ concepts:
   - id: ds-hash
     area: ds
     title: "해시 테이블"
+    fig: { id: hash, from: "비유: 이름표 사물함" }
     one: "키를 해시 함수로 배열 위치(버킷)로 바꿔 평균 O(1)에 넣고 찾는 자료구조입니다."
     points:
       - "서로 다른 키가 같은 버킷에 가는 충돌은 체이닝(버킷마다 목록)이나 개방 주소법(다른 빈칸 찾기)으로 처리합니다."
@@ -86,6 +89,7 @@ concepts:
   - id: ds-heap
     area: ds
     title: "힙과 우선순위 큐"
+    fig: { id: heap, from: "비유: 응급실 순서" }
     one: "부모가 항상 자식보다 작거나(최소 힙) 큰(최대 힙) 완전 이진 트리로, 최솟값이나 최댓값을 빠르게 꺼냅니다."
     points:
       - "삽입·삭제 O(log n), 최솟값 확인 O(1). 배열로 구현하며 i번 노드의 자식은 2i+1, 2i+2입니다."
@@ -100,6 +104,7 @@ concepts:
   - id: ds-tree
     area: ds
     title: "이진 탐색 트리와 B+Tree"
+    fig: { id: bst, from: "비유: 숫자 맞히기 놀이" }
     one: "왼쪽 서브트리에는 작은 값, 오른쪽에는 큰 값을 두어 탐색하는 트리로, 균형을 유지해야 O(log n)이 보장됩니다."
     points:
       - "한쪽으로 치우치면 연결 리스트처럼 O(n)이 됩니다. AVL·레드블랙 트리는 회전으로 높이를 log n으로 유지합니다."
@@ -113,6 +118,7 @@ concepts:
   - id: ds-sort
     area: ds
     title: "정렬 알고리즘과 안정 정렬"
+    fig: { id: sort, from: "비유: 카드 정리하기" }
     one: "퀵·병합·힙 정렬은 평균 O(n log n)이고, 최악의 경우·추가 메모리·안정성에서 차이가 납니다."
     points:
       - "퀵 정렬: 평균 O(n log n), 피벗이 계속 나쁘면 O(n²), 제자리 정렬이라 추가 메모리가 적습니다."
@@ -127,6 +133,7 @@ concepts:
   - id: ds-dp-greedy
     area: ds
     title: "동적 계획법과 그리디"
+    fig: { id: dp, from: "비유: 계단 오르기와 동전" }
     one: "동적 계획법은 겹치는 부분 문제의 답을 저장해 재사용하고, 그리디는 매 순간 가장 좋아 보이는 선택을 합니다."
     points:
       - "동적 계획법의 조건은 최적 부분 구조와 겹치는 부분 문제입니다. 메모이제이션(위에서 아래) 또는 표 채우기(아래에서 위)로 구현합니다."
@@ -142,6 +149,7 @@ concepts:
   - id: os-process-thread
     area: os
     title: "프로세스와 스레드"
+    fig: { id: process, from: "비유: 집과 식구" }
     one: "프로세스는 실행 중인 프로그램으로 독립된 메모리를 갖고, 스레드는 한 프로세스 안에서 메모리를 공유하며 실행되는 흐름입니다."
     points:
       - "스레드끼리 코드·데이터·힙을 공유하고, 스택과 레지스터만 따로 가집니다."
@@ -155,7 +163,7 @@ concepts:
   - id: os-sync
     area: os
     title: "경쟁 상태와 동기화"
-    fig: { id: race, from: "강의 노트에 없던 주제라 장면 하나로 시작해요." }
+    fig: { id: race, from: "비유: 함께 쓰는 장부" }
     one: "여러 스레드가 공유 자원을 동시에 바꿀 때 실행 순서에 따라 결과가 달라지는 것이 경쟁 상태이고, 임계 구역에 한 번에 정해진 수만 들어가게 막는 것이 동기화입니다."
     points:
       - "뮤텍스(락)는 한 번에 하나만, 세마포어는 정해진 개수만큼 들어가게 합니다."
@@ -170,6 +178,7 @@ concepts:
   - id: os-deadlock
     area: os
     title: "교착 상태(데드락)"
+    fig: { id: deadlock, from: "비유: 젓가락 한 짝씩" }
     one: "둘 이상의 작업이 서로 상대가 가진 자원을 기다리며 영원히 멈추는 상태입니다."
     points:
       - "상호 배제, 점유와 대기, 비선점, 순환 대기 네 조건이 모두 성립할 때 생깁니다."
@@ -183,6 +192,7 @@ concepts:
   - id: os-memory
     area: os
     title: "가상 메모리와 페이징"
+    fig: { id: memory, from: "비유: 책상과 책장" }
     one: "프로세스마다 독립된 가상 주소 공간을 주고, 페이지 단위로 실제 메모리에 대응시켜 필요한 부분만 올리는 방식입니다."
     points:
       - "페이지 테이블이 가상 주소를 물리 주소로 바꾸고, TLB가 이 변환 결과를 캐시합니다."
@@ -196,6 +206,7 @@ concepts:
   - id: os-scheduling
     area: os
     title: "CPU 스케줄링과 문맥 교환"
+    fig: { id: schedule, from: "비유: 은행 창구 하나" }
     one: "준비된 여러 작업 중 다음에 CPU를 쓸 작업을 고르는 규칙입니다."
     points:
       - "FCFS(도착 순), SJF(짧은 작업 먼저), 라운드 로빈(정해진 시간씩 돌아가며), 우선순위 스케줄링이 있습니다."
@@ -209,6 +220,7 @@ concepts:
   - id: os-async
     area: os
     title: "동기·비동기와 블로킹·논블로킹"
+    fig: { id: async, from: "비유: 카페 진동벨" }
     one: "블로킹은 작업이 끝날 때까지 호출한 쪽이 멈추는 것이고, 비동기는 결과를 기다리지 않고 다른 일을 하다가 완료 알림(콜백·이벤트)을 받는 방식입니다."
     points:
       - "동기·비동기는 '결과를 언제 누가 확인하나', 블로킹·논블로킹은 '호출한 쪽이 멈추나'의 구분입니다."
@@ -224,6 +236,7 @@ concepts:
   - id: net-layers
     area: net
     title: "OSI 7계층과 TCP/IP 4계층"
+    fig: { id: layers, from: "비유: 택배 포장" }
     one: "네트워크 통신을 역할별 계층으로 나눈 모델로, 각 계층은 아래 계층의 기능을 이용해 위 계층에 서비스를 제공합니다."
     points:
       - "TCP/IP 4계층: 링크(이더넷·Wi-Fi) → 인터넷(IP) → 전송(TCP·UDP) → 응용(HTTP·DNS)."
@@ -237,7 +250,7 @@ concepts:
   - id: net-tcp-udp
     area: net
     title: "TCP와 UDP"
-    fig: { id: tcp, from: "강의 노트에 없던 주제라 주고받는 순서부터 봐요." }
+    fig: { id: tcp, from: "비유: 전화와 라디오" }
     one: "TCP는 연결을 맺고 순서와 전달을 보장하는 신뢰성 있는 전송이고, UDP는 연결 없이 빠르게 보내지만 보장이 없는 전송입니다."
     points:
       - "TCP는 3-way handshake(SYN → SYN-ACK → ACK)로 연결하고, 재전송·흐름 제어·혼잡 제어를 합니다."
@@ -251,6 +264,7 @@ concepts:
   - id: net-http-idem
     area: net
     title: "HTTP 메서드와 멱등성"
+    fig: { id: idem, from: "비유: 엘리베이터 버튼과 주문 버튼" }
     one: "멱등성은 같은 요청을 여러 번 보내도 한 번 보낸 것과 서버 상태가 같은 성질입니다."
     points:
       - "GET·HEAD·PUT·DELETE는 멱등이고 POST는 멱등이 아닙니다. PATCH는 구현에 따라 다릅니다."
@@ -265,6 +279,7 @@ concepts:
   - id: net-status
     area: net
     title: "HTTP 상태 코드"
+    fig: { id: status, from: "비유: 식당의 대답 네 가지" }
     one: "서버가 요청 결과를 세 자리 숫자로 알려 주는 것으로, 첫 자리가 종류를 나타냅니다."
     points:
       - "2xx 성공(200, 201 Created, 204 No Content, 206 Partial Content), 3xx 리다이렉트(301 영구, 302·307 임시, 304 Not Modified)."
@@ -279,6 +294,7 @@ concepts:
   - id: net-https
     area: net
     title: "HTTPS와 TLS, 대칭 키와 공개키"
+    fig: { id: https, from: "비유: 엽서와 잠긴 상자" }
     one: "HTTPS는 HTTP를 TLS로 암호화한 것으로, 인증서로 서버를 확인하고 핸드셰이크로 정한 대칭 키로 통신 내용을 암호화합니다."
     points:
       - "핸드셰이크에서 공개키와 키 교환으로 세션용 대칭 키를 안전하게 정하고, 실제 데이터는 빠른 대칭 키로 암호화합니다."
@@ -293,6 +309,7 @@ concepts:
   - id: net-dns
     area: net
     title: "DNS"
+    fig: { id: dns, from: "비유: 휴대폰 연락처" }
     one: "도메인 이름을 IP 주소로 바꿔 주는 분산 시스템입니다."
     points:
       - "브라우저·OS 캐시 → 리졸버(통신사·공용 DNS) → 루트 → TLD(.com 등) → 권한 있는 네임서버 순서로 찾습니다."
@@ -306,6 +323,7 @@ concepts:
   - id: net-auth
     area: net
     title: "쿠키·세션·토큰과 웹 보안"
+    fig: { id: auth, from: "비유: 놀이공원 손목밴드" }
     one: "HTTP는 상태가 없어서, 로그인 상태를 쿠키에 담은 세션 ID(서버가 저장)나 서명된 토큰(JWT, 클라이언트가 보관)으로 유지합니다."
     points:
       - "세션은 서버가 상태를 저장해 강제 로그아웃이 쉽지만, 서버가 여러 대면 세션을 공유해야 합니다."
@@ -320,6 +338,7 @@ concepts:
   - id: db-acid
     area: db
     title: "트랜잭션과 ACID"
+    fig: { id: acid, from: "비유: 친구에게 송금하기" }
     one: "트랜잭션은 모두 성공하거나 모두 취소되어야 하는 작업 묶음이고, ACID는 이를 보장하는 네 가지 성질입니다."
     points:
       - "원자성(전부 아니면 전무), 일관성(제약 조건 유지), 고립성(동시 실행이 서로 간섭하지 않음), 지속성(커밋되면 장애에도 남음)."
@@ -333,6 +352,7 @@ concepts:
   - id: db-isolation
     area: db
     title: "격리 수준과 이상 현상"
+    fig: { id: isolation, from: "비유: 쓰는 중인 답 훔쳐보기" }
     one: "동시에 실행되는 트랜잭션이 서로의 변경을 어디까지 볼 수 있는지 정하는 단계입니다."
     points:
       - "READ UNCOMMITTED → READ COMMITTED → REPEATABLE READ → SERIALIZABLE 순으로 엄격해집니다."
@@ -346,7 +366,7 @@ concepts:
   - id: db-index
     area: db
     title: "인덱스와 실행 계획"
-    fig: { id: index, from: "SQLD에서 본 인덱스예요. 안에서 어떻게 찾는지 따라가 봐요." }
+    fig: { id: index, from: "비유: 책 뒤의 찾아보기" }
     one: "원하는 행을 전체를 훑지 않고 빨리 찾도록, 열 값과 행 위치를 정렬해 둔 별도 구조(보통 B+Tree)입니다."
     points:
       - "조회는 빨라지지만 INSERT·UPDATE·DELETE 때마다 인덱스도 고쳐야 해서 쓰기가 느려지고 공간을 더 씁니다."
@@ -360,6 +380,7 @@ concepts:
   - id: db-normalization
     area: db
     title: "정규화와 반정규화"
+    fig: { id: normal, from: "비유: 이사한 사람의 주소" }
     one: "정규화는 중복을 줄여 삽입·수정·삭제 이상을 막도록 테이블을 나누는 것이고, 반정규화는 조회 성능을 위해 일부러 중복을 허용하는 것입니다."
     points:
       - "1NF(원자값), 2NF(부분 함수 종속 제거), 3NF(이행 함수 종속 제거), BCNF(모든 결정자가 후보 키)."
@@ -373,6 +394,7 @@ concepts:
   - id: db-join
     area: db
     title: "JOIN과 NULL"
+    fig: { id: join, from: "비유: 출석부와 점수표" }
     one: "JOIN은 두 테이블을 조건에 맞춰 붙이는 연산이고, 어떤 행을 남기느냐에 따라 INNER·LEFT·RIGHT·FULL OUTER로 나뉩니다."
     points:
       - "INNER는 양쪽에 모두 있는 행만, LEFT는 왼쪽 행을 모두 남기고 짝이 없으면 오른쪽 열을 NULL로 채웁니다."
@@ -386,6 +408,7 @@ concepts:
   - id: db-window
     area: db
     title: "윈도우 함수와 GROUP BY"
+    fig: { id: window, from: "비유: 반별 성적표" }
     one: "GROUP BY는 행을 묶어 그룹당 한 행으로 줄이고, 윈도우 함수는 행을 줄이지 않은 채 각 행 옆에 그룹 계산 결과를 붙입니다."
     points:
       - "형식: 함수() OVER (PARTITION BY 묶음 ORDER BY 순서 [프레임])."
@@ -400,6 +423,7 @@ concepts:
   - id: db-olap
     area: db
     title: "OLTP와 OLAP, 행 저장과 열 저장"
+    fig: { id: olap, from: "비유: 편의점 계산대와 본사" }
     one: "OLTP는 짧은 트랜잭션을 많이 처리하는 운영용 DB이고, OLAP는 대량 데이터를 집계·분석하는 분석용 DB입니다."
     points:
       - "OLTP는 행 단위 저장·정규화·인덱스로 빠른 읽기·쓰기를, OLAP는 열 단위 저장·압축으로 큰 범위 집계를 빠르게 합니다."
@@ -414,6 +438,7 @@ concepts:
   - id: db-dim
     area: db
     title: "차원 모델링과 SCD"
+    fig: { id: dim, from: "비유: 영수증 나눠 보기" }
     one: "분석용 데이터를 측정값을 담는 팩트 테이블과 설명 정보를 담는 차원 테이블로 나눠 설계하는 방법입니다."
     points:
       - "스타 스키마: 가운데 팩트(예: 시간별 전력 수요) 주위로 차원(날짜·지역·자원)을 둡니다."
@@ -428,6 +453,7 @@ concepts:
   - id: db-nosql
     area: db
     title: "RDB와 NoSQL, CAP"
+    fig: { id: nosql, from: "비유: 서랍과 가방" }
     one: "RDB는 스키마가 정해진 테이블과 SQL·트랜잭션을 쓰고, NoSQL은 문서·키-값·컬럼·그래프처럼 유연한 구조로 수평 확장에 유리합니다."
     points:
       - "RDB는 관계·제약 조건·JOIN·강한 일관성이 필요할 때 씁니다."
@@ -443,6 +469,7 @@ concepts:
   - id: sw-rest
     area: sw
     title: "REST API 설계"
+    fig: { id: rest, from: "비유: 도서관 이용하기" }
     one: "자원을 URL로 표현하고, HTTP 메서드로 그 자원에 할 일을 나타내는 API 설계 방식입니다."
     points:
       - "명사형 자원 경로(/users/1/orders)와 메서드(GET 조회, POST 생성, PUT·PATCH 수정, DELETE 삭제)를 씁니다."
@@ -457,6 +484,7 @@ concepts:
   - id: sw-cache
     area: sw
     title: "캐시"
+    fig: { id: cache, from: "비유: 싱크대 옆의 컵" }
     one: "자주 쓰는 데이터를 더 빠른 저장소에 복사해 두고, 다시 계산하거나 조회하지 않게 하는 방법입니다."
     points:
       - "히트율이 성능을 좌우하고, 교체 정책으로는 LRU가 대표적입니다."
@@ -471,6 +499,7 @@ concepts:
   - id: sw-test
     area: sw
     title: "테스트 피라미드와 CI"
+    fig: { id: test, from: "비유: 자전거 만들기" }
     one: "빠르고 많은 단위 테스트를 바닥에, 통합 테스트를 가운데, 느리고 적은 E2E 테스트를 위에 두는 테스트 구성입니다."
     points:
       - "단위: 함수 하나를 외부 의존 없이. 통합: DB·API 같은 경계를 함께. E2E: 사용자 흐름 전체(브라우저)."
@@ -485,6 +514,7 @@ concepts:
   - id: sw-git
     area: sw
     title: "Git merge와 rebase"
+    fig: { id: git, from: "비유: 둘이 고친 같은 글" }
     one: "두 브랜치를 합칠 때 merge는 합치는 커밋을 새로 만들고, rebase는 내 커밋을 상대 브랜치 끝으로 옮겨 다시 쌓습니다."
     points:
       - "merge는 이력이 그대로 남아 안전하지만 갈래가 많아집니다."
@@ -499,6 +529,7 @@ concepts:
   - id: sw-oop
     area: sw
     title: "객체지향과 SOLID"
+    fig: { id: oop, from: "비유: 리모컨과 콘센트" }
     one: "데이터와 동작을 객체로 묶어 캡슐화·상속·다형성·추상화로 설계하는 방식이고, SOLID는 변경에 강한 설계를 위한 다섯 원칙입니다."
     points:
       - "단일 책임, 개방-폐쇄(확장에는 열리고 수정에는 닫힘), 리스코프 치환, 인터페이스 분리, 의존 역전."
@@ -513,6 +544,7 @@ concepts:
   - id: data-leak
     area: data
     title: "데이터 누수와 시계열 검증"
+    fig: { id: leak, from: "비유: 미리 본 답안지" }
     one: "모델이 학습할 때 예측 시점에는 알 수 없는 정보(미래·정답)를 보게 되어, 성능이 실제보다 좋게 나오는 문제입니다."
     points:
       - "시계열은 이웃한 시점이 비슷해 무작위 분할만으로도 누수가 생깁니다. 과거로 학습하고 미래로 시험합니다."
@@ -527,6 +559,7 @@ concepts:
   - id: data-overfit
     area: data
     title: "과적합과 편향-분산"
+    fig: { id: overfit, from: "비유: 기출만 외운 학생" }
     one: "과적합은 학습 데이터의 잡음까지 외워 새 데이터에서 성능이 떨어지는 것이고, 편향-분산 균형은 모델이 너무 단순하거나 복잡할 때 생기는 오차를 설명합니다."
     points:
       - "학습 점수는 높은데 검증 점수가 낮으면 과적합(분산이 큼), 둘 다 낮으면 과소적합(편향이 큼)입니다."
@@ -541,6 +574,7 @@ concepts:
   - id: data-metrics
     area: data
     title: "평가 지표: 정밀도·재현율·F1, MAPE"
+    fig: { id: metrics, from: "비유: 그물로 물고기 잡기" }
     one: "문제의 비용 구조에 맞는 지표를 골라야 하며, 분류는 정밀도·재현율·F1, 회귀는 MAE·RMSE·MAPE를 주로 씁니다."
     points:
       - "정밀도는 양성으로 예측한 것 중 진짜 양성의 비율, 재현율은 실제 양성 중 찾아낸 비율, F1은 둘의 조화 평균입니다."
@@ -555,6 +589,7 @@ concepts:
   - id: data-pipeline
     area: data
     title: "배치·스트리밍과 멱등 파이프라인"
+    fig: { id: pipeline, from: "비유: 빨래와 설거지" }
     one: "배치는 모아 둔 데이터를 정해진 주기에 처리하고, 스트리밍은 들어오는 즉시 처리합니다. 어느 쪽이든 다시 실행해도 결과가 같게(멱등) 만드는 것이 운영의 핵심입니다."
     points:
       - "ETL은 변환한 뒤 적재하고, ELT는 원본을 먼저 적재한 뒤 웨어하우스 안에서 변환합니다(dbt)."
@@ -569,6 +604,7 @@ concepts:
   - id: data-rag
     area: data
     title: "RAG와 임베딩 검색"
+    fig: { id: rag, from: "비유: 책 펴고 보는 시험" }
     one: "질문과 관련된 문서를 검색해 LLM에 함께 넣어, 모델이 학습하지 않은 최신·내부 정보로 근거 있게 답하게 하는 방식입니다."
     points:
       - "문서를 청크로 나눠 임베딩 벡터로 색인하고, 질문 벡터와 유사도가 높은 청크를 찾습니다."

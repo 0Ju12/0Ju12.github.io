@@ -1,109 +1,58 @@
 /* ---------- CS 그림 (CS 루틴에서 글보다 먼저 보는 단계별 그림) ----------
-   개념 자료의 fig 가 여기 그림 이름. 그림마다 steps:[{cap, draw(state)}] — 한 단계에 한 가지 일만 보여 줌.
-   폭 360 기준 SVG라 휴대폰에서도 글자가 줄지 않게 글자는 14 이상만 씀 (tests/cs-figures.test.cjs 가 확인).
-   숫자는 calc 에서 계산하고 그림과 설명이 같은 값을 씀. */
+   개념 자료의 fig 가 여기 그림 이름. 그림마다 steps:[{cap, draw(n)}].
+   쉬운 순서로 통일: 첫 장면은 일상 비유, 가운데는 한 걸음씩, 마지막은 기억할 것 하나. 한 장면에 한 가지만.
+   폭 360 기준 SVG라 휴대폰에서도 글자가 줄지 않게 글자는 14 이상만 씀. 글자끼리 겹치거나 밖으로 나가면 tests/cs-figures.test.cjs 가 잡음.
+   숫자는 calc 에서 계산. 그림 본체는 cs-figures-(ds|os|net|db|sw).js.j2 가 CS_FIG.add 로 더함. */
 var CS_FIG=(function(){
  function E(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
  function T(x,y,s,o){o=o||{};return '<text x="'+x+'" y="'+y+'" font-size="'+(o.z||14)+'" text-anchor="'+(o.a||'start')+'" class="f-'+(o.c||'text')+'"'+(o.b?' font-weight="700"':'')+'>'+E(s)+'</text>'}
- function B(x,y,w,h,c,o){o=o||{};return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(o.r==null?6:o.r)+'" class="b-'+c+(o.k?' '+o.k:'')+'"/>'}
- function L(x1,y1,x2,y2,c,o){o=o||{};var a='';if(o.head){var d=Math.atan2(y2-y1,x2-x1),p=function(t){return (x2-9*Math.cos(d+t)).toFixed(1)+' '+(y2-9*Math.sin(d+t)).toFixed(1)};a='<path class="h-'+c+'" d="M'+x2+' '+y2+'L'+p(.45)+'L'+p(-.45)+'Z"/>'}
-  return '<path class="l-'+c+(o.k?' '+o.k:'')+'" d="M'+x1+' '+y1+'L'+x2+' '+y2+'"'+(o.dash?' stroke-dasharray="4 5"':'')+'/>'+a}
+ function B(x,y,w,h,c,o){o=o||{};return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(o.r==null?6:o.r)+'" class="b-'+c+'"/>'}
+ function L(x1,y1,x2,y2,c,o){o=o||{};return '<path class="l-'+c+(o.k?' '+o.k:'')+'" d="M'+x1+' '+y1+'L'+x2+' '+y2+'"'+(o.dash?' stroke-dasharray="4 5"':'')+'/>'+(o.head?tip(x2,y2,Math.atan2(y2-y1,x2-x1),c):'')}
+ function tip(x,y,d,c){var p=function(t){return (x-9*Math.cos(d+t)).toFixed(1)+' '+(y-9*Math.sin(d+t)).toFixed(1)};return '<path class="h-'+c+'" d="M'+x+' '+y+'L'+p(.45)+'L'+p(-.45)+'Z"/>'}
+ /* 화살표, 휘어진 화살표(bend 만큼 옆으로) */
+ function A(x1,y1,x2,y2,c,o){o=o||{};return L(x1,y1,x2,y2,c||'ink',{head:1,dash:o.dash})}
+ function C(x1,y1,x2,y2,bend,c){var dx=x2-x1,dy=y2-y1,n=Math.sqrt(dx*dx+dy*dy),cx=(x1+x2)/2-dy/n*bend,cy=(y1+y2)/2+dx/n*bend;return '<path class="l-'+(c||'ink')+'" d="M'+x1+' '+y1+'Q'+cx.toFixed(1)+' '+cy.toFixed(1)+' '+x2+' '+y2+'"/>'+tip(x2,y2,Math.atan2(y2-cy,x2-cx),c||'ink')}
  function X(x,y){return '<path class="l-bad thick" d="M'+(x-7)+' '+(y-7)+'L'+(x+7)+' '+(y+7)+'M'+(x+7)+' '+(y-7)+'L'+(x-7)+' '+(y+7)+'"/>'}
+ function V(x,y){return '<path class="l-ok thick" d="M'+(x-8)+' '+y+'L'+(x-2)+' '+(y+6)+'L'+(x+9)+' '+(y-7)+'"/>'}
+ function O(x,y,r,c){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" class="b-'+c+'"/>'}
+ var SOLID={ink:1,gold:1,ok:1,bad:1};
+ function fg(c){return SOLID[c]?'on':'text'}
+ /* 글자가 든 상자(여러 줄은 \n), 나란한 칸, 동그란 마디, 사람, 자물쇠, 종이, 표 */
+ function box(x,y,w,h,s,c,o){o=o||{};c=c||'soft';var ls=String(s).split('\n'),z=o.z||14,lh=z+5,y0=y+h/2-(ls.length-1)*lh/2+z*.36;return B(x,y,w,h,c,o)+ls.map(function(t,i){return t?T(x+w/2,+(y0+i*lh).toFixed(1),t,{a:'middle',z:z,c:o.c||(i&&!SOLID[c]?'muted':fg(c)),b:o.b!==0&&!i}):''}).join('')}
+ function cells(x,y,w,h,a,hl){return a.map(function(s,i){return box(x+i*w+1.5,y,w-3,h,s,(hl&&hl[i])||'soft',{r:4})}).join('')}
+ function node(x,y,s,c,r){return O(x,y,r||18,c||'soft')+T(x,y+5,s,{a:'middle',b:1,c:fg(c||'soft')})}
+ function P(x,y,c,name){return O(x,y,9,c)+'<path class="h-'+c+'" d="M'+(x-15)+' '+(y+30)+'Q'+(x-15)+' '+(y+12)+' '+x+' '+(y+12)+'Q'+(x+15)+' '+(y+12)+' '+(x+15)+' '+(y+30)+'Z"/>'+(name?T(x,y+48,name,{a:'middle',b:1,c:c}):'')}
+ function lock(x,y,c,open){return '<path class="l-'+c+' thick" d="M'+(x-7)+' '+y+'V'+(y-8)+'Q'+(x-7)+' '+(y-16)+' '+x+' '+(y-16)+'Q'+(x+7)+' '+(y-16)+' '+(x+7)+' '+(y-8)+(open?'':'V'+y)+'"/>'+B(x-12,y,24,18,c,{r:4})}
+ function doc(x,y,w,h,c){var s=B(x,y,w,h,c||'soft',{r:3});for(var i=0;i<Math.floor((h-12)/9);i++)s+=L(x+6,y+10+i*9,x+w-(i%3===2?14:6),y+10+i*9,'muted');return s}
+ function table(x,y,ws,rows,hl){var s='';rows.forEach(function(r,i){var cx=x;r.forEach(function(v,j){var c=(hl&&(hl[i+','+j]||hl[i]))||(i?'soft':null);if(c)s+=B(cx+1,y+i*28,ws[j]-2,26,c,{r:3});s+=v===''?'':T(cx+ws[j]/2,y+i*28+18,v,{a:'middle',b:!!(hl&&(hl[i+','+j]||hl[i])),c:c?fg(c):'muted'});cx+=ws[j]})});return s}
+ function head(s,c){return T(180,22,s,{a:'middle',b:1,c:c||'text'})}
+ function foot(s,c){return B(14,180,332,32,c?c+'-soft':'soft')+T(180,201,s,{a:'middle',b:1,c:c||'text'})}
  function ko(n){n=Math.round(n);if(n>=1e8)return (n/1e8).toLocaleString('ko-KR')+'억';if(n>=1e4)return Math.round(n/1e4).toLocaleString('ko-KR')+'만';return n.toLocaleString('ko-KR')}
 
- /* 1초에 1억 번을 기준선으로 씀 */
  var PER_SEC=1e8,calc={
-  ops:function(n){var lg=Math.log2(n);return [['O(log n)',lg],['O(n)',n],['O(n log n)',n*lg],['O(n²)',n*n]]},
+  half:function(n){return Math.ceil(Math.log2(n))},
   seconds:function(ops){return ops/PER_SEC},
   pages:function(rows,perPage){return Math.ceil(rows/perPage)},
-  height:function(rows,fan){var h=1,cap=fan;while(cap<rows){cap*=fan;h++}return h}};
-
- function curves(){
-  var x=function(n){return 34+n*12.4},y=function(v){return 214-v*1.9},s=L(34,214,300,214,'line')+L(34,214,34,16,'line')+T(290,234,'n →',{c:'muted'})+T(40,24,'연산 횟수',{c:'muted'});
-  [[function(n){return n*n},'bad','O(n²)',94,30],[function(n){return n*Math.log2(n)},'gold','O(n log n)',228,42],[function(n){return n},'ink','O(n)',288,178],[function(n){return Math.log2(n)},'ok','O(log n)',282,202]].forEach(function(f){
-   var d='',n;for(n=1;n<=20;n+=.5){var v=f[0](n);if(v>100)break;d+=(d?'L':'M')+x(n).toFixed(1)+' '+y(v).toFixed(1)}
-   s+='<path class="l-'+f[1]+' thick" d="'+d+'"/>'});
-  return s+T(166,30,'O(n²)',{c:'bad',b:1})+T(286,54,'n log n',{c:'gold',b:1})+T(286,176,'n',{c:'ink',b:1})+T(286,204,'log n',{c:'ok',b:1})}
- function bars(rows){
-  var W=196,x0=92,px=function(v){return Math.max(3,Math.log10(Math.max(1,v))/10*W)},one=x0+px(PER_SEC),s='';
-  rows.forEach(function(r,i){var y=44+i*46,over=r[1]>PER_SEC;s+=T(84,y+17,r[0],{a:'end',b:1})+B(x0,y,W,24,'soft')+B(x0,y,px(r[1]),24,over?'bad':'ink')+T(296,y+17,ko(r[1])+'번',{c:over?'bad':'muted'})});
-  var end=44+rows.length*46-14;return L(one,30,one,end,'gold',{dash:1})+s+L(one,30,one,end,'gold',{dash:1})+T(one,22,'1초 선',{a:'middle',c:'gold',b:1})+ticks(x0,W,end+4)+T(x0,end+30,'눈금 한 칸마다 10배예요',{c:'muted'})}
- function ticks(x,w,y){for(var s=L(x,y,x+w,y,'muted'),i=0;i<=10;i++)s+=L(x+i*w/10,y,x+i*w/10,y+7,'muted');return s}
-
- var ROWS=1e6,PER_PAGE=100,FAN=200,PAGES=calc.pages(ROWS,PER_PAGE),DEEP=calc.height(ROWS,FAN);
- function scan(){var s='',i;for(i=0;i<84;i++)s+=B(24+(i%14)*22.6,34+Math.floor(i/14)*28,18,22,i===61?'gold':'ink-soft',{r:3});
-  return T(24,22,'표: 사람 100만 명 = '+ko(PAGES)+' 쪽',{b:1})+s+L(24,212,336,212,'bad',{head:1})+T(180,234,'앞에서부터 끝까지 다 넘겨 봐요',{a:'middle',c:'bad',b:1})}
- function tree(lv){
-  function keys(x,y,w,ks,hit,on){var cw=w/ks.length;return ks.map(function(k,i){return B(x+i*cw+1.5,y,cw-3,30,on&&i===hit?'ink':on?'ink-soft':'soft')+T(x+i*cw+cw/2,y+20,k,{a:'middle',c:on&&i===hit?'on':on?'text':'muted'})}).join('')}
-  var s=T(24,20,'찾는 번호 73만',{b:1})+T(336,20,'읽은 쪽 '+lv,{a:'end',c:'ink',b:1});
-  s+=keys(24,36,312,['1~','25만~','50만~','75만~'],2,lv>=1);
-  s+=L(219,68,190,98,lv>=2?'ink':'line',{head:lv>=2})+keys(64,102,232,['50만~','60만~','70만~'],2,lv>=2);
-  s+=L(257,134,230,164,lv>=3?'ink':'line',{head:lv>=3})+keys(94,168,212,['72.9만','73만','73.1만'],1,lv>=3);
-  s+=L(200,200,200,228,lv>=4?'gold':'line',{head:lv>=4})+B(120,232,160,32,lv>=4?'gold':'soft')+T(200,253,lv>=4?'표에서 그 사람이 있는 쪽':'표',{a:'middle',c:lv>=4?'on':'muted',b:lv>=4});
-  return s}
- function broad(){var hop=ROWS*.3,s=T(24,24,'100만 명 중 30만 명을 찾는다면',{b:1}),w=300;
-  s+=T(24,66,'인덱스로 한 명씩',{c:'muted'})+B(24,76,w,26,'bad')+T(34,94,'최대 '+ko(hop)+' 번 오가요',{c:'on',b:1});
-  s+=T(24,142,'처음부터 끝까지 한 번',{c:'muted'})+B(24,152,Math.max(12,w*PAGES/hop),26,'ok')+T(46,170,ko(PAGES)+' 쪽이면 끝나요',{c:'ok',b:1});
-  return s+T(24,222,'그래서 DB는 이때 인덱스를 쓰지 않고',{c:'text'})+T(24,244,'표를 통째로 읽는 쪽을 골라요.',{c:'text'})}
-
- function race(st){ /* st:{v,a,b,act,lock,end} */
-  var s=T(62,26,'스레드 A',{a:'middle',b:1,c:'ink'})+T(298,26,'스레드 B',{a:'middle',b:1,c:'gold'})+T(180,64,'함께 쓰는 값',{a:'middle',c:'muted'});
-  s+=B(128,76,104,72,st.end==='bad'?'bad-soft':st.end==='ok'?'ok-soft':'soft')+'<text x="180" y="125" font-size="34" font-weight="700" text-anchor="middle" class="f-'+(st.end||'text')+'">'+st.v+'</text>';
-  [['a',14,'ink'],['b',250,'gold']].forEach(function(p){var m=st[p[0]];s+=B(p[1],86,96,52,m==null?'soft':p[2]+'-soft')+T(p[1]+48,106,'손에 든 값',{a:'middle',c:'muted'})+T(p[1]+48,128,m==null?'없음':m,{a:'middle',b:1,c:m==null?'muted':'text',z:16})});
-  if(st.act==='ar')s+=L(126,160,72,160,'ink',{head:1})+T(100,182,'읽기',{a:'middle',c:'ink',b:1});
-  if(st.act==='aw')s+=L(72,160,126,160,'ink',{head:1})+T(100,182,'쓰기',{a:'middle',c:'ink',b:1});
-  if(st.act==='br')s+=L(234,160,288,160,'gold',{head:1})+T(262,182,'읽기',{a:'middle',c:'gold',b:1});
-  if(st.act==='bw')s+=L(288,160,234,160,'gold',{head:1})+T(262,182,'쓰기',{a:'middle',c:'gold',b:1});
-  if(st.note)s+=B(24,200,312,34,(st.end||'soft')+(st.end?'-soft':''))+T(180,222,st.note,{a:'middle',b:1,c:st.end||'text'});
-  return s}
- function locked(){var s=T(24,24,'잠금이 있으면 차례대로',{b:1}),row=function(y,n,c,parts){s+=T(24,y+22,n,{b:1,c:c});parts.forEach(function(p){s+=B(p[0],y,p[1],34,p[3])+T(p[0]+p[1]/2,y+22,p[2],{a:'middle',b:p[3]===c,c:p[3]===c?'on':'muted'})})};
-  row(48,'A','ink',[[54,132,'읽고 더하고 쓰기','ink']]);row(98,'B','gold',[[54,132,'기다리기','soft'],[190,146,'읽고 더하고 쓰기','gold']]);
-  s+=L(188,42,188,140,'line',{dash:1})+T(188,166,'값 11',{a:'middle',c:'ink',b:1})+T(336,166,'값 12',{a:'end',c:'ok',b:1});
-  return s+B(24,186,312,34,'ok-soft')+T(180,208,'10 → 11 → 12, 둘 다 반영됐어요',{a:'middle',b:1,c:'ok'})}
-
- function ladder(right,msgs,foot){var h=52+msgs.length*48,s=B(14,8,92,30,'ink-soft')+T(60,28,'내 컴퓨터',{a:'middle',b:1})+B(254,8,92,30,'ink-soft')+T(300,28,right,{a:'middle',b:1})+L(60,40,60,h+6,'line')+L(300,40,300,h+6,'line');
-  msgs.forEach(function(m,i){var y=62+i*48,fwd=m.d>0,c=m.c||'ink',a=fwd?66:294,b=fwd?294:66;
-   if(m.lost){s+=L(a,y,a+(b-a)*.52,y+14,'bad',{dash:1})+X(a+(b-a)*.58,y+15)}else s+=L(a,y,b,y+20,c,{head:1});
-   s+=T(180,y-4,m.t,{a:'middle',b:1,c:m.lost?'bad':c})});
-  return s+(foot?T(180,h+26,foot,{a:'middle',c:'muted'}):'')}
-
- var F={
-  bigo:{h:250,steps:[
-   {cap:'n이 작을 땐 다 비슷해요. n이 커질수록 n²이 혼자 가파르게 올라가요.',draw:curves},
-   {cap:'n이 1,000이면 어떤 방법이든 1초 선 안쪽이에요. 아래 막대를 움직여 보세요.',n:1000,draw:function(s){return bars(calc.ops(s.n))}},
-   {cap:'n이 10만이면 O(n²)만 선을 넘어요. 100억 번이라 약 100초가 걸려요.',n:100000,draw:function(s){return bars(calc.ops(s.n))}},
-   {cap:'SWEA 1251 하나로는 섬이 최대 1,000개예요. N² log N은 약 1천만 번이라 1초 선 안쪽이에요.',draw:function(){var n=1000;return bars([['N²',n*n],['N² log N',n*n*Math.log2(n)]])}}]},
-  index:{h:272,steps:[
-   {cap:'인덱스가 없으면 '+ko(PAGES)+' 쪽을 모두 읽어요. (한 쪽에 100명이 들어간다고 볼게요)',draw:scan},
-   {cap:'인덱스는 책의 찾아보기처럼 순서대로 정리돼 있어요. 맨 위에서 73만이 들어갈 칸을 골라요.',draw:function(){return tree(1)}},
-   {cap:'그 칸이 가리키는 다음 쪽만 열어요. 나머지 쪽은 볼 필요가 없어요.',draw:function(){return tree(2)}},
-   {cap:DEEP+'번 내려가 위치를 찾고, 표에서 한 쪽만 읽어요. '+ko(PAGES)+' 쪽이 '+(DEEP+1)+' 쪽으로 줄었어요.',draw:function(){return tree(4)}},
-   {cap:'항상 빠르진 않아요. 결과가 많으면 하나씩 오가는 것보다 통째로 읽는 게 싸요.',draw:broad}]},
-  race:{h:240,steps:[
-   {cap:'값 10에 A와 B가 1씩 더해요. 둘 다 끝나면 12가 되어야 해요.',draw:function(){return race({v:10,note:'기대하는 결과: 12'})}},
-   {cap:'A가 10을 읽었어요. 아직 더한 값을 쓰지는 않았어요.',draw:function(){return race({v:10,a:10,act:'ar'})}},
-   {cap:'그 사이에 B도 10을 읽어요. 여기서 문제가 시작돼요.',draw:function(){return race({v:10,a:10,b:10,act:'br'})}},
-   {cap:'A가 10 + 1 = 11을 써요.',draw:function(){return race({v:11,a:11,b:10,act:'aw'})}},
-   {cap:'B도 10 + 1 = 11을 써요. A가 더한 1이 사라졌어요. 이것이 경쟁 상태예요.',draw:function(){return race({v:11,a:11,b:11,act:'bw',end:'bad',note:'12가 아니라 11이 됐어요'})}},
-   {cap:'한 명이 끝날 때까지 다른 한 명을 기다리게 하면 돼요. 이 잠금이 뮤텍스예요.',draw:locked}]},
-  tcp:{h:236,steps:[
-   {cap:'TCP는 보내기 전에 세 번 인사해요. 서로 보내고 받을 수 있는지 확인하는 과정이에요.',draw:function(){return ladder('서버',[{d:1,t:'SYN: 연결할까요?'},{d:-1,t:'SYN-ACK: 좋아요, 들려요?',c:'gold'},{d:1,t:'ACK: 네, 들려요'}],'연결됐어요')}},
-   {cap:'번호를 붙여 보내요. 2번이 가는 길에 사라졌어요.',draw:function(){return ladder('서버',[{d:1,t:'1번'},{d:1,t:'2번',lost:1},{d:1,t:'3번'}],'서버에는 1번과 3번만 있어요')}},
-   {cap:'서버는 다음에 받을 번호를 알려 줘요. 그래서 빠진 2번만 다시 보내요.',draw:function(){return ladder('서버',[{d:-1,t:'ACK: 2번을 기다려요',c:'gold'},{d:1,t:'2번 다시'},{d:-1,t:'ACK: 다음은 4번',c:'gold'}],'순서대로 1, 2, 3이 모였어요')}},
-   {cap:'UDP는 인사도 확인도 없어요. 빠르지만 2번이 사라져도 아무도 다시 보내지 않아요. 영상 통화에 알맞아요.',draw:function(){return ladder('서버',[{d:1,t:'1번'},{d:1,t:'2번',lost:1},{d:1,t:'3번'}],'잠깐 끊겨도 다음 장면으로 넘어가요')}}]}};
+  height:function(rows,fan){var h=1,cap=fan;while(cap<rows){cap*=fan;h++}return h},
+  waits:function(jobs){var t=0,w=0;jobs.forEach(function(j){w+=t;t+=j});return w},
+  scores:function(hit,wrong,missed){var p=hit/(hit+wrong),r=hit/(hit+missed);return {p:p,r:r,f1:2*p*r/(p+r)}},
+  steps:function(n){var a=[1,2];while(a.length<n)a.push(a[a.length-1]+a[a.length-2]);return a}};
+ var F={},H=220,kit={T:T,B:B,L:L,A:A,C:C,X:X,V:V,O:O,P:P,box:box,cells:cells,node:node,lock:lock,doc:doc,table:table,head:head,foot:foot,ko:ko,calc:calc};
+ function add(make){var m=make(kit);for(var k in m)F[k]={h:H,steps:m[k]}}
  var SIZES=[10,100,1000,10000,100000];
- function svg(id,i,n){var f=F[id],s=f.steps[i];return '<svg viewBox="0 0 360 '+f.h+'" role="img" aria-label="'+E(s.cap).replace(/"/g,'&quot;')+'">'+s.draw({n:n||s.n})+'</svg>'}
+ function svg(id,i,n){var f=F[id],s=f.steps[i];return '<svg viewBox="0 0 360 '+f.h+'" role="img" aria-label="'+E(s.cap).replace(/"/g,'&quot;')+'">'+s.draw(n||s.n)+'</svg>'}
+ function tag(f,i){return i===0?'비유':i===f.steps.length-1?'기억할 것':'한 걸음 더'}
  function html(c){var id=c.fig&&c.fig.id,f=F[id];if(!f)return '';
-  return '<section class="cs-fig" data-fig="'+id+'"><div class="cs-fh"><b>먼저 그림으로</b>'+(c.fig.from?'<small>'+E(c.fig.from)+'</small>':'')+'</div><div class="cs-fs">'+svg(id,0)+'</div><label class="cs-fn" hidden>n = <output></output><input type="range" min="0" max="'+(SIZES.length-1)+'" step="1" aria-label="n의 크기"></label><p class="cs-fc" aria-live="polite">'+E(f.steps[0].cap)+'</p><div class="cs-fb"><button type="button" class="btn ghost sm" data-f="-1" disabled>이전</button><span class="cs-fd">'+f.steps.map(function(_,i){return '<button type="button" data-fi="'+i+'" aria-label="'+(i+1)+'번째 그림"'+(i?'':' aria-current="step"')+'></button>'}).join('')+'</span><button type="button" class="btn sm" data-f="1">다음</button></div></section>'}
+  return '<section class="cs-fig" data-fig="'+id+'"><div class="cs-fh"><b>먼저 그림으로</b>'+(c.fig.from?'<small>'+E(c.fig.from)+'</small>':'')+'</div><div class="cs-fs">'+svg(id,0)+'</div><label class="cs-fn" hidden>사람 <output></output>명<input type="range" min="0" max="'+(SIZES.length-1)+'" step="1" aria-label="사람 수"></label><p class="cs-fc" aria-live="polite"><b class="cs-ft">'+tag(f,0)+'</b> <span>'+E(f.steps[0].cap)+'</span></p><div class="cs-fb"><button type="button" class="btn ghost sm" data-f="-1" disabled>이전</button><span class="cs-fd">'+f.steps.map(function(_,i){return '<button type="button" data-fi="'+i+'" aria-label="'+(i+1)+'번째 그림"'+(i?'':' aria-current="step"')+'></button>'}).join('')+'</span><button type="button" class="btn sm" data-f="1">다음</button></div></section>'}
  function bind(root){Array.prototype.forEach.call((root||document).querySelectorAll('.cs-fig'),function(box){
   var id=box.dataset.fig,f=F[id],at=0,q=function(s){return box.querySelector(s)},range=q('.cs-fn input');
-  function show(i){at=Math.max(0,Math.min(f.steps.length-1,i));var s=f.steps[at];q('.cs-fs').innerHTML=svg(id,at);q('.cs-fc').textContent=s.cap;q('.cs-fn').hidden=!s.n;
+  function show(i){at=Math.max(0,Math.min(f.steps.length-1,i));var s=f.steps[at];q('.cs-fs').innerHTML=svg(id,at);q('.cs-ft').textContent=tag(f,at);q('.cs-fc span').textContent=s.cap;q('.cs-fn').hidden=!s.n;
    if(s.n){range.value=SIZES.indexOf(s.n);q('.cs-fn output').textContent=s.n.toLocaleString('ko-KR')}
    q('[data-f="-1"]').disabled=!at;var nx=q('[data-f="1"]');nx.textContent=at===f.steps.length-1?'처음부터':'다음';
    Array.prototype.forEach.call(box.querySelectorAll('[data-fi]'),function(b,k){if(k===at)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')})}
-  range.oninput=function(){var n=SIZES[Number(range.value)];q('.cs-fn output').textContent=n.toLocaleString('ko-KR');q('.cs-fs').innerHTML=svg(id,at,n);
-   var over=calc.ops(n).filter(function(r){return r[1]>PER_SEC});q('.cs-fc').textContent=over.length?'n이 '+n.toLocaleString('ko-KR')+'이면 '+over.map(function(r){return r[0]}).join(', ')+'이 1초 선을 넘어요. 약 '+Math.round(calc.seconds(over[0][1])).toLocaleString('ko-KR')+'초예요.':'n이 '+n.toLocaleString('ko-KR')+'이면 모두 1초 선 안쪽이에요.'};
+  range.oninput=function(){var n=SIZES[Number(range.value)],t=calc.seconds(n*n);q('.cs-fn output').textContent=n.toLocaleString('ko-KR');q('.cs-fs').innerHTML=svg(id,at,n);
+   q('.cs-fc span').textContent=t>1?ko(n)+' 명이면 악수 방식만 '+Math.round(t)+'초가 걸려요. 나머지는 눈 깜짝할 사이예요.':ko(n)+' 명이면 세 방법 모두 1초 안에 끝나요.'};
   box.onclick=function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;if(b.dataset.fi)show(Number(b.dataset.fi));else if(b.dataset.f)show(b.dataset.f==='1'&&at===f.steps.length-1?0:at+Number(b.dataset.f))};
  })}
- return {html:html,bind:bind,svg:svg,calc:calc,figures:F}
+ return {html:html,bind:bind,svg:svg,calc:calc,figures:F,add:add}
 })();

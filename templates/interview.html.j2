@@ -400,8 +400,9 @@ h2{font-weight:750;letter-spacing:-.025em;font-size:16px;margin:34px 0 12px;disp
 .cs-fs{max-width:560px;margin:0 auto}.cs-fs svg{display:block;width:100%;height:auto;font-family:inherit}
 .cs-fs path{fill:none;stroke-width:1.6;stroke-linecap:round}.cs-fs path.thick{stroke-width:3}
 .f-text{fill:var(--text)}.f-muted{fill:var(--muted)}.f-ink{fill:var(--ink)}.f-gold{fill:var(--gold)}.f-ok{fill:var(--ok)}.f-bad{fill:var(--bad)}.f-on{fill:var(--on-ink)}
-.b-soft{fill:var(--soft)}.b-ink{fill:var(--ink)}.b-gold{fill:var(--gold)}.b-ok{fill:var(--ok)}.b-bad{fill:var(--bad)}.b-ink-soft{fill:var(--ink-soft)}.b-gold-soft{fill:var(--gold-soft)}.b-ok-soft{fill:var(--ok-soft)}.b-bad-soft{fill:var(--bad-soft)}
-.l-line{stroke:var(--line)}.l-ink{stroke:var(--ink)}.l-gold{stroke:var(--gold)}.l-ok{stroke:var(--ok)}.l-bad{stroke:var(--bad)}.l-muted{stroke:var(--muted)}.cs-fs path.h-ink{fill:var(--ink)}.cs-fs path.h-gold{fill:var(--gold)}.cs-fs path.h-bad{fill:var(--bad)}.cs-fs path.h-ok{fill:var(--ok)}
+.b-soft{fill:var(--soft)}.b-muted{fill:var(--muted)}.b-ink{fill:var(--ink)}.b-gold{fill:var(--gold)}.b-ok{fill:var(--ok)}.b-bad{fill:var(--bad)}.b-ink-soft{fill:var(--ink-soft)}.b-gold-soft{fill:var(--gold-soft)}.b-ok-soft{fill:var(--ok-soft)}.b-bad-soft{fill:var(--bad-soft)}
+.l-line{stroke:var(--line)}.l-ink{stroke:var(--ink)}.l-gold{stroke:var(--gold)}.l-ok{stroke:var(--ok)}.l-bad{stroke:var(--bad)}.l-muted{stroke:var(--muted)}.cs-fs path.h-muted{fill:var(--muted)}.cs-fs path.h-line{fill:var(--line)}.cs-fs path.h-ink{fill:var(--ink)}.cs-fs path.h-gold{fill:var(--gold)}.cs-fs path.h-bad{fill:var(--bad)}.cs-fs path.h-ok{fill:var(--ok)}
+.cs-ft{display:inline-block;padding:0 8px;margin-right:4px;border-radius:99px;background:var(--ink-soft);color:var(--ink);font-size:13px;line-height:1.7}
 .cs-fc{max-width:560px;min-height:3.3em;margin:10px auto;font-size:16px;line-height:1.65}
 .cs-fn{display:flex;align-items:center;gap:10px;max-width:560px;margin:4px auto 0;font-weight:700}.cs-fn output{min-width:72px}.cs-fn input{flex:1;min-height:36px;accent-color:var(--ink)}
 .cs-fb{display:flex;align-items:center;justify-content:space-between;max-width:560px;margin:0 auto}.cs-fb .btn{min-height:44px;min-width:84px;justify-content:center}.cs-fd{display:flex}.cs-fd button{width:26px;height:44px;border:0;background:none;padding:0;cursor:pointer}.cs-fd button:before{content:"";display:block;width:8px;height:8px;margin:auto;border-radius:50%;background:var(--line)}.cs-fd [aria-current]:before{background:var(--ink)}
@@ -596,6 +597,11 @@ function startOpic(){if(location.hash==='#/opic-exam')opicExam();else location.h
 {% include 'interview/opic-exam.js.j2' %}
 {% include 'interview/cs-core.js.j2' %}
 {% include 'interview/cs-figures.js.j2' %}
+{% include 'interview/cs-figures-ds.js.j2' %}
+{% include 'interview/cs-figures-os.js.j2' %}
+{% include 'interview/cs-figures-net.js.j2' %}
+{% include 'interview/cs-figures-db.js.j2' %}
+{% include 'interview/cs-figures-sw.js.j2' %}
 {% include 'interview/cs-routine.js.j2' %}
 /* ---------- 오늘 ---------- */
 function home(){
