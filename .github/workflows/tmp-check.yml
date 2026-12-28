@@ -1,0 +1,15 @@
+name: Site checks (temporary)
+on: { push: { branches: [claude/neo-intro-check] } }
+permissions: { contents: read }
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: npm install playwright@1.47.2 && npx playwright install chromium
+      - run: |
+          (node tests/room-popup-browser.cjs || echo "@FAIL a") & (node tests/room-popup-browser.cjs || echo "@FAIL b") & (node tests/room-popup-browser.cjs || echo "@FAIL c") & (node tests/room-popup-browser.cjs || echo "@FAIL d") & wait
+          for i in 1 2 3; do node tests/room-popup-browser.cjs || echo "@FAIL $i"; done
