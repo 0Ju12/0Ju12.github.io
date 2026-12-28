@@ -27,10 +27,33 @@ export function rich(el, text) {
   }
   return el;
 }
+function grid({ head, rows }) {
+  const box = node('div', null, { class: 'grid', tabindex: 0, role: 'group', 'aria-label': '표' }), table = node('table'), body = node('tbody');
+  const line = (tag, cells) => { const tr = node('tr'); tr.append(...cells.map(c => rich(node(tag), c))); return tr; };
+  if (head) { const top = node('thead'); top.append(line('th', head)); table.append(top); }
+  body.append(...rows.map(r => line('td', r)));
+  table.append(body); box.append(table);
+  if (Math.max(...[head || [], ...rows].map(r => r.length)) > 2) box.classList.add('wide');
+  return box;
+}
+function drawing({ kind, title, items }) {
+  const fig = node('figure', null, { class: 'drawn drawn-' + kind }), list = node(kind === 'flow' ? 'ol' : 'ul'), most = Math.max(1, ...items.map(x => +x[1] || 0));
+  list.append(...items.map(x => {
+    const li = node('li');
+    if (kind === 'flow') { li.textContent = x; return li; }
+    li.append(node('span', x[0]), node('strong', typeof x[1] === 'number' ? x[1].toLocaleString('ko-KR') : x[1]));
+    if (kind === 'bar') { const track = node('i', null, { 'aria-hidden': 'true' }), part = node('b'); part.style.setProperty('--w', (x[1] / most * 100).toFixed(1) + '%'); track.append(part); li.append(track); }
+    return li;
+  }));
+  fig.append(node('figcaption', title), list);
+  return fig;
+}
 export function article(target, text) {
   $(target).replaceChildren(...blocks(text).map(b => {
-    if (b.kind === 'ul') { const ul = node('ul'); ul.append(...b.items.map(t => rich(node('li'), t))); return ul; }
+    if (b.kind === 'ul' || b.kind === 'ol') { const list = node(b.kind, null, b.start > 1 ? { start: b.start } : {}); list.append(...b.items.map(t => rich(node('li'), t))); return list; }
     if (b.kind === 'pre') return node('pre', b.text);
+    if (b.kind === 'table') return grid(b);
+    if (b.title) return drawing(b);
     return rich(node(b.kind === 'h' ? 'h3' : 'p', null, b.kind === 'p' ? { class: 'plain' } : {}), b.text);
   }));
 }
