@@ -8,7 +8,7 @@ import { records } from './neo-phone-fixture.mjs';
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.json': 'application/json' };
 export const CASES = {
-  normal: {}, files: { files: true }, slowfiles: { files: true, blobFail: true }, period: {}, busy: { lab: 'busy' }, oldpc: { lab: 'old' }, off: { on: false, seen: 7200 }, lost: { seen: 3000 }, empty: { missing: true }, nodesk: { nodesk: true }, slow: { wait: 2500 },
+  normal: {}, files: { files: true }, slowfiles: { files: true, blobFail: true }, period: {}, alerts: {}, alertsoff: { on: false, seen: 7200 }, noalerts: { alerts: false }, busy: { lab: 'busy' }, oldpc: { lab: 'old' }, off: { on: false, seen: 7200 }, lost: { seen: 3000 }, empty: { missing: true }, nodesk: { nodesk: true }, slow: { wait: 2500 },
   expired: { fail: 401, after: 14 }, dropped: { fail: 502, after: 14 }, badkey: { fail: 401 }, blocked: { fail: 403 }, down: { fail: 502 }, public: { public: true },
 };
 export function serve(root, port = 0) {
@@ -32,12 +32,16 @@ export function serve(root, port = 0) {
         return send(201, { sha: 'c'.repeat(40) });
       }
       const data = records(Date.now(), how), file = decodeURIComponent(tail.replace('contents/', ''));
-      if (req.method === 'PUT') { box.put.push(file); (box.sent ||= []).push(JSON.parse(Buffer.from(JSON.parse(body).content, 'base64'))); if (file.startsWith('requests/period-')) (box.periods ||= []).push(JSON.parse(Buffer.from(JSON.parse(body).content, 'base64'))); return send(201, {}); }
+      if (req.method === 'PUT') { box.put.push(file); (box.sent ||= []).push(JSON.parse(Buffer.from(JSON.parse(body).content, 'base64'))); if (file.startsWith('requests/period-')) (box.periods ||= []).push(JSON.parse(Buffer.from(JSON.parse(body).content, 'base64'))); if (/^requests\/(push|apply)-/.test(file)) (box.small ||= []).push(JSON.parse(Buffer.from(JSON.parse(body).content, 'base64'))); return send(201, {}); }
       if (file === 'requests') return send(200, box.put.map(f => ({ type: 'file', name: f.split('/').pop() })));
       if (how.missing) return send(404, {});
       if (ref === 'state') {
         // A period is taken by the second look after it arrived, as a PC that polls every 20 seconds does.
-        if (file === 'state.json') { for (const p of data.state.pc.on ? box.periods || [] : []) if ((p.looks = (p.looks || 0) + 1) > 1) data.state.requests.unshift({ id: p.id, job: null, error: p.source === 'github' && p.days === 90 ? '기간 형식을 확인해 주세요.' : '', stamp: '' }); return send(200, data.state); }
+        if (file === 'state.json') { for (const p of data.state.pc.on ? box.periods || [] : []) if ((p.looks = (p.looks || 0) + 1) > 1) data.state.requests.unshift({ id: p.id, job: null, error: p.source === 'github' && p.days === 90 ? '기간 형식을 확인해 주세요.' : '', stamp: '' }); if (data.state.pc.on && data.state.alerts) for (const s of box.small || []) if ((s.looks = (s.looks || 0) + 1) > 1) {
+            const phones = new Set(data.state.alerts.phones), app = data.state.applications.find(a => a.name === s.name);
+            if (s.act === 'on') phones.add(s.device); if (s.act === 'off') phones.delete(s.device); if (app) Object.assign(app, { sent: s.act === 'sent', stage: s.act === 'sent' ? '지원' : '준비 중' });
+            data.state.alerts.phones = [...phones]; data.state.requests.unshift({ id: s.id, job: null, error: '', stamp: '' });
+          } return send(200, data.state); }
         for (const p of box.periods || []) if (p.looks > 1 && data.desk.collect && p.source === 'youtube') data.desk.collect.youtube.choice = p.days ? { days: p.days } : { start: p.start, end: p.end };
         if (file === 'desk.json') return how.nodesk ? send(404, {}) : send(200, data.desk);
         if (file === 'search.json') return send(200, data.search);

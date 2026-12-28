@@ -181,7 +181,7 @@ export function homeFocus(state, now=Date.now()) {
 }
 
 // ---- notes: each change is one small file that the PC writes into its inbox ----
-export const isNote = id => /^(note|period)-/.test(id);                       // small changes, a period (period.js) included: no job comes of them
+export const isNote = id => /^(note|period|push|apply)-/.test(id);            // small changes, a period (period.js) and alerts (alerts.js) included: no job comes of them
 export const MAX_NOTE = 1000;
 const two = n => String(n).padStart(2, '0');
 export const oneLine = text => String(text).replace(/\s+/g, ' ').trim().slice(0, MAX_NOTE);
@@ -652,7 +652,37 @@ export const clockText = ms => korean(new Intl.DateTimeFormat('ko-KR', { timeZon
 // Deadlines and events in one list, the nearest first.
 export function comingDays(home) {
   const today = home?.today || '';
-  return [...(home?.upcoming || []).map(a => ({ day: a.due, title: `${a.name} ${a.role || ''}`.trim(), text: a.stage || '', due: true })),
+  return [...(home?.upcoming || []).map(a => ({ day: a.due, title: `${a.name} ${a.role || ''}`.trim(), text: [a.stage, a.time && a.time + '까지'].filter(Boolean).join(', '), due: true })),
     ...(home?.events || []).map(e => ({ day: e.day, title: e.title, text: e.time || '', due: false }))]
     .filter(x => /^\d{4}-\d\d-\d\d/.test(x.day || '')).sort((a, b) => a.day.localeCompare(b.day)).map(x => ({ ...x, left: dday(x.day, today) }));
+}
+
+// ---- 마감 알림 (alerts.js draws it, due_alerts.py on the PC sends them) ----
+// Where this phone stands: an older PC, a browser without alerts, blocked, off, on its way to the PC, forgotten by it, or on.
+export function alertStep(state, own, { can, permission }) {
+  const alerts = state?.alerts;
+  if (state?.capabilities?.due_alerts !== true || !alerts?.key) return 'old';
+  if (!can) return 'none';
+  if (permission === 'denied') return 'denied';
+  if (!own?.want || permission !== 'granted') return 'off';
+  if ((alerts.phones || []).includes(own.device)) return 'on';
+  const answer = (state.requests || []).find(r => r.id === own.id);
+  if (answer?.error) return 'off';
+  return answer || Date.parse(state.pc?.seen) - own.at > 600e3 ? 'lost' : 'going';
+}
+const WEEK = '일월화수목금토';
+export function closing(a) {
+  const day = `${dayText(a.due)}(${WEEK[new Date(a.due + 'T00:00:00Z').getUTCDay()]})`;
+  return a.time ? `${day} ${a.time}까지` : `${day}, 시각은 공고에 없어요`;
+}
+// The applications that still have a deadline ahead, nearest first, and the presses of 지원했어요 that the PC has not taken yet.
+export function deadlineRows(state, marks, today) {
+  const taken = new Set((state?.requests || []).map(r => r.id)), left = {}, list = [];
+  for (const a of state?.applications || []) {
+    if (!a.id || !/^\d{4}-\d\d-\d\d$/.test(a.due || '') || a.due < today) continue;
+    const mark = marks?.[a.id], going = Boolean(mark) && mark.sent !== a.sent && !taken.has(mark.id), days = dday(a.due, today);
+    if (going) left[a.id] = mark;
+    list.push({ ...a, sent: going ? mark.sent : a.sent, going, left: days, soon: !a.sent && /^D-(day|[0-3])$/.test(days), closes: closing(a) });
+  }
+  return { list, marks: left };
 }

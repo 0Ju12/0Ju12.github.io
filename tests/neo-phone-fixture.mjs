@@ -1,6 +1,6 @@
 // Made-up records in the shape phone_bridge.py, phone_desk.py and career_briefing.py write. Nothing here is anyone's real data.
 const iso = ms => new Date(ms).toISOString().replace('.000Z', '+00:00');
-export function records(now = Date.now(), { on = true, seen = 40, lab = 'idle', files = false } = {}) {
+export function records(now = Date.now(), { on = true, seen = 40, lab = 'idle', files = false, alerts = true } = {}) {
   const at = min => iso(Math.floor((now - min * 60000) / 1000) * 1000), db = min => at(min).slice(0, 19).replace('T', ' ');
   const kst = min => new Date(now - min * 60000 + 9 * 3600e3).toISOString().slice(0, 10), later = d => kst(-d * 1440);
   const today = kst(0), sha = 'a'.repeat(40);
@@ -20,6 +20,16 @@ export function records(now = Date.now(), { on = true, seen = 40, lab = 'idle', 
     notes: { open: [{ day: today, time: '09:10', text: '포트폴리오 그림 순서 바꾸기' }, { day: kst(1440), time: '22:41', text: '윈도우 함수로 누적 합계 다시 써 보기' }], done: [{ day: kst(2880), time: '08:00', text: '자격증 일정 확인' }] },
     pc: { id: 'pc-1', on, seen: iso(now - seen * 1000) },
   };
+  if (alerts) {                                                               // what due_alerts.py adds; the key is made up for this test
+    const link = i => 'https://jobs.example.com/apply/' + i, ring = d => `${later(d)}T09:00:00+09:00`;
+    state.capabilities.due_alerts = true;
+    state.alerts = { key: 'BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8', phones: [], last: '' };
+    state.home.upcoming.forEach((a, i) => { a.time = i ? '' : '18:00'; });
+    state.applications = [
+      { name: '예시전력', role: '데이터 엔지니어', stage: '준비 중', due: later(2), time: '18:00', draft: 'https://claude.ai/artifact/MadeUpAddress1', memo: '일찍 닫힐 수 있어요', link: link(1), id: 'a1'.padEnd(16, '0'), sent: false, alert: ring(1) },
+      { name: '샘플에너지', role: '분석', stage: '준비 중', due: later(9), time: '', draft: '', memo: '', link: link(2), id: 'a2'.padEnd(16, '0'), sent: false, alert: ring(2) },
+      { name: '견본데이터', role: '플랫폼', stage: '면접', due: '', time: '', draft: '', memo: '', link: '', id: 'a3'.padEnd(16, '0'), sent: false, alert: '' }];
+  }
   const video = (i, field, fresh) => ({ title: ['새 모델로 데이터 파이프라인을 만들어 봤습니다', '에이전트가 스스로 시험을 짜는 방법', '검색 품질을 숫자로 재는 법', '화면을 코드로 그리는 도구 비교', '작은 모델을 내 컴퓨터에서 돌리기'][i % 5] + (i > 4 ? ' ' + i : ''), channel: '예시 채널 ' + (i % 4 + 1), field, day: kst(i * 900), score: fresh ? null : 3 + i % 3, summary: fresh ? '' : '영상에서 보여 준 방법과 직접 확인할 점을 정리했어요.', tech: fresh ? [] : ['MCP'], job: i === 0 ? 41 : null, url: 'https://www.youtube.com/watch?v=' + String(i).padStart(11, 'a'), ...(fresh ? { fresh: true } : {}) });
   const fields = ['데이터·분석', 'MCP·에이전트', '영상·이미지 생성', 'RAG·검색', '코딩 자동화'];
   const repo = (i, more = {}) => ({ name: ['sample-lab/tiny-etl', 'made-up/agent-notes', 'example-org/very-long-repository-name-for-wrapping', 'demo/plot-kit', 'sandbox/query-lens'][i % 5] + (i > 4 ? '-' + i : ''), text: '연습용으로 지어낸 저장소 설명이에요. 실제 저장소가 아니에요.', language: ['Python', 'TypeScript', 'Rust'][i % 3], stars: 12000 - i * 700, gain: 640 - i * 41, move: [2, 0, 'NEW', -1, 1][i % 5], check: i === 3, ...more });

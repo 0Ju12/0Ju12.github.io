@@ -10,6 +10,7 @@ import { drawHaewon } from './haewon.js';
 import { drawSearch, drawDoc, giveSearch } from './search.js';
 import { drawRoom, leavePrep } from './practice.js';
 import { drawPeriods, forgetPeriods } from './period.js';
+import { drawAlerts, forgetAlerts } from './alerts.js';
 import { presence } from './look.js';
 import { drawGuide } from './guide.js';
 import { attached, preparing, clearFiles, allowFiles, extras, drawMade } from './files.js';
@@ -49,7 +50,7 @@ async function loadKey() {
   } catch { return ''; }
 }
 async function forgetKey() {
-  forgetNotes(); forgetPeriods(); localStorage.removeItem(KEY); localStorage.removeItem(SENT);
+  await forgetAlerts(); forgetNotes(); forgetPeriods(); localStorage.removeItem(KEY); localStorage.removeItem(SENT);
   try { await store(keys => keys.clear()); } catch { /* nothing kept */ }
   await leavePrep();
 }
@@ -135,6 +136,13 @@ function drawUsage() {
   }), 'PC에서 ChatGPT나 Claude를 찾지 못했어요.');
 }
 
+// A small change for the PC (an alert turned on, an application marked): sent like a request, and the page looks again at once.
+async function sendSmall(request) {
+  const current = gate;
+  if (!current) throw new Error('연결이 끊겼어요.');
+  try { await current.send(request); } catch (e) { if (gate === current && lostConnection(e)) setup(e.message); throw e; }
+  if (gate === current) look();
+}
 let jobMark = '';
 function draw() {
   drawNeo();
@@ -155,7 +163,7 @@ function draw() {
   fill('#recent', jobs.slice(0, 3).map(jobItem), 'PC의 네오를 켜면 기록이 여기에 보여요.');
   fill('#job-list', jobDays(jobs), state || looked ? '아직 업무 기록이 없어요. 가운데 요청 버튼으로 첫 일을 맡겨 보세요.' : '불러오는 중…');
   fill('#asked', requestList(state, waiting, sent()).slice(0, 20).map(r => item(r.title, r.text, r.job ? '#job/' + r.job : '')), '아직 보낸 요청이 없어요.');
-  drawNotes(state, waiting); showHaewon(); drawHomeCareer(); drawDesk(false);
+  drawNotes(state, waiting); drawAlerts(state, sendSmall); showHaewon(); drawHomeCareer(); drawDesk(false);
   if (drawPeriods(desk, state)) deskAt = 0;                                  // the PC took a new period: its records changed with it
   if (view() === 'job') {                                                    // an open job follows its own progress
     const id = location.hash.split('/')[1], listed = jobs.find(j => String(j.id) === id), mark = id + jobStatus(listed);

@@ -47,7 +47,7 @@ const checks = {
     await page.tap('#tabs a[href="#home"]'); await page.fill('#quick-task', '표 하나'); await page.tap('#quick button');
     await page.waitForSelector('#view-ask:visible'); assert.equal(await page.inputValue('#task'), '표 하나');
     await page.selectOption('#mode', 'auto'); await page.tap('#send'); await page.waitForFunction(() => /보냈어요/.test(document.querySelector('#ask-note').textContent));
-    assert.match(await page.text('#asked'), /표 하나/);
+    await page.waitForFunction(() => /표 하나/.test(document.querySelector('#asked').textContent));
     await page.locator('#skills button').first().tap(); assert.ok((await page.inputValue('#task')).length > 5);
     await page.tap('#tabs a[href="#jobs"]'); await page.tap('#job-list a[href="#job/40"]'); await page.tap('#job-again');
     assert.match(await page.inputValue('#task'), /tiny-etl/);
@@ -107,6 +107,33 @@ const checks = {
     const old = await open('oldpc'); await old.waitForSelector('#phone-focus:visible'); await old.go('lab/radar'); await old.waitForSelector('#watch-title:visible'); assert.match(await old.text(y), /새 버전으로 바꾸면/); assert.equal(await old.locator(y + ' button').count(), 0); await old.end();
     const off = await open('off'); await off.waitForSelector('#phone-focus:visible'); await off.go('lab/radar'); await off.tap(y + ' [data-k=open]'); await off.tap(y + ' [data-k=d3]'); await off.tap(y + ' [data-k=save]');
     await off.waitForFunction(() => /PC를 켜면 바뀌어요/.test(document.querySelector('#period-youtube').textContent)); await off.end();
+  },
+  async 'deadlines stand on top, and an alert is turned on, tried, shown and turned off'() {
+    const page = await open('alerts'), look = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    const has = (id, re) => page.waitForFunction(([i, r]) => new RegExp(r).test(document.querySelector(i).textContent), [id, re.source]);
+    // The browser's own part (permission and the address from Google) does not exist in a test, so it is made up here.
+    const fake = () => {
+      let sub = null; window.gone = 0;
+      Object.defineProperty(Notification, 'permission', { get: () => window.allowed || 'default' });
+      Notification.requestPermission = async () => (window.allowed = window.answer || 'granted');
+      PushManager.prototype.getSubscription = async () => sub;
+      PushManager.prototype.subscribe = async o => (sub = { endpoint: 'https://fcm.googleapis.com/fcm/send/made-up', options: { applicationServerKey: o.applicationServerKey.buffer }, unsubscribe: async () => { sub = null; window.gone++; }, toJSON: () => ({ endpoint: 'https://fcm.googleapis.com/fcm/send/made-up', keys: { p256dh: 'p', auth: 'a' } }) });
+    };
+    await page.waitForSelector('#phone-focus:visible'); await page.evaluate(fake); await look();
+    await page.waitForSelector('#due-home:visible'); assert.match(await page.text('#due'), /18:00까지/); await page.tap('#due-home a'); await page.waitForSelector('#deadlines:visible');
+    assert.equal(await page.locator('#deadlines > li').count(), 2); assert.match(await page.text('#deadlines'), /예시전력[^]*18:00까지, 일찍 닫힐 수 있어요[^]*초안 열기[^]*시각은 공고에 없어요/);
+    assert.match(await page.text('#apply'), /견본데이터/); assert.doesNotMatch(await page.text('#apply'), /예시전력/);
+    await page.evaluate(() => { window.answer = 'denied'; }); await page.tap('#alerts [data-k=on]'); await has('#alerts', /알림이 막혀 있어요/);
+    await page.evaluate(() => { window.answer = 'granted'; window.allowed = 'default'; }); await look(); await page.waitForSelector('#alerts [data-k=on]'); await page.tap('#alerts [data-k=on]');
+    await has('#alerts', /켜는 중이에요/); await page.waitForTimeout(300); await look(); await has('#alerts', /알림이 켜져 있어요/); assert.match(await page.text('#alerts'), /다음 알림은 .*9:00이에요/); assert.ok(!await page.isVisible('#due-home'));
+    const sent = site.seen.get('alerts').small[0]; assert.equal(sent.endpoint, 'https://fcm.googleapis.com/fcm/send/made-up'); assert.match(sent.device, /^[a-z0-9]{32}$/);
+    await page.tap('#alerts [data-k=test]'); await has('#alerts', /PC가 곧 보내요/); await page.waitForTimeout(300); await look(); await has('#alerts', /시험 알림을 보냈어요/);
+    await page.locator('#deadlines > li').first().getByText('지원했어요').tap(); await has('#deadlines', /PC에 전하는 중/); await page.waitForTimeout(300); await look(); await has('#deadlines', /아직 안 냈어요/);
+    await page.go('ask'); assert.doesNotMatch(await page.text('#asked'), /접수됨/); await page.go('prep');
+    await page.tap('#alerts [data-k=off]'); await page.waitForSelector('#alerts [data-k=on]'); assert.equal(await page.evaluate(() => window.gone), 1); await page.end();
+    const off = await open('alertsoff'); await off.waitForSelector('#phone-focus:visible'); await off.evaluate(fake); await off.go('prep/deadlines'); await off.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await off.waitForSelector('#alerts [data-k=on]'); await off.tap('#alerts [data-k=on]'); await off.waitForFunction(() => /PC를 켜면 이어져요/.test(document.querySelector('#alerts').textContent)); await off.end();
+    const old = await open('noalerts'); await old.waitForSelector('#phone-focus:visible'); await old.go('prep/deadlines'); assert.match(await old.text('#alerts'), /새 버전으로 바꾸면/); assert.match(await old.text('#apply'), /예시전력/); assert.ok(!await old.isVisible('#deadlines')); await old.end();
   },
   async 'a finished experiment opens as a report, and what the AI said stays apart from what was seen'() {
     const page = await open('busy'); await page.go('lab/lab'); await page.waitForSelector('#lab-reports:visible'); assert.equal(await page.locator('#lab-reports-list li').count(), 3);
