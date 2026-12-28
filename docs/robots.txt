@@ -2,6 +2,7 @@ User-agent: *
 Disallow: /cv.html
 Disallow: /cv/
 Disallow: /study/
+Disallow: /prep/
 Disallow: /interview/
 Disallow: /private/
 Disallow: /desk/

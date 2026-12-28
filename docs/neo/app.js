@@ -318,12 +318,12 @@ function setup(message = '') {
   $('#app').hidden = $('#pc').hidden = $('#find').hidden = true; $('#key-note').textContent = message;
   alone();
 }
-// Without a key only 준비 works: its records are this browser's own.
+// Without a key nothing opens, 준비 included.
 function alone() {
   const prep = view() === 'prep';
-  $('#title').textContent = prep ? '준비' : '네오'; document.body.dataset.view = prep ? 'prep' : 'setup';
-  drawRoom(prep, null); $('#setup').hidden = prep; $('#tabs').hidden = !prep;
-  if (prep) for (const a of document.querySelectorAll('#tabs a')) { if (a.hash === '#prep') a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  $('#title').textContent = '네오'; document.body.dataset.view = 'setup';
+  drawRoom(false, null); $('#setup').hidden = false; $('#tabs').hidden = true;
+  if (prep && !$('#key-note').textContent) $('#key-note').textContent = '네오를 연결하면 준비 공간이 바로 열려요.';
 }
 function enter(key) {
   const mine = ++session;

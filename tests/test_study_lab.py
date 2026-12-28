@@ -18,20 +18,22 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 import study
 
 class StudyLabTest(unittest.TestCase):
-    def test_build_keeps_lab_encrypted_and_links_unlocked_notes(self):
+    def test_build_seals_the_lab_and_links_its_notes(self):
         env = Environment(loader=FileSystemLoader(ROOT / 'templates'))
         with tempfile.TemporaryDirectory() as td:
             src = Path(td) / 'notes'
             out = Path(td) / 'out'
             src.mkdir(); out.mkdir()
             (src / 'SW02_List2.html').write_text('<html><head><title>SW 02. List 2 (0902)</title></head><body><h2>2차원 배열</h2><pre class="sourceCode python"><code>arr = [[1, 2]]</code></pre></body></html>')
-            with patch.object(study, 'SRC', src), patch.object(study, 'OUT', out), patch.dict(os.environ, {'STUDY_PASSWORD':'synthetic-fixture-password'}):
+            with patch.object(study, 'SRC', src), patch.object(study, 'OUT', out), patch.object(study, 'BOX', out / 'box'), patch.object(study, 'MARKS', {}), patch.dict(os.environ, {'PRIVATE_KEY':'synthetic-fixture-secret'}):
                 notes = study.build(env, {'profile':{'name':'Fixture'}})
             self.assertEqual(notes[0]['slug'], 'list2')
-            lab = (out / 'lab/index.html').read_text()
+            self.assertFalse((out / 'lab/index.html').exists())
+            self.assertFalse((out / 'notes').exists())
+            lab = (out / 'box/lab/index.html.json').read_text()
             self.assertNotIn('id="code"', lab)
-            self.assertIn('id="box"', lab)
-            payload = json.loads(lab.split('<script id="box" type="application/json">')[1].split('</script>')[0])
+            self.assertTrue((out / 'box/notes/list2.html.json').exists())
+            payload = json.loads(lab)
             pt = AESGCM(study.LOCKER.key).decrypt(base64.b64decode(payload['iv']),base64.b64decode(payload['ct']),None)
             self.assertEqual(payload.get('gz'), 1)   # 암호화 전에 gzip 으로 줄임
             raw = gzip.decompress(pt).decode()

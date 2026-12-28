@@ -7,31 +7,49 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
+import base64
+import gzip
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 import interview
 import study
 from jinja2 import Environment, FileSystemLoader
 
-class Locker:
-    password = 'fixture-only'
-    def page(self, title, body, home, **kwargs):
-        self.body = body
-        return '<html><body>encrypted-fixture</body></html>'
-
 class InterviewBuildTest(unittest.TestCase):
-    def test_metadata_is_built_and_public_version_has_no_private_payload(self):
+    def build(self, box, secret):
         env = Environment(loader=FileSystemLoader(ROOT / 'templates'))
         data = {'profile': {'name': '검증 사용자', 'headline': '검증용', 'name_en': 'Fixture'}, 'activities': []}
-        locker = Locker()
-        with tempfile.TemporaryDirectory() as tmp, patch.object(interview, 'OUT', Path(tmp)), patch.object(study, 'LOCKER', locker, create=True), patch.object(interview, '_private', return_value=[]), patch.object(interview, '_private_questions', return_value=[]), patch.object(interview, '_bank_questions', return_value=[]):
-            result = interview.build(env, data)
-            release = json.loads((Path(tmp) / 'version.json').read_text())
-            self.assertEqual(set(release), {'version', 'built_at'})
-            self.assertEqual(len(release['version']), 32)
-            self.assertNotIn('questions', json.dumps(release))
-            self.assertIn(release['version'], locker.body)
-            self.assertIn('자료 갱신 상태', locker.body)
+        pair = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        pub = box.parent / 'pub.pem'
+        pub.write_bytes(pair.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+        with patch.object(study, 'BOX', box), patch.object(study, 'NEO_KEY', pub), patch.object(study, 'MARKS', {}), patch.object(study, 'LOCKER', study.Locker(secret)), \
+                patch.object(interview, '_private', return_value=[]), patch.object(interview, '_private_questions', return_value=[]), patch.object(interview, '_bank_questions', return_value=[]):
+            return interview.build(env, data), pair
+
+    def test_only_neo_can_open_what_is_published(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            box = Path(tmp) / 'box'
+            result, pair = self.build(box, 'fixture-only')
+            listed = json.loads((box / 'edition.json').read_text())
+            self.assertEqual(set(listed), {'version', 'built_at', 'wrap', 'files'})
+            self.assertEqual(set(listed['files']), {'index.html'})
+            raw = (box / 'index.html.json').read_text()
+            for secret in ('자료 갱신 상태', '검증 사용자', 'fixture-only', listed['version']):
+                self.assertNotIn(secret, raw)
+            sha = hashes.SHA256()
+            key = pair.decrypt(base64.b64decode(listed['wrap']), padding.OAEP(mgf=padding.MGF1(sha), algorithm=sha, label=None))
+            sealed = json.loads(raw)
+            html = gzip.decompress(AESGCM(key).decrypt(base64.b64decode(sealed['iv']), base64.b64decode(sealed['ct']), None)).decode()
+            self.assertIn(listed['version'], html)
+            self.assertIn('자료 갱신 상태', html)
             self.assertGreater(result['questions'], 0)
-            self.assertIn('encrypted-fixture', (Path(tmp) / 'index.html').read_text())
+
+    def test_a_build_without_the_secret_publishes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result, _ = self.build(Path(tmp) / 'box', None)
+            self.assertIsNone(result)
+            self.assertFalse((Path(tmp) / 'box').exists())
 
 class PersonalDraftTest(unittest.TestCase):
     def test_personal_drafts_keep_stable_id_and_source_metadata(self):

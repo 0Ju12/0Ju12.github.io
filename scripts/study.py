@@ -1,16 +1,16 @@
-"""content/study/notes/*.html (노션 강의 요약) + quiz/lessons.json → 준비 공간(docs/study/)의 '공부' 자료 (암호로 잠김)
+"""content/study/notes/*.html (노션 강의 요약) + quiz/lessons.json → 준비 공간의 '공부' 자료 (잠긴 상자로만 나감)
 
 준비 공간 = 예전 '강의 노트' 앱과 '면접 준비' 앱을 합친 한 화면. 화면은 interview.py 가 templates/interview.html.j2 로
-그리고, 여기서는 노트 페이지(docs/study/notes/)·검색 색인·문제 자료(APP)를 만들어 넘깁니다.
+그리고, 여기서는 노트 페이지·검색 색인·문제 자료(APP)를 만들어 넘깁니다.
 
 - 원본: 로컬의 content/study/notes/ (커밋 금지) 또는 잠긴 content/study_sealed/notes.sealed.json (배포 빌드에서 PRIVATE_KEY 로 풂)
-- 출력: 모든 노트·목록 페이지를 암호(STUDY_PASSWORD, 없으면 PRIVATE_PASSWORD)로 AES-GCM 암호화한 잠금 페이지.
-  암호가 없는 빌드(로컬 등)에서는 내용 없는 '잠김' 페이지만 만들어 평문이 docs/ 에 남지 않음.
+- 출력: 노트·화면·검색 색인을 하나씩 잠근 상자 docs/prep/box/*.json 과 목록 edition.json. 네오(비공개 저장소의 열쇠)만 열 수 있음.
+  비밀값(PRIVATE_KEY)이 없는 빌드(로컬 등)는 상자를 만들지 않아 평문이 docs/ 에 남지 않음.
+- 사람이 여는 암호 페이지는 없음. 네오의 준비 탭이 상자를 비공개 저장소로 옮겨서 보여 줌 (docs/neo/practice.js, prep-store.js)
+- docs/study/ 에는 공개해도 되는 실습 도구(lab)와 글꼴만 남음. 예전 주소는 네오로 보냄
 
-- 각 노트에 학습 공간 내비게이션(목록·이전·다음)을 끼워 docs/study/notes/ 로 복사
+- 각 노트에 학습 공간 내비게이션(목록·이전·다음)을 끼움
 - 제목·날짜·목차·요약·문제를 뽑아 APP 으로 넘김 → 준비 공간의 '공부' 메뉴 (문제·키워드 카드·약점·모의고사)
-- 본문 검색 색인은 같은 키로 암호화해 docs/study/search.enc.json 에 (암호 없는 빌드엔 만들지 않음)
-- manifest.webmanifest · sw.js 로 홈 화면 설치·오프라인 사용
 """
 import base64, hashlib, hmac, html, io, json, os, re, shutil, tempfile, zipfile
 from pathlib import Path
@@ -20,8 +20,9 @@ import wrapfix
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "content" / "study" / "notes"
 SEALED = ROOT / "content" / "study_sealed" / "notes.sealed.json"
-ITER = 600_000
-OUT = ROOT / "docs" / "study"
+OUT = ROOT / "docs" / "study"          # 공개 도구와 글꼴
+BOX = ROOT / "docs" / "prep" / "box"   # 잠긴 상자
+NEO_KEY = ROOT / "keys" / "neo_prep_pub.pem"
 
 TRACKS = [   # 파일 이름으로 분류 — 새 강의 노트가 들어와도 규칙에 맞으면 자동으로 해당 트랙에
     ("web", "WEB", "HTML·CSS·Bootstrap·반응형", lambda n: n[:3] in ("01_", "02_", "03_")),
@@ -170,94 +171,59 @@ def _source():
 
 
 class Locker:
-    """같은 빌드의 모든 페이지를 한 키로 암호화(페이지마다 IV만 다름) → 한 번 연 탭에서는 다시 묻지 않음"""
-    def __init__(self, env, password):
-        self.env, self.password = env, password
-        # 고정된 값(공개해도 됨): 암호가 그대로면 열쇠도 그대로라, 한 번 연 네오가 다음 판도 암호 없이 옮겨 갈 수 있음
-        self.salt = base64.b64decode((ROOT / "keys" / "study_salt.txt").read_text().strip())
-        if password:
-            from cryptography.hazmat.primitives import hashes
-            from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
-            self.key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=self.salt, iterations=ITER).derive(password.encode())
+    """준비 공간의 모든 파일을 한 열쇠로 잠금. 열쇠는 배포 비밀값에서 만들고, 네오만 풀 수 있게 다시 잠가 목록에 넣음(암호 없음)"""
+    def __init__(self, secret):
+        self.secret = secret
+        self.key = hmac.new(secret.encode(), b"neo-prep-v1", "sha256").digest() if secret else None
 
-    def mark(self, raw):
-        """내용이 바뀌었는지만 알려 주는 표시. 열쇠 없이는 만들 수도, 내용을 맞혀 볼 수도 없음"""
-        return hmac.new(self.key, raw, "sha256").hexdigest()[:32]
-
-    def page(self, title, inner_html, home, pwa=True):
-        box = None
-        if self.password:
-            from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-            iv = os.urandom(12)
-            e = lambda b: base64.b64encode(b).decode()
-            import gzip   # 암호문은 압축이 안 되므로 암호화 전에 줄임 (브라우저가 DecompressionStream 으로 풂)
-            raw = gzip.compress(inner_html.encode(), 9, mtime=0)
-            box = {"salt": e(self.salt), "mark": self.mark(raw), "iv": e(iv), "iter": ITER, "gz": 1, "ct": e(AESGCM(self.key).encrypt(iv, raw, None))}
-        root = "../" if home.startswith("../../") else ""
-        return self.env.get_template("study_lock.html.j2").render(title=title, box=box, home=home, root=root, pwa=pwa)
-
-    def blob(self, obj):
-        """검색 색인 같은 큰 데이터 → gzip 후 같은 키로 암호화 (브라우저가 sessionStorage 의 키로 풂)"""
-        import gzip
+    def seal(self, text):
+        """공개 폴더에 두는 잠긴 상자. mark 는 내용이 바뀌었는지만 알려 주며, 열쇠 없이는 만들 수도 맞혀 볼 수도 없음"""
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-        iv = os.urandom(12)
-        raw = gzip.compress(json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode(), 9, mtime=0)
+        import gzip   # 암호문은 압축이 안 되므로 암호화 전에 줄임
+        raw, iv = gzip.compress(text.encode(), 9, mtime=0), os.urandom(12)
         e = lambda b: base64.b64encode(b).decode()
-        return {"mark": self.mark(raw), "iv": e(iv), "gz": 1, "ct": e(AESGCM(self.key).encrypt(iv, raw, None))}
+        return {"mark": hmac.new(self.key, raw, "sha256").hexdigest()[:32], "iv": e(iv), "gz": 1, "ct": e(AESGCM(self.key).encrypt(iv, raw, None))}
+
+    def wrap(self):
+        """이 열쇠를 네오의 공개키로 잠금. 짝이 되는 개인키는 네오의 비공개 저장소에만 있음"""
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import padding
+        pub = serialization.load_pem_public_key(NEO_KEY.read_bytes())
+        sha = hashes.SHA256()
+        return base64.b64encode(pub.encrypt(self.key, padding.OAEP(mgf=padding.MGF1(sha), algorithm=sha, label=None))).decode()
 
 
-def edition(out, release):
-    """네오가 옮겨 갈 잠긴 파일의 목록(이름: 바뀜 표시). 내용은 없음. 암호 없는 빌드에는 두지 않음"""
-    f = out / "edition.json"
-    if not (LOCKER and LOCKER.password):
-        f.unlink(missing_ok=True)
+def put(rel, text):
+    """준비 공간 파일 하나를 잠가서 둠. 비밀값이 없는 빌드는 아무것도 남기지 않음"""
+    if not LOCKER.secret:
         return
-    files = {}
-    for p in [out / "index.html", out / "lab" / "index.html", out / "search.enc.json", *sorted((out / "notes").glob("*.html"))]:
-        found = re.search(r'"mark": ?"([0-9a-f]{32})"', p.read_text(encoding="utf-8")) if p.exists() else None
-        if found:
-            files[p.relative_to(out).as_posix()] = found[1]
-    if not files:
-        f.unlink(missing_ok=True)
-        return
-    f.write_text(json.dumps(dict(release, salt=base64.b64encode(LOCKER.salt).decode(), files=files), ensure_ascii=False), encoding="utf-8")
+    box = LOCKER.seal(text)
+    f = BOX / (rel + ".json")
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(box), encoding="utf-8")
+    MARKS[rel] = box["mark"]
 
 
-def pwa(out, slugs):
-    """홈 화면 설치·오프라인용 manifest 와 service worker (페이지는 이미 암호화돼 있어 캐시해도 평문이 남지 않음)"""
-    import hashlib
-    man = {"name": "준비 공간 · 공부와 면접", "short_name": "준비 공간", "start_url": "./index.html", "scope": "./",
-           "display": "standalone", "background_color": "#0e1116", "theme_color": "#1f3a5f", "lang": "ko",
-           "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-                     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}
-    (out / "manifest.webmanifest").write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding="utf-8")
-    ver = hashlib.sha1((out / "index.html").read_bytes() if (out / "index.html").exists() else b"").hexdigest()[:10]
-    (out / "sw.js").write_text(SW_JS.replace("__VER__", ver), encoding="utf-8")
+def edition(release):
+    """네오가 옮겨 갈 파일의 목록: 이름, 바뀜 표시, 네오만 풀 수 있는 열쇠. 내용은 없음"""
+    if LOCKER.secret:
+        BOX.mkdir(parents=True, exist_ok=True)
+        (BOX / "edition.json").write_text(json.dumps(dict(release, wrap=LOCKER.wrap(), files=MARKS)), encoding="utf-8")
 
 
-# 페이지: 네트워크 먼저(새 노트 반영) → 실패하면 캐시. 그 밖의 파일: 캐시 먼저 + 뒤에서 갱신
-SW_JS = """const C='study-__VER__';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon-192.png'])).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('study-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin)return;
- const put=res=>{if(res&&res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res};
- if(r.mode==='navigate'||u.pathname.endsWith('.json')){e.respondWith(fetch(r).then(put).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match('./index.html'))));return}
- e.respondWith(caches.match(r).then(m=>{const f=fetch(r).then(put).catch(()=>m);return m||f}))});
-"""
-
-
-LOCKER = None   # 같은 빌드의 준비 공간(interview.py)도 이 키를 써서, 노트와 준비 공간을 한 번만 열면 됨
+LOCKER = Locker(None)
+MARKS = {}      # 이번 빌드에서 잠근 파일: 이름 -> 바뀜 표시
 APP = None      # 준비 공간의 공부 자료 (interview.py 가 화면에 넣음)
 
 
 def build(env, data):
     global LOCKER, APP
-    LOCKER = Locker(env, os.environ.get("STUDY_PASSWORD") or os.environ.get("PRIVATE_PASSWORD"))
+    LOCKER = Locker(os.environ.get("PRIVATE_KEY"))
+    MARKS.clear()
+    shutil.rmtree(BOX, ignore_errors=True)
     src = _source()
     if not src:
         return []
-    locker = LOCKER
-    # The app shell uses the same encryption key and password as lecture notes.
     lab = OUT / "lab"
     lab.mkdir(parents=True, exist_ok=True)
     for asset in (ROOT / "content" / "study_lab").iterdir():
@@ -269,7 +235,7 @@ def build(env, data):
         if asset_path.exists():
             version = hashlib.sha256(asset_path.read_bytes()).hexdigest()[:12]
             lab_html = lab_html.replace(f'"{asset_name}"', f'"{asset_name}?v={version}"')
-    (lab / "index.html").write_text(locker.page("알고리즘 시각화 실험실", lab_html, "../../index.html"), encoding="utf-8")
+    put("lab/index.html", lab_html)
     notes = [parse(p) for p in sorted(src.glob("*.html"))]
     easy_dir = src / "easy" if (src / "easy").is_dir() else ROOT / "content" / "study" / "easy"
     for n in notes:
@@ -295,22 +261,17 @@ def build(env, data):
                              terms=[{"t": g["term"], "aka": g["aka"], "p": g["plain"]} for g in mine])
     order = {t[0]: i for i, t in enumerate(TRACKS)}
     notes.sort(key=lambda n: (order[n["track"]], n["date"] or "9", n["file"]))   # 수강 날짜 순
-    (OUT / "notes").mkdir(parents=True, exist_ok=True)
     for i, n in enumerate(notes):
         same = [x for x in notes if x["track"] == n["track"]]
         j = same.index(n)
         prev = same[j - 1] if j > 0 else None
         nxt = same[j + 1] if j + 1 < len(same) else None
-        (OUT / "notes" / f"{n['slug']}.html").write_text(locker.page(n["title"], inject(n, prev, nxt), "../../index.html"), encoding="utf-8")
+        put(f"notes/{n['slug']}.html", inject(n, prev, nxt))
     app = {"tracks": [{"id": t[0], "name": t[1], "desc": t[2]} for t in TRACKS],
            "notes": [dict({k: n[k] for k in ("slug", "title", "num", "date", "sections", "summary", "track", "nq")}, easy=len(n["easy"]["cards"]) if n.get("easy") else 0) for n in notes],
-           "pitch": (data.get("pitch") or {}), "units": units, "glossary": gloss, "salt": base64.b64encode(locker.salt).decode() if locker.password else ""}
-    search = OUT / "search.enc.json"
-    if locker.password:
-        search.write_text(json.dumps(locker.blob(index)), encoding="utf-8")
-    elif search.exists():
-        search.unlink()                                           # 암호 없는 빌드엔 색인을 남기지 않음
-    APP = app        # 화면(index.html)과 manifest·sw.js 는 interview.build 가 공부·면접을 합쳐 만듦
+           "pitch": (data.get("pitch") or {}), "units": units, "glossary": gloss}
+    put("search.enc.json", json.dumps(index, ensure_ascii=False, separators=(",", ":")))
+    APP = app        # 화면(index.html)은 interview.build 가 공부·면접을 합쳐 만듦
     return notes
 
 
