@@ -43,7 +43,7 @@ platform:
         - { k: "해결", k_en: "Fix", v: "중심을 정수 격자 번호로 되돌려 이웃 칸이 같은 경계값을 쓰게 했습니다.", v_en: "Snapped centres back to integer grid indices so neighbours share exact edges." }
         - { k: "검증", k_en: "Check", v: "회귀 테스트를 추가하고, 공식 MVT·PMTiles 구현으로 결과 파일을 거꾸로 읽어 확인합니다.", v_en: "Added a regression test and verify the output by reading it back with the reference MVT and PMTiles libraries." }
   quality:
-    - { v: "220여 개", v_en: "220+", k: "파이썬 자동 테스트", k_en: "Python tests" }
+    - { v: "266개", v_en: "266", k: "파이썬 자동 테스트", k_en: "Python tests" }
     - { v: "129개", v_en: "129", k: "dbt 데이터 테스트", k_en: "dbt data tests" }
     - { v: "커밋마다", v_en: "Every commit", k: "CI 테스트 · 매일 자동 배포", k_en: "CI tests · daily deploys" }
   docs:

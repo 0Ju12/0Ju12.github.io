@@ -48,6 +48,8 @@ RULES = [
     ("architecture.yaml", r"모델 (\d+)개 · 테스트 (\d+)개", ["models", "dbt"]),
     ("architecture.yaml", r"(\d+) models · (\d+) tests", ["models", "dbt"]),
     ("showcase.yaml", r"데이터 품질 테스트 (\d+)개", ["dbt"]),
+    ("showcase_deep.yaml", r'v: "(\d+)개", v_en: "(\d+)", k: "파이썬 자동 테스트"', ["tests", "tests"]),
+    ("showcase_deep.yaml", r'v: "(\d+)개", v_en: "(\d+)", k: "dbt 데이터 테스트"', ["dbt", "dbt"]),
 ]
 
 
