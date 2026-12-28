@@ -516,6 +516,16 @@ def highlight_numbers(text) -> Markup:
     return Markup(NUM_RE.sub(lambda m: f'<b class="num">{m.group(0)}</b>', safe))
 
 
+def public_resume(data, v):
+    """공개 1쪽 이력서에 넣을 값. 전화번호와 사진은 원본에 적혀 있어도 비움"""
+    by_id = {a.get("id"): a for a in data["featured"]}
+    featured = [dict(by_id[i], onepage=True, role="", brief=v["brief"][i], title=v["titles"][i], org=v["orgs"][i]) for i in v["order"]]
+    awards = [dict(a, name=v["awards"].get(str(a["date"]), a["name"])) for a in data["awards"]]
+    return dict(data, featured=featured, awards=awards, highlights=v["highlights"], skills=v["skills"],
+                profile=dict(data["profile"], headline=v["headline"], phone="", photo=""),
+                variant_label=v["label"], public_page=True)
+
+
 def main():
     data = normalize(yaml.safe_load(DATA.read_text(encoding="utf-8")))
     env = Environment(
@@ -593,6 +603,9 @@ def main():
                   highlights=v.get("highlights") or data["highlights"], skills=v.get("skills") or data["skills"],
                   variant_label=v.get("label"))
         (DOCS / f"resume-{key}.html").write_text(env.get_template("resume-1page.html.j2").render(**vd), encoding="utf-8")
+    # 누구나 보는 1쪽 이력서: data/resume_public.yaml → docs/career.html (암호로 잠그지 않으므로 전화번호·주소·사진은 넣지 않음)
+    pub = yaml.safe_load((ROOT / "data" / "resume_public.yaml").read_text(encoding="utf-8"))
+    (DOCS / "career.html").write_text(env.get_template("resume-1page.html.j2").render(**public_resume(data, pub)), encoding="utf-8")
     # 3D 관제실 docs/room.html · 지구본 docs/globe/
     control_room.build(env, data)
     import stage_pages   # 같은 내용의 다른 모습: 구슬 기계 docs/marble/ · 팝업북 docs/popup/
@@ -608,7 +621,7 @@ def main():
     import wrapfix
     for f in DOCS.rglob("*.html"):
         rel = f.relative_to(DOCS)
-        if rel.parts[0] in ("study", "private", "interview", "neo", "prep") or f.name.startswith(("resume", "cv")):
+        if rel.parts[0] in ("study", "private", "interview", "neo", "prep") or f.name.startswith(("resume", "cv", "career")):
             continue
         before = f.read_text(encoding="utf-8")
         after = wrapfix.polish_html(before, js=True)

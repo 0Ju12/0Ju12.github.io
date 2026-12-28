@@ -10,7 +10,7 @@
 <meta name="description" content="{{ profile.name_en if en else profile.name }} — {{ 'one-page resume' if en else '1쪽 이력서' }}">
 {{ R.style(dense=true, en=en) }}
 </head>
-<body><div class="page">
+<body>{% if public_page %}<nav class="bar" aria-label="이력서"><a href="index.html">포트폴리오</a><a href="career.pdf" download>PDF 받기</a></nav>{% endif %}<div class="page">
 {{ R.head(profile, L, en, profile.headline) }}
 <div class="facts">{% for h in highlights %}<span><b>{{ h.value }}</b>{{ h.label }}</span>{% endfor %}</div>
 

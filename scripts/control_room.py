@@ -95,7 +95,7 @@ def source(top=""):
         dict(h="수상 · 자격", items=[dict(name=a["name"], text=f"{a['org']} · {a['date']}") for a in P["awards"] + P["certifications"]]),
         dict(h="일하는 방식", items=[dict(name=w.split(":", 1)[0], text=w.split(":", 1)[1].strip()) for w in P["workstyle"]]),
         dict(h="기술", items=[dict(name=s["category"], text=" · ".join(s["items"])) for s in P["skills"]]),
-    ], links=[dict(label="이력서", url=top + "cv.html"), dict(label="포트폴리오 첫 화면", url=top + "index.html")])
+    ], links=[dict(label="이력서", url=top + "career.html"), dict(label="포트폴리오 첫 화면", url=top + "index.html")])
     return SimpleNamespace(P=P, SH=SH, MAP=MAP, acts=acts, prj=prj, project=project, rows=rows, theme=theme, metric=metric, place=place,
                            papers=papers, me=me, top=top)
 

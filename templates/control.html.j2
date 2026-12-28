@@ -44,7 +44,7 @@ html:not(.js),html:not(.js) body{height:auto;overflow:auto}html:not(.js) :is(#gl
 <div id="pre" aria-hidden="true"></div><canvas id="gl" role="img" aria-label="어두운 관제실. 앞쪽 벽의 큰 화면 일곱 개에 프로젝트가 하나씩 켜져 있습니다. 화면을 누르거나 아래 단추로 고를 수 있습니다."></canvas><div id="scrim"></div>
 <div id="load" role="status"><span>관제실을 켜는 중</span><div><i></i></div></div>
 <main><div class="hero"><h1>{{ profile.name }}</h1><p class="big">{{ pitch.h1|join(' ') }}</p><p>{{ profile.title }}</p><div class="gos"><button class="go" id="go">화면 둘러보기</button><a class="go alt" href="#globe">지구본 돌려 보기</a></div></div><article class="card off" id="card" aria-live="polite"></article></main>
-<div id="top"><button class="b" id="lamp" aria-pressed="false" aria-label="조명 낮추기">조명</button><a class="b" href="#all">전체 내용</a>{% for l in profile.links if 'github' in l.label|lower %}<a class="b g" href="{{ l.url }}">GitHub</a>{% endfor %}<a class="b" href="cv.html">이력서</a><a class="b" id="home" href="index.html">포트폴리오</a></div>
+<div id="top"><button class="b" id="lamp" aria-pressed="false" aria-label="조명 낮추기">조명</button><a class="b" href="#all">전체 내용</a>{% for l in profile.links if 'github' in l.label|lower %}<a class="b g" href="{{ l.url }}">GitHub</a>{% endfor %}<a class="b" href="career.html">이력서</a><a class="b" id="home" href="index.html">포트폴리오</a></div>
 <nav id="gauge" aria-label="화면 고르기"></nav>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="pt"><div id="veil"></div><div id="panel"><button id="x" aria-label="닫기">×</button><div id="body" tabindex="-1"></div></div></div>
 <div id="globe" role="dialog" aria-modal="true" aria-label="지구본"><p>지구본을 불러오는 중</p><button class="b shut" data-shut>관제실로 돌아가기</button></div>
@@ -55,7 +55,7 @@ html:not(.js),html:not(.js) body{height:auto;overflow:auto}html:not(.js) :is(#gl
 <header class="top"><div class="w">
   <h2 id="all-t">{{ profile.name }}</h2><p class="big">{{ profile.title }}<br>{{ profile.background }}</p>
   {% set av = profile.availability or {} %}<p class="s">{% if av.role %}희망 직무 {{ av.role }}{% endif %}{% if av.location %} · 근무지 {{ av.location }}{% endif %}{% if av.start %} · 입사 {{ av.start }}{% endif %}</p>
-  <nav class="jump" aria-label="바로가기"><a class="b" href="resume-1page.pdf" download>이력서 PDF</a><a class="b" href="portfolio.pdf" download>포트폴리오 PDF</a><a class="b" href="mailto:{{ profile.email }}">메일 보내기</a><a class="b" href="index.html">포트폴리오 첫 화면</a><a class="b" href="marble/">구슬 기계로 보기</a><a class="b" href="popup/">팝업북으로 보기</a><a class="b" href="index.html?ask=">포트폴리오에 질문하기</a><a class="b" href="en.html" hreflang="en" lang="en">English</a></nav>
+  <nav class="jump" aria-label="바로가기"><a class="b" href="career.html">이력서</a><a class="b" href="portfolio.pdf" download>포트폴리오 PDF</a><a class="b" href="mailto:{{ profile.email }}">메일 보내기</a><a class="b" href="index.html">포트폴리오 첫 화면</a><a class="b" href="marble/">구슬 기계로 보기</a><a class="b" href="popup/">팝업북으로 보기</a><a class="b" href="index.html?ask=">포트폴리오에 질문하기</a><a class="b" href="en.html" hreflang="en" lang="en">English</a></nav>
 </div></header>
 <div class="w grid"><nav class="toc" aria-label="내용 고르기">{% for i, n in [('work', '프로젝트'), ('live', '대시보드'), ('ai', 'AI 활용'), ('career', '이력'), ('paper', '논문 · 발표'), ('skill', '기술'), ('post', '글'), ('place', '지구본'), ('contact', '연락처')] %}<a href="#s-{{ i }}">{{ n }}</a>{% endfor %}</nav><div>
 <section id="s-work"><h3>프로젝트</h3>

@@ -31,7 +31,7 @@ for page in link_pages:
 # 2) 1쪽 이력서는 반드시 1쪽
 try:
     from pypdf import PdfReader
-    for name in ["resume-1page", "resume-1page-en", "resume-data", "resume-ai"]:
+    for name in ["resume-1page", "resume-1page-en", "resume-data", "resume-ai", "career"]:
         f = DOCS / f"{name}.pdf"
         if not f.exists():
             errors.append(f"이력서 없음: {name}.pdf")
@@ -43,7 +43,7 @@ except ImportError:
     warnings.append("pypdf 가 없어 이력서 쪽수를 확인하지 못했습니다 (pip install pypdf)")
 
 # 3) 꼭 있어야 하는 파일
-for rel in ["index.html", "room.html", "onepage.html", "en.html", "resume.pdf", "portfolio.pdf", "resume-en.pdf", "og.png", "og-en.png", "favicon.svg",
+for rel in ["index.html", "room.html", "onepage.html", "en.html", "resume.pdf", "career.html", "career.pdf", "portfolio.pdf", "resume-en.pdf", "og.png", "og-en.png", "favicon.svg",
             "apple-touch-icon.png", "study/index.html", "private/index.html", "search.json", "search-en.json",
             "control/content.json", "control/app.js", "control/still.webp", "control/still_dim.webp", "control/neo.webp", "control/card.webp", "control/index.html",
             "globe/content.json", "globe/app.js", "globe/day_4k.webp", "globe/lights_4k.webp", "globe/relief.webp", "globe/lines.bin", "globe/still.webp"]:

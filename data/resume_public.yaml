@@ -1,0 +1,42 @@
+# 누구나 보는 1쪽 이력서(docs/career.html). 사실은 portfolio.yaml 에 이미 공개한 것만 짧게 다시 적음.
+# 암호가 없는 페이지라 전화번호·주소·생년월일·사진은 적지 않습니다. 자세한 이력서는 cv.html 에 잠겨 있습니다.
+label: 데이터 엔지니어
+headline: "공개 데이터를 모아 검증하고 예측까지 잇는 데이터 엔지니어"
+highlights:
+  - { value: "수집 67회 중 66회 성공", label: "2026.11.10~12.28" }
+  - { value: "dbt 모델 44개", label: "품질 테스트 129개" }
+  - { value: "MAPE 3.23%", label: "전력 수요 예측" }
+  - { value: "SCIE 제1저자", label: "SPE Journal 2026" }
+order: [personal, bootcamp, grad, undergrad]
+titles:
+  personal: "공개 데이터 플랫폼 · 개인 AI 에이전트"
+  bootcamp: "어른 연습장 · VQA 챌린지 · POSPEAK"
+  grad: "석사 연구: 중력·자력 데이터로 지하 구조 분석"
+  undergrad: "학부 연구 · 산불 확산 예측"
+orgs:
+  personal: "개인 프로젝트 · 코드는 GitHub에 공개 (네오는 비공개)"
+  bootcamp: "SSAFY 16기 · 포스코 청년 AI·BigData 아카데미 30기"
+  grad: "전북대학교 대학원 환경에너지융합학과"
+  undergrad: "전북대학교 자원에너지공학과 · 학부연구생"
+brief:
+  personal:
+    - "분석 웨어하우스: 2025년 전력 수요·기온·일사량과 매일 모으는 채용 공고를 dbt로 원본 → 정제 → 집계 → 분석 4단으로 쌓고, 분석 질문 8개에 답함. 늦게 고쳐지는 자료는 변경 이력(SCD 2형)으로 남김"
+    - "운영: GitHub Actions로 매일 수집·배포. 성공으로 끝났지만 안에서 실패한 단계와 늦은 자료를 찾아 알리는 상태판을 만들고, 공개 API 22개의 응답과 구조 변화를 점검"
+    - "전력 수요 예측: 24시간 넘게 지난 값만 쓰고 시간 순서로 나눠 시험해 MAPE 6.17% → 3.23%. 설비 진단에서는 무작위 분할 정확도 0.99가 시계열 검증에서 0.81로 내려가는 데이터 누수를 확인"
+    - "네오(개인 AI 에이전트): 모델이 쓴 SQL을 코드가 검사해 DuckDB에서 읽기 전용으로 실행하고, 인용한 문장은 원문 페이지에서 다시 찾아 확인"
+  bootcamp:
+    - "어른 연습장(SSAFY 최종 프로젝트, 2인 팀 팀장): 처음 겪는 일 107가지를 연습하는 웹 서비스의 설계와 개발. 채점은 Django 서버가 규칙으로 함 · 자동 테스트 365개"
+    - "SSAFY AI 챌린지(VQA): Qwen·Gemma QLoRA와 확률 앙상블로 Public Score 0.96961 (모델 학습·정제 담당)"
+    - "POSPEAK(포스코 장려상): 영어 교정 데이터셋 구축, FLAN-T5 LoRA 학습 전략 비교로 BERTScore F1 0.32 → 0.74"
+  grad:
+    - "겹친 신호를 가르는 지표 두 개를 설계해 독립 모델 3개와 상관계수 0.94 이상으로 일치. 분석 코드는 Python 패키지로 공개"
+    - "캘거리대 6개월 파견, 칼리파대(UAE)를 포함한 3개 기관 공동연구 → SPE Journal(SCIE) 제1저자 논문"
+  undergrad:
+    - "해외 CO2 저장소 탄성파 해석 제1저자 논문 · 산불 확산을 U-LSTM으로 예측해 학습에 쓰지 않은 산불에서 F1 0.85"
+skills:
+  - { category: "수집·처리", items: [Python, SQL, Pandas, "오픈API(XML·JSON)"] }
+  - { category: "모델링·저장", items: ["dbt(DuckDB)", 차원 모델링, SCD 2형, SQLite] }
+  - { category: "품질·운영", items: [데이터 품질 테스트, pytest, GitHub Actions, Docker Compose, "Airflow DAG 작성"] }
+  - { category: "분석·AI", items: [scikit-learn, 시계열 검증, PyTorch, LangGraph, ArcGIS] }
+awards:
+  "2024.10": "한국지구물리·물리탐사학회 학생 우수논문 발표상"

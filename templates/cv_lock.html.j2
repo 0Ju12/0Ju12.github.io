@@ -43,6 +43,7 @@ li button.alt{background:transparent;color:var(--ink);border:1px solid var(--lin
   {% endif %}
   </div>
   <ul id="list" hidden>{% for it in items %}<li><span>{{ it.label }}<small>{{ it.sub }}</small></span><button type="button" class="alt" data-view="{{ it.name }}">보기</button><button type="button" data-pdf="{{ it.name }}">PDF</button></li>{% endfor %}</ul>
+  <a class="back" href="career.html">암호 없이 한 쪽 이력서 보기 →</a><br>
   <a class="back" href="index.html">← 포트폴리오로 돌아가기</a>
 </main>
 {% if box %}
