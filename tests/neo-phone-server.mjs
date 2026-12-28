@@ -1,0 +1,50 @@
+// Serves docs/ with a pretend GitHub beside it, so the phone page can be opened in any browser with made-up records.
+// /<case>/neo/ is the page, /<case>/api/ its GitHub. Only the address of the API and the page's own policy are changed on the way.
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { records } from './neo-phone-fixture.mjs';
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.json': 'application/json' };
+export const CASES = {
+  normal: {}, busy: { lab: 'busy' }, oldpc: { lab: 'old' }, off: { on: false, seen: 7200 }, lost: { seen: 3000 }, empty: { missing: true }, nodesk: { nodesk: true }, slow: { wait: 2500 },
+  expired: { fail: 401, after: 12 }, dropped: { fail: 502, after: 12 }, badkey: { fail: 401 }, blocked: { fail: 403 }, down: { fail: 502 }, public: { public: true },
+};
+export function serve(root, port = 0) {
+  const seen = new Map();
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://x'), [, name, ...rest] = url.pathname.split('/'), path = rest.join('/'), how = CASES[name];
+    const send = (status, body, type = 'application/json') => { res.writeHead(status, { 'content-type': type + '; charset=utf-8', 'cache-control': 'no-store' }); res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
+    if (!how) return send(404, 'no such case', 'text/plain');
+    if (path.startsWith('api/')) {
+      const box = seen.get(name) || { calls: [], put: [], live: true }; seen.set(name, box);
+      const tail = path.slice(4).replace('repos/0Ju12/neo-data', '').replace(/^\//, ''), ref = url.searchParams.get('ref') || '';
+      let body = ''; for await (const part of req) body += part;
+      box.calls.push(req.method + ' ' + tail + (ref ? '?' + ref : ''));
+      if (how.wait) await new Promise(r => setTimeout(r, how.wait));
+      if (how.fail && box.calls.length > (how.after || 0)) return send(how.fail, { message: 'no' });
+      if (!tail) return send(200, { private: !how.public, permissions: { push: true } });
+      const data = records(Date.now(), how), file = decodeURIComponent(tail.replace('contents/', ''));
+      if (req.method === 'PUT') { box.put.push(file); return send(201, {}); }
+      if (file === 'requests') return send(200, box.put.map(f => ({ type: 'file', name: f.split('/').pop() })));
+      if (how.missing) return send(404, {});
+      if (ref === 'state') {
+        if (file === 'state.json') return send(200, data.state);
+        if (file === 'desk.json') return how.nodesk ? send(404, {}) : send(200, data.desk);
+        if (file === 'search.json') return send(200, data.search);
+        const job = file.match(/^jobs\/(\d+)\.json$/); if (job && data.results[job[1]]) return send(200, data.results[job[1]]);
+      }
+      if (ref === 'career-briefing') return send(200, data.career);
+      if (ref === 'haewon') { if (file === 'inbox') return send(200, Object.keys(data.handed).map(n => ({ type: 'file', name: n + '.json', sha: 'b'.repeat(40), size: 300 }))); const one = data.handed[file.replace(/^inbox\/|\.json$/g, '')]; if (one) return send(200, one); }
+      return send(404, {});
+    }
+    try {
+      const file = normalize(path || 'index.html') + (path.endsWith('/') ? 'index.html' : '');
+      if (file.startsWith('..')) throw 0;
+      let body = await readFile(join(root, file));
+      if (file.startsWith('neo/') && /\.(js|html)$/.test(file)) body = body.toString().replaceAll('https://api.github.com/repos', `/${name}/api/repos`).replace('connect-src https://api.github.com', "connect-src 'self'");
+      send(200, body, TYPES[extname(file)] || 'application/octet-stream');
+    } catch { send(404, 'none', 'text/plain'); }
+  });
+  return new Promise(done => server.listen(port, '127.0.0.1', () => done({ url: `http://127.0.0.1:${server.address().port}`, seen, close: () => server.close() })));
+}
