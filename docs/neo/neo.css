@@ -165,3 +165,4 @@ body.tool .top{display:none}body.tool{padding-bottom:var(--foot)}
 @media(max-width:359px){main{padding:0 16px}.stage,.switch,.chips,.cards,.scope,#room,#practice-room{margin-inline:-16px}.flow b{width:50px;height:50px;font-size:17px}.flow li+li::before{top:24px;right:calc(50% + 25px);width:calc(100% - 50px)}.switch button{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.turn,.sweep .mark,.flow b,.mark{animation:none!important}.arm{display:none}}
 @media(forced-colors:active){.core{display:none}#stage[data-presence=compact]{grid-template-columns:minmax(0,1fr)}}
+#prep-move{margin:0;padding:10px 8px;color:var(--muted);font-size:14px}#prep-move[hidden]{display:none}

@@ -288,6 +288,7 @@ def build(env, data):
     html = html.replace("</head>", wrapfix.WRAP_CSS + "</head>", 1).replace("</body>", wrapfix.WRAP_JS + "</body>", 1)   # 한국어 줄바꿈
     (OUT / "index.html").write_text(locker.page("준비 공간", html, "../index.html", pwa=True), encoding="utf-8")
     study.pwa(OUT, [])
+    study.edition(OUT, release)
     OLD.mkdir(parents=True, exist_ok=True)
     (OLD / "index.html").write_text(MOVED, encoding="utf-8")
     old_ver = OLD / "version.json"

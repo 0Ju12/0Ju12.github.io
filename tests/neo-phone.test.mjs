@@ -16,16 +16,16 @@ test('no two parts of the page share an id', () => {
 
 test('the page is public: only its own scripts, only the GitHub API, nothing private, not in search', () => {
   const html = read('index.html');
-  assert.match(html, /connect-src https:\/\/api\.github\.com;/);
+  assert.match(html, /connect-src 'self' https:\/\/api\.github\.com;/);
   assert.match(html, /script-src 'self';/);
   assert.match(html, /frame-src 'self';/);
   assert.match(html, /noindex,nofollow/);
   assert.doesNotMatch(html, /<script(?![^>]*src=)|\son\w+=|\sstyle=/);
-  for (const f of ['index.html', 'app.js', 'core.js', 'look.js', 'dom.js', 'desk.js', 'notes.js', 'search.js', 'haewon.js', 'practice.js']) assert.doesNotMatch(read(f), /github_pat_[A-Za-z0-9]|innerHTML|insertAdjacentHTML/);
+  for (const f of ['index.html', 'app.js', 'core.js', 'look.js', 'dom.js', 'desk.js', 'notes.js', 'search.js', 'haewon.js', 'practice.js', 'prep-store.js']) assert.doesNotMatch(read(f), /github_pat_[A-Za-z0-9]|innerHTML|insertAdjacentHTML/);
 });
 
 test('준비: every tool opens from NEO, odd addresses do not, and each menu name is a real screen', async () => {
-  const src = read('practice.js').replace(/^import .*dom\.js';$/m, '').replace(/^addEventListener.*$/m, '');
+  const src = read('practice.js').replace(/^import .*$/gm, '').split('\nconst COLORS')[0];     // the menu half; the rest needs a browser
   const { GROUPS, toolOf, groupOf } = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
   const page = fs.readFileSync(new URL('../templates/interview.html.j2', import.meta.url), 'utf8');
   const nav = page.slice(page.indexOf('var SUBNAV='), page.indexOf('var GROUP_OF='));

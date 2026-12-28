@@ -5,6 +5,7 @@
    Framed by the desk, records are also mirrored to the desk server; opened by it, it can hand over a copy. */
 var DESK_BRIDGE=(function(){
  var ADDR='personal-assistant.port8501',DEFAULT='https://humble-tribble-x544gwrrjgrg2vq75.github.dev/',INBOX='prep-haewon-inbox',MAX_ITEMS=30,MAX_TEXT=20000;
+ var HERE=(/^\/(prep|preparation)\//.exec(location.pathname)||['/study/'])[0];   // the same page, inside NEO on the phone or the PC
  var peer=null,timer=null,mirror=null,embedded=false;
  try{embedded=window.parent!==window&&window.parent.location.origin===location.origin}catch(_){}
  function deskOrigin(){var v=DEFAULT;try{v=localStorage.getItem(ADDR)||DEFAULT}catch(_){}
@@ -33,12 +34,12 @@ var DESK_BRIDGE=(function(){
    const rows=[];
    function add(kind,id,title,body,href){
      if(!body)return;
-     rows.push({kind,id:String(id),title:String(title||id),text:String(body),href:href||('/study/index.html#/source-record/'+encodeURIComponent(kind)+'/'+encodeURIComponent(id))});
+     rows.push({kind,id:String(id),title:String(title||id),text:String(body),href:href||(HERE+'index.html#/source-record/'+encodeURIComponent(kind)+'/'+encodeURIComponent(id))});
    }
    QS.forEach(q=>add('면접',q.id,q.q,[q.q,getAnswer(q)].filter(Boolean).join('\n')));
    (P.experiences||[]).forEach(x=>add('프로젝트',x.id,x.name,x.hint));
    (P.essays||[]).forEach((x,i)=>{const id=essayId(x,i),saved=S.essay[id];add('자소서',id,x.q,saved?saved.t:x.draft)});
-   DECKS.forEach(base=>{const d=effectiveDeck(base);d.slides.forEach((s,i)=>add('발표',d.id+'-'+i,d.title+' · '+(i+1)+'장 · '+(s.h||''),[s.sub,...(s.items||[]),s.note].filter(Boolean).join('\n'),'/study/index.html#/deck/'+encodeURIComponent(d.id)+'/'+i))});
+   DECKS.forEach(base=>{const d=effectiveDeck(base);d.slides.forEach((s,i)=>add('발표',d.id+'-'+i,d.title+' · '+(i+1)+'장 · '+(s.h||''),[s.sub,...(s.items||[]),s.note].filter(Boolean).join('\n'),HERE+'index.html#/deck/'+encodeURIComponent(d.id)+'/'+i))});
    return rows;
  }
  function openRecord(parts){
@@ -51,8 +52,8 @@ var DESK_BRIDGE=(function(){
    if(STUDY){let index={};try{index=await STUDY.sectionIndex()}catch(_){partial=true}
      for(const n of STUDY.notes){
        const secs=index[n.slug]||[];
-       for(const [id,t,body] of secs)rows.push({kind:'강의',title:n.title+' · '+t,text:body,href:'/study/notes/'+encodeURIComponent(n.slug)+'.html#'+encodeURIComponent(id)});
-       if(!secs.length)rows.push({kind:'강의',title:n.title,text:[n.summary,...(n.sections||[])].join(' '),href:'/study/notes/'+encodeURIComponent(n.slug)+'.html'});
+       for(const [id,t,body] of secs)rows.push({kind:'강의',title:n.title+' · '+t,text:body,href:HERE+'notes/'+encodeURIComponent(n.slug)+'.html#'+encodeURIComponent(id)});
+       if(!secs.length)rows.push({kind:'강의',title:n.title,text:[n.summary,...(n.sections||[])].join(' '),href:HERE+'notes/'+encodeURIComponent(n.slug)+'.html'});
      }
    }
    return {rows,partial};

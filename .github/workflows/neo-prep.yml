@@ -1,0 +1,31 @@
+# 준비 공간이 네오로 옮겨지는 과정을 만든 자료로 실제 브라우저에서 확인합니다. 비밀 값은 쓰지 않습니다.
+name: Check NEO prep move
+on:
+  pull_request:
+    paths: ["docs/neo/**", "docs/prep/**", "scripts/study.py", "templates/study_lock.html.j2", "templates/interview/desk-bridge.js.j2", "templates/interview/boj-import.js.j2", "templates/prep/**", "tests/*prep*", ".github/workflows/neo-prep.yml"]
+permissions:
+  contents: read
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: pip install pyyaml jinja2 markdown cryptography pypdf
+      - run: node --test tests/neo-phone.test.mjs tests/neo-prep.test.mjs
+      - run: npm install --no-save playwright@1.47.2 && npx playwright install --with-deps chromium
+      - run: python tests/render_prep_move_fixture.py
+      - run: node tests/neo-prep-browser.mjs
+      - name: 함께 바뀐 준비 화면 검사 (배포 때와 같은 것)
+        run: |
+          python tests/render_interview_fixture.py
+          node tests/interview-browser.cjs
+          node tests/desk-bridge-browser.cjs
+          node tests/desk-browser.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: prep-move, path: work/prep-move/*.png, retention-days: 3 }
