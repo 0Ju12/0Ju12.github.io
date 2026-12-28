@@ -3,6 +3,7 @@ import { $, node, item, fill, article } from './dom.js';
 import { drawNews, drawPrep, drawSkills, drawCareer } from './desk.js';
 import {briefing, today} from './career.js';
 import { drawNotes, sendNotes, forgetNotes, unsentNotes } from './notes.js';
+import { drawHaewon } from './haewon.js';
 import { drawSearch, drawDoc, giveSearch } from './search.js';
 import { presence } from './look.js';
 
@@ -92,7 +93,7 @@ function draw() {
   $('#practice').textContent = state ? `최근 7일 연습 ${home.week || 0}개 · 복습할 문제 ${home.due || 0}개` : '';
   fill('#jobs', jobs.map(jobItem), '아직 업무 기록이 없어요.');
   fill('#asked', requestList(state, waiting, sent()).slice(0, 20).map(r => item(r.title, r.text, r.job ? '#job/' + r.job : '')), '아직 보낸 요청이 없어요.');
-  drawNotes(state, waiting); drawHomeCareer(); drawDesk(false);
+  drawNotes(state, waiting); showHaewon(); drawHomeCareer(); drawDesk(false);
 }
 
 // ---- 소식, 준비 and the skills: one slower file, read when one of those screens opens ----------------------------
@@ -110,6 +111,38 @@ async function lookCareer(){
   try{const feed=await current.career();if(gate!==current)return;careerRaw=feed;}
   catch(e){if(gate!==current)return;if(lostConnection(e)){setup(e.message);return;}if([403,404].includes(e.status))careerRaw=null;}
   drawHomeCareer();drawDesk(false);
+}
+// 해원's box: read on the home screen, at most once a minute. A PC that is off changes nothing here.
+let handed = [], handedAt = 0;
+const showHaewon = () => drawHaewon(handed, state, waiting, sent(), runHanded);
+async function lookHaewon() {
+  if (!gate || view() !== 'home' || Date.now() - handedAt < 60000) return;
+  handedAt = Date.now(); const current = gate;
+  try {
+    const next = await current.handed(new Map(handed.map(x => [x.id, x])));
+    if (gate !== current) return;
+    handed = next;
+  } catch (e) {
+    if (gate !== current) return;
+    if (lostConnection(e)) { setup(e.message); return; }
+  }
+  showHaewon();
+}
+// The entry's own number goes with it, so 실행 on the PC as well still gives one job. What was read here is what runs.
+async function runHanded(x) {
+  const current = gate, auto = state?.capabilities?.auto_route === true;
+  if (!current) return '연결이 끊겼어요.';
+  try {
+    await current.send(newRequest(x.text, x.mode === 'auto' && !auto ? 'debate' : x.mode, x.web, x.id));
+    if (gate !== current) return '';
+    localStorage.setItem(SENT, JSON.stringify([{ id: x.id, title: x.title.slice(0, 80) }, ...sent().filter(s => s.id !== x.id)].slice(0, 20)));
+    burst = Date.now() + 5000; showHaewon(); look();
+    return '';
+  } catch (e) {
+    if (gate !== current) return '';
+    if (lostConnection(e)) { setup(e.message); return ''; }
+    return e.message;
+  }
 }
 const view = () => { const name = (location.hash.slice(1) || 'home').split('/')[0]; return name === 'apply' ? 'prep' : name; };
 function drawDesk(always = true) {
@@ -197,7 +230,7 @@ function show() {
   scrollTo(0, name === 'search' ? searchAt : 0);
   if (name === 'job') drawJob(id);
   if (name === 'search' || name === 'doc') { giveSearch(index, state); if (name === 'search') { drawSearch(); scrollTo(0, searchAt); if (!$('#q').value) $('#q').focus(); } else drawDoc(id); lookIndex(); }
-  drawHomeCareer();drawDesk(); lookDesk(); lookCareer();
+  drawHomeCareer();drawDesk(); lookDesk(); lookCareer(); lookHaewon();
   if (name === 'prep' && ['deadlines','career'].includes(id)) {
     const target = $('#prep-' + id);
     target?.focus({preventScroll:true});
@@ -217,7 +250,7 @@ async function look() {
     $('#problem').hidden = false; $('#problem').textContent = e.message;
     if (lostConnection(e)) { setup(e.message); return; }
   }
-  draw(); lookDesk(); lookCareer(); lookIndex(); flushNotes();
+  draw(); lookDesk(); lookCareer(); lookHaewon(); lookIndex(); flushNotes();
   if (document.visibilityState === 'visible') timer = setTimeout(look, LOOK);
 }
 const lostConnection = e => [1, 401].includes(e.status);
@@ -228,7 +261,7 @@ function flushNotes() {
 function setup(message = '') {
   // Invalidate in-flight reads, sends and note loops before any asynchronous key cleanup.
   clearTimeout(timer); round++; session++; gate = null;
-  state = desk = index = careerRaw = null; looked = false; waiting = []; deskAt = indexAt = careerAt = 0;
+  state = desk = index = careerRaw = null; looked = false; waiting = []; handed = []; deskAt = indexAt = careerAt = handedAt = 0;
   deskMark = ''; searchAt = 0; draft = null; burst = 0; giveSearch(null, null);
   $('#send').disabled = false;
   $('#job-copy').onclick = null; $('#job-copy').hidden = true;

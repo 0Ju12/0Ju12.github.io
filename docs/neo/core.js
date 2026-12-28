@@ -63,6 +63,16 @@ export function hub(key, fetcher = (...a) => fetch(...a), isCurrent = () => true
       const files = await privateRead('/contents/requests', { none: [] });
       return (Array.isArray(files) ? files : []).filter(f => f.type === 'file' && f.name.endsWith('.json')).map(f => f.name.slice(0, -5));
     },
+    // 해원's entries: a short list on its own branch. An entry already read is not fetched again while its file is the same.
+    async handed(known = new Map()) {
+      const files = await privateRead('/contents/inbox?ref=haewon', { none: [] }), found = [];
+      for (const f of (Array.isArray(files) ? files : []).filter(f => f.type === 'file' && /^hw-[a-z0-9][a-z0-9-]{4,56}\.json$/.test(f.name) && f.size <= 40000).slice(-10)) {
+        const id = f.name.slice(0, -5), old = known.get(id);
+        const item = old?.sha === f.sha ? old : handedItem(id, f.sha, await call(`/contents/inbox/${id}.json?ref=haewon`, { raw: true, none: null }));
+        if (item) found.push(item);
+      }
+      return found.reverse();
+    },
     // Sending the same request again (a timeout, a double tap) writes the same file name, which GitHub refuses:
     // that answer means it already arrived.
     async send(request) {
@@ -72,6 +82,21 @@ export function hub(key, fetcher = (...a) => fetch(...a), isCurrent = () => true
       } catch (e) { if (e.status !== 422) throw e; }
     },
   };
+}
+
+// The same rules as haewon_link.parse on the PC: anything else in the file is ignored.
+const HANDED = ['auto', 'debate', 'pair', 'claude', 'codex', 'gemini', 'research'];
+export function handedItem(id, sha, data) {
+  if (data?.v !== 1 || data.id !== id || typeof data.text !== 'string') return null;
+  const text = data.text.trim(), mode = data.mode ?? 'auto', web = data.web ?? false;
+  if (!text || text.length > 8000 || !HANDED.includes(mode) || typeof web !== 'boolean') return null;
+  const title = (typeof data.title === 'string' ? data.title : '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  return { id, sha, title: title || text.replace(/\s+/g, ' ').slice(0, 60), text, mode, web };
+}
+// Entries still to decide, and those this phone has handed on. One that the PC has taken is over.
+export function handedView(items, state, waiting, sent) {
+  const taken = new Set((state?.requests || []).map(r => r.id)), going = new Set([...waiting, ...sent.map(s => s.id)]);
+  return (items || []).filter(x => !taken.has(x.id)).map(x => ({ ...x, sent: going.has(x.id) }));
 }
 
 export function base64(text) {
