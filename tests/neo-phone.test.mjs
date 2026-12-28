@@ -147,7 +147,7 @@ test('a job address cannot reach another file', async () => {
 test('the PC is on, off since its last sign, or never connected', () => {
   const now = Date.parse('2026-12-24T03:00:00Z'), pc = (on, seen) => ({ pc: { on, seen } });
   assert.equal(pcStatus(pc(true, '2026-12-24T02:55:00+00:00'), now).on, true);
-  assert.match(pcStatus(pc(true, '2026-12-24T02:40:00+00:00'), now).text, /꺼짐 · .+부터/);
+  assert.match(pcStatus(pc(true, '2026-12-24T02:40:00+00:00'), now).text, /소식 없음 · .+부터/);
   assert.equal(pcStatus(pc(false, '2026-12-24T02:59:00+00:00'), now).on, false);
   assert.match(pcStatus(null, now).text, /아직/);
 });
@@ -308,7 +308,7 @@ test('optional private outcomes distinguish job completion from test evidence an
   assert.equal(rows.length,12);assert.equal(rows[0].state,'done');assert.equal(rows[0].test_label,'테스트 실행 안 함');
   assert.equal(rows[0].pr,r.pr);assert.equal(rows[0].note,undefined);assert.equal(rows[0].signature,undefined);assert.equal(rows[0].output,undefined);
   assert.equal(researchOutcomes([{...r,pr:'https://github.com.evil.test/sample/lab/pull/7'}])[0].pr,'');
-  assert.match(read('index.html'),/id="research-outcomes"/);assert.match(read('desk.js'),/업무 완료와 성공 기준 충족은 별개/);
+  assert.match(read('index.html'),/id="lab-past-list"/);assert.match(read('index.html'),/처음 목표를 이뤘는지는 PC에서 직접 확인/);
 });
 
 test('optional private research backup status exposes only counts and recorded verification time',()=>{
@@ -347,4 +347,48 @@ test('optional recommendation labels ignore raw terms and support explicit daily
  assert.equal(core.researchBriefing(day).items.length,12);
  assert.equal(core.researchBriefing(day).deferred,3);
  assert.equal(core.researchBriefing({...day,max_daily:100}).items.length,5);
+});
+
+const labDesk = (more = {}, outcomes = []) => ({ v: 1, radar: { kpi: { found: 145, analysed: 0, experiments: 0 } }, research: { outcomes }, ...more });
+const labState = (on = true, jobs = []) => ({ pc: { on, seen: '2026-12-28T03:00:00Z' }, jobs, home: { today: '2026-12-28', events: [{ title: '모임', day: '2026-12-28', time: '18:00' }], upcoming: [{ name: '예시', role: '분석', due: '2026-12-30', stage: '서류' }], daily_briefing: { research: { sources: [{ source: 'github', fresh: false, last_attempt: '2026-12-28T00:00:00Z' }, { source: 'youtube', fresh: true, last_attempt: '2026-12-27T23:00:00Z' }] } } } });
+const LAB_NOW = Date.parse('2026-12-28T03:01:00Z');
+const tried = (more = {}) => ({ source: 'GitHub', title: 'a/b', url: 'https://github.com/a/b', phase_label: '실험', state: 'done', created: '2026-12-28T01:00:00Z', finished: '2026-12-28T02:00:00Z', test_label: '테스트 통과 기록', ...more });
+
+test('lab: it never says automatic running is on, or an experiment runs, without a record from the PC', () => {
+  const old = core.labView(labDesk(), labState(), LAB_NOW);                     // an older NEO sends no lab record
+  assert.equal(old.auto, null); assert.equal(old.title, '아직 끝까지 돌린 실험이 없어요');
+  assert.deepEqual(old.line.map(s => s.state), ['on', 'stop', 'off', 'off']);
+  assert.deepEqual(old.collect.map(c => [c.name, c.ok]), [['GitHub', false], ['YouTube', true]]);
+  const lab = (on, needs = []) => ({ lab: { v: 1, auto: { on, min_score: on ? 4 : 0 }, needs, collect: [{ id: 'youtube', ok: true, last: '2026-12-27T23:00:00Z', next: '2026-12-28T05:00:00Z' }] } });
+  assert.equal(core.labView(labDesk(lab(false)), labState(), LAB_NOW).title, '자동 실험은 꺼져 있어요');
+  assert.match(core.labView(labDesk(lab(true)), labState(), LAB_NOW).sub, /4점 이상/);
+  assert.match(core.labView(labDesk(lab(true, ['models', 'made-up'])), labState(), LAB_NOW).title, /아직 시작하지 못해요/);
+  assert.equal(core.labView(labDesk(lab(true, ['models', 'made-up'])), labState(), LAB_NOW).needs.length, 1);
+  const off = core.labView(labDesk(lab(true), [tried({ state: 'running', finished: null })]), labState(false), LAB_NOW);
+  assert.match(off.title, /PC가 꺼져/); assert.equal(off.tone, 'off');          // a PC that is off runs nothing
+  assert.equal(core.labRecord({ v: 1, auto: { on: 'yes' } }), null);
+});
+test('lab: running, waiting and past experiments are told apart, and only a passed test counts as passed', () => {
+  const v = core.labView(labDesk({}, [tried({ state: 'running', finished: null }), tried({ state: 'queued', finished: null }), tried(), tried({ test_label: '테스트 실패 기록' }), tried({ test_label: '테스트 실행 안 함' }), tried({ phase_label: '계획', test_label: '', finished: '2026-12-28T02:30:00Z' })]), labState(), LAB_NOW);
+  assert.equal(v.title, '지금 1개를 돌리고 있어요'); assert.equal(v.going.length, 2); assert.equal(v.past.length, 4);
+  assert.equal(v.line[3].n, 1); assert.equal(v.line[3].note, '3개 중'); assert.equal(v.last.phase_label, '계획');
+  assert.deepEqual(v.past.map(r => core.outcomeLine(r).tone).sort(), ['fail', 'pass', 'skip', 'wait']);
+  assert.match(core.outcomeLine({ ...tried({ state: 'failed', phase_label: '계획' }), reason: 'PC에서 AI 로그인이 필요해요.' }).text, /멈췄어요\. PC에서 AI 로그인/);
+});
+test('requests that keep stopping are told once, not after one failure or while one is running', () => {
+  const j = (state, reason) => ({ id: 1, state, status: '', reason });
+  assert.deepEqual(core.stuck({ jobs: [j('failed', '이유'), j('failed'), j('done'), j('failed')] }), { n: 2, why: '이유' });
+  assert.equal(core.stuck({ jobs: [j('failed'), j('done')] }), null);
+  assert.equal(core.stuck({ jobs: [j('running'), j('failed'), j('failed')] }), null);
+  assert.equal(core.stuck(null), null);
+  assert.equal(core.jobKind({ status: '중단' }), 'failed');                      // an older PC sends only the word
+});
+test('the dial holds today in Korea: jobs, events and the next look, each at its hour', () => {
+  const jobs = [{ created: '2026-12-28 00:00:00', state: 'done' }, { created: '2026-12-27 12:00:00', state: 'failed' }];
+  const desk = { lab: { v: 1, auto: { on: false }, collect: [{ id: 'youtube', ok: true, next: '2026-12-28T05:00:00Z' }, { id: 'github', ok: true, next: '2026-12-29T00:00:00Z' }] } };
+  const d = core.dayMarks(labState(true, jobs), desk, LAB_NOW);
+  assert.deepEqual(d.marks.map(m => [m.kind, +(m.at * 24).toFixed(2)]), [['done', 9], ['event', 18], ['collect', 14]]);
+  assert.equal((d.now * 24).toFixed(2), '12.02'); assert.match(d.words, /오늘 맡긴 일 1건, 다음 자동 수집 오후 2:00/);
+  assert.match(core.dayMarks(labState(false, jobs), desk, LAB_NOW + 36e5).words, /부터 꺼져 있어요/);
+  assert.deepEqual(core.comingDays(labState().home).map(x => [x.title, x.left]), [['모임', 'D-day'], ['예시 분석', 'D-2']]);
 });

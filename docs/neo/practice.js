@@ -30,7 +30,7 @@ const inside = () => { try { return frame.contentWindow.document; } catch { retu
 function dress() {
   const doc = inside();
   if (!doc?.head || doc.getElementById('neo-skin')) return;
-  const skin = doc.createElement('style'), from = getComputedStyle(document.documentElement), light = matchMedia('(prefers-color-scheme:light)').matches;
+  const skin = doc.createElement('style'), from = getComputedStyle(document.documentElement), light = !getComputedStyle(document.documentElement).colorScheme.includes('dark');
   skin.id = 'neo-skin';
   doc.documentElement.dataset.theme = light ? 'light' : 'dark';        // the tool's own dark default would leave dark patches on a light phone
   skin.textContent = ':root,:root[data-theme]{' + Object.entries(COLORS).map(([k, v]) => `--${k}:${from.getPropertyValue('--' + v).trim()}!important`).join(';') +

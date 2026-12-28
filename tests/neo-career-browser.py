@@ -40,7 +40,7 @@ with sync_playwright() as pw:
         page.on('pageerror',lambda e: errors.append(str(e)))
         page.route('**/*',route)
         page.goto(url);page.locator('#key').fill('github_pat_'+'x'*35);page.locator('#key-form button').click()
-        page.locator('#career-home-list .post').nth(2).wait_for()
+        page.locator('#career-home-list .post').nth(1).wait_for()
         assert '확인된 공고 2개' in page.locator('#career-home-status').inner_text()
         assert 'PC와 아직 연결되지 않았어요' in page.locator('#pc').inner_text()
         assert page.locator('.career-home').is_visible()
@@ -49,11 +49,11 @@ with sync_playwright() as pw:
         assert page.locator('[data-from-pc]:visible').count()==0
         assert page.locator('#stage').get_attribute('data-presence')=='expanded'
         full=page.locator('#stage').bounding_box()['height']
-        assert full<400, full
+        assert full<520, full        # the day's dial, its words and the request line; 오늘 starts on the same screen
         page.locator('#presence-toggle').click()
         assert page.locator('#stage').get_attribute('data-presence')=='compact'
         assert page.locator('#stage').bounding_box()['height']<full
-        page.reload();page.locator('#career-home-list .post').nth(2).wait_for()
+        page.reload();page.locator('#career-home-list .post').nth(1).wait_for()
         assert page.locator('#stage').get_attribute('data-presence')=='compact'          # remembered
         page.locator('#presence-toggle').click()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

@@ -14,7 +14,12 @@ export function item(title, detail, href) {
   if (href) li.append(box);
   return li;
 }
-export function fill(target, items, empty) { $(target).replaceChildren(...(items.length ? items : [node('li', empty, { class: 'muted' })])); }
+// A list that has not changed is left alone, so a finger, the focus and an open entry stay where they are.
+export function fill(target, items, empty) {
+  const list = $(target), next = list.cloneNode(false);
+  next.append(...(items.length ? items : [node('li', empty, { class: 'muted' })]));
+  if (!next.isEqualNode(list)) list.replaceChildren(...next.childNodes);
+}
 export function rich(el, text) {
   for (const p of inline(text)) {
     if (!p.tag) el.append(p.text);

@@ -123,7 +123,8 @@ export function pcStatus(state, now = Date.now()) {
   if (!state?.pc) return { on: false, text: 'PC와 아직 연결되지 않았어요' };
   const seen = Date.parse(state.pc.seen), age = (now - seen) / 1000;
   if (state.pc.on && age < QUIET) return { on: true, text: 'PC 켜짐' };
-  return { on: false, text: `PC 꺼짐 · ${when(seen)}부터` };
+  // No goodbye from the PC: it sleeps, lost the internet or NEO stopped. Calling that "off" would send people the wrong way.
+  return { on: false, lost: state.pc.on === true, text: `${state.pc.on === true ? 'PC 소식 없음' : 'PC 꺼짐'} · ${when(seen)}부터` };
 }
 
 // Counts describe the synchronized snapshot, not the live PC when it is offline.
@@ -210,7 +211,7 @@ const ENDED = ['완료', '중단', '서버 재시작으로 중단', '취소됨']
 export const MODELS = ['ChatGPT', 'Claude', 'Gemini'];
 export function doing(state, waiting = [], now = Date.now()) {
   const taken = new Set((state?.requests || []).map(r => r.id)), left = waiting.filter(id => !isNote(id) && !taken.has(id)).length;
-  if (!pcStatus(state, now).on) return { phase: 'offline', lit: [], line: left ? `요청 ${left}개가 PC를 기다려요` : state ? '요청을 남기면 PC를 켤 때 시작해요' : 'PC의 네오를 켜면 시작돼요' };
+  if (!pcStatus(state, now).on) return { phase: 'offline', lit: [], line: left ? `요청 ${left}개가 PC를 기다려요` : pcStatus(state, now).lost ? 'PC가 켜져 있다면 네오를 다시 열어 주세요' : state ? '요청을 남기면 PC를 켤 때 시작해요' : 'PC의 네오를 켜면 시작돼요' };
   const run = (state.jobs || []).filter(j => j.status && j.status !== '대기' && !ENDED.includes(j.status));
   if (run.length) return { phase: 'working', lit: MODELS.map((_, i) => i).filter(i => run.some(j => j.status.includes(MODELS[i]))), line: `${run[0].status}${run.length > 1 ? ` 외 ${run.length - 1}건` : ''}` };
   if (left || (state.jobs || []).some(j => j.status === '대기' && !Number.isFinite(j.quota_retry_at))) return { phase: 'thinking', lit: [], line: '요청을 받는 중이에요' };
@@ -402,7 +403,7 @@ export function researchOutcomes(value){
     .slice(0,12).map(r=>({
       source:r.source,title:text(r.title,140),url:researchURL(r.url),phase_label:text(r.phase_label,15),state:r.state,
       state_label:text(r.state_label,30),test_label:text(r.test_label,60),test_evidence:text(r.test_evidence,60),
-      criterion_status:text(r.criterion_status,100),created:stamp(r.created),finished:stamp(r.finished),
+      ...(typeof r.reason==='string'&&r.reason?{reason:text(r.reason,160)}:{}),criterion_status:text(r.criterion_status,100),created:stamp(r.created),finished:stamp(r.finished),
       pr:typeof r.pr==='string'&&/^https:\/\/github\.com\/[a-zA-Z0-9-]+\/[a-zA-Z0-9._-]+\/pull\/[1-9][0-9]*$/.test(r.pr)?r.pr:''
     }));
 }
@@ -418,4 +419,109 @@ export function researchDriveBackup(value){
   return {enabled:value.enabled,configured:value.configured,counts,legacy_count:legacy,
     last_verified:typeof value.last_verified==='string'&&Number.isFinite(Date.parse(value.last_verified))?value.last_verified:null,
     error_label:typeof value.error_label==='string'?value.error_label.slice(0,150):''};
+}
+
+// ---- the lab: does it run by itself, what is running, what came out. Every word here rests on a record from the PC. ----
+const HOUR = 36e5, KST = 9 * HOUR;
+const time = v => typeof v === 'string' ? Date.parse(v) : NaN;
+const count = v => Number.isSafeInteger(v) && v >= 0 ? v : null;
+export const jobKind = job => {
+  if (['done', 'failed', 'cancelled', 'queued', 'running', 'cancelling'].includes(job?.state)) return job.state === 'cancelling' ? 'running' : job.state;
+  return { 완료: 'done', 중단: 'failed', '서버 재시작으로 중단': 'failed', 취소됨: 'cancelled', 대기: 'queued' }[job?.status] || (job?.status ? 'running' : 'unknown');
+};
+// Requests that stopped one after another, newest first. One failure is an accident; two in a row is worth a word.
+export function stuck(state) {
+  const jobs = (state?.jobs || []).filter(j => j), ended = jobs.filter(j => ['done', 'failed'].includes(jobKind(j)));
+  if (jobs.some(j => jobKind(j) === 'running')) return null;
+  const good = ended.findIndex(j => jobKind(j) === 'done'), n = good < 0 ? ended.length : good;
+  return n > 1 ? { n, why: typeof ended[0].reason === 'string' ? ended[0].reason.slice(0, 160) : '' } : null;
+}
+
+const NEEDS = {
+  programs: ['ChatGPT와 Claude 실행 프로그램', 'PC에 두 프로그램이 모두 설치되어 있어야 해요.'],
+  models: ['ChatGPT와 Claude 로그인', 'PC에서 두 계정 모두 로그인하고 남은 한도가 확인되어야 분석이 시작돼요.'],
+  git: ['Git', '실험 저장소를 읽고 쓰는 프로그램이에요. PC에서 찾지 못했어요.'],
+  github: ['실험 저장소 접속 키', '결과를 GitHub 초안 PR로 올리려면 필요해요.'],
+  sandbox: ['안전한 시험 공간', 'AI가 만든 코드를 내 파일과 떼어 놓고 돌리는 곳이에요. 윈도우에는 아직 없어서 시험 단계를 건너뛰어요.'],
+};
+export function labRecord(value) {
+  if (value?.v !== 1 || typeof value.auto?.on !== 'boolean') return null;
+  const stamp = v => Number.isFinite(time(v)) ? v : null;
+  return {
+    auto: { on: value.auto.on, min: count(value.auto.min_score) || 0 },
+    needs: (Array.isArray(value.needs) ? value.needs : []).filter(k => Object.hasOwn(NEEDS, k)).map(k => ({ key: k, title: NEEDS[k][0], text: NEEDS[k][1] })),
+    collect: (Array.isArray(value.collect) ? value.collect : []).filter(c => c && ['youtube', 'github'].includes(c.id)).slice(0, 2)
+      .map(c => ({ name: c.id === 'youtube' ? 'YouTube' : 'GitHub', ok: c.ok === true, paused: c.paused === true, last: stamp(c.last), next: c.paused ? null : stamp(c.next) })),
+  };
+}
+// A PC with an older NEO sends no lab record; its morning briefing still says when each source was read.
+function collected(state) {
+  const list = state?.home?.daily_briefing?.research?.sources;
+  return (Array.isArray(list) ? list : []).filter(s => ['youtube', 'github'].includes(s?.source))
+    .map(s => ({ name: s.source === 'youtube' ? 'YouTube' : 'GitHub', ok: s.fresh === true, paused: false, last: Number.isFinite(time(s.last_attempt)) ? s.last_attempt : null, next: Number.isFinite(time(s.retry_at)) ? s.retry_at : null }));
+}
+export function outcomeLine(r) {
+  const plan = r.phase_label === '계획', why = r.reason ? ' ' + r.reason : '';
+  if (r.state === 'queued') return { tone: 'wait', word: '차례 대기', text: plan ? '시험 계획을 세울 차례를 기다려요.' : '실험을 시작할 차례를 기다려요.' };
+  if (r.state === 'running' || r.state === 'cancelling') return { tone: 'live', word: '진행 중', text: plan ? '무엇을 어떻게 시험할지 계획을 세우고 있어요.' : '실험을 만들고 확인하는 중이에요.' };
+  if (r.state === 'cancelled') return { tone: 'skip', word: '취소', text: '끝나기 전에 취소했어요.' };
+  if (r.state === 'failed') return { tone: 'fail', word: '중단', text: (plan ? '시험 계획을 세우다가 멈췄어요.' : '실험을 만들다가 멈췄어요.') + why };
+  if (plan) return { tone: 'wait', word: '계획 완료', text: '시험 계획이 나왔어요. PC에서 승인하면 실험을 시작해요.' };
+  if (r.test_label.startsWith('테스트 통과')) return { tone: 'pass', word: '통과', text: '만든 코드가 자기 시험을 통과했어요.' };
+  if (r.test_label.startsWith('테스트 실패')) return { tone: 'fail', word: '실패', text: '만든 코드가 시험을 통과하지 못했어요.' };
+  if (r.test_label.startsWith('테스트 실행 안 함')) return { tone: 'skip', word: '시험 안 함', text: '코드는 만들었지만 시험은 돌리지 못했어요.' };
+  return { tone: 'skip', word: '확인 필요', text: '끝났지만 시험 기록을 확인하지 못했어요.' };
+}
+export function labView(desk, state, now = Date.now()) {
+  const on = pcStatus(state, now).on, lab = labRecord(desk?.lab), kpi = desk?.radar?.kpi || {};
+  const all = researchOutcomes(desk?.research?.outcomes), going = all.filter(r => ['queued', 'running', 'cancelling'].includes(r.state));
+  const past = all.filter(r => !going.includes(r)).sort((a, b) => (b.finished || b.created || '').localeCompare(a.finished || a.created || ''));
+  const running = going.filter(r => r.state !== 'queued').length, waiting = going.length - running, needs = lab?.needs || [];
+  const real = past.filter(r => r.phase_label !== '계획' && r.state === 'done'), passed = real.filter(r => outcomeLine(r).tone === 'pass').length;
+  const collect = lab ? lab.collect : collected(state), found = count(kpi.found), analysed = count(kpi.analysed), made = Math.max(count(kpi.experiments) || 0, all.filter(r => r.phase_label !== '계획').length);
+  const cannot = needs.some(n => n.key !== 'sandbox');
+  let title, sub, short;
+  if (!on) [title, sub, short] = pcStatus(state, now).lost ? ['PC와 소식이 끊겨 실험실도 멈춰 있어요', 'PC가 켜져 있다면 네오를 다시 열어 주세요. 아래는 마지막 기록이에요.', 'PC 소식을 기다리는 중']
+    : ['PC가 꺼져 있어 실험실도 쉬고 있어요', '아래는 PC가 켜져 있을 때의 마지막 기록이에요.', 'PC가 꺼져 쉬는 중'];
+  else if (running) [title, sub, short] = [`지금 ${running}개를 돌리고 있어요`, waiting ? `${waiting}개는 차례를 기다려요.` : '끝나면 아래에 결과가 나타나요.', '지금 돌리는 중'];
+  else if (waiting) [title, sub, short] = [`${waiting}개가 차례를 기다려요`, '앞의 업무가 끝나면 시작해요.', '차례를 기다리는 중'];
+  else if (lab?.auto.on) [title, sub, short] = cannot ? ['자동 실험을 켰지만 아직 시작하지 못해요', '아래에 남은 것을 채우면 저절로 시작해요.', '켜졌지만 준비가 더 필요해요'] : ['자동 실험이 켜져 있어요', `관련도 ${lab.auto.min}점 이상인 영상 제안은 승인 없이 시작해요.`, '자동 실험 켜짐'];
+  else if (lab) [title, sub, short] = ['자동 실험은 꺼져 있어요', '후보는 자동으로 모아요. 실험은 PC에서 승인해야 시작해요.', '자동 실험 꺼짐'];
+  else [title, sub, short] = [real.length ? '지금 도는 실험은 없어요' : '아직 끝까지 돌린 실험이 없어요', '후보 모으기만 자동으로 되고 있어요.', real.length ? '도는 실험 없음' : '끝난 실험 없음'];
+  const fresh = on && collect.some(c => c.last && now - time(c.last) < 26 * HOUR && !c.paused);
+  const line = [
+    { label: '모으기', n: found, state: fresh ? 'on' : 'off', note: fresh ? '자동' : on ? '멈춤' : '쉬는 중' },
+    { label: '분석', n: analysed, state: analysed ? 'on' : found && (cannot || !lab) ? 'stop' : 'off', note: analysed ? '자동' : cannot ? '준비 필요' : '아직 없음' },
+    { label: '실험', n: made, state: running ? 'live' : made ? 'on' : 'off', note: running ? '도는 중' : lab ? lab.auto.on ? '자동' : '승인하면' : made ? '' : '아직 없음' },
+    { label: '통과', n: passed, state: passed ? 'on' : 'off', note: real.length ? `${real.length}개 중` : '아직 없음' },
+  ];
+  const next = !on ? 'PC가 돌아오면 알 수 있어요' : running || waiting ? '지금 차례대로 하고 있어요' : !lab ? '정해진 실험이 없어요' : !lab.auto.on ? '예정 없음. PC에서 후보를 승인하면 시작해요' : cannot ? '준비가 끝나면 시작해요' : '기준을 넘는 제안이 나오면 바로 시작해요';
+  return { on, known: Boolean(lab), auto: lab ? lab.auto.on : null, title, sub, short, line, going, past, last: past[0] || null, next, needs, collect, tone: !on ? 'off' : running ? 'live' : lab?.auto.on && !cannot ? 'on' : 'idle' };
+}
+
+// ---- the day on NEO's dial: midnight at the top, one turn is 24 hours, Korea time ----
+export function dayMarks(state, desk, now = Date.now()) {
+  const local = new Date(now + KST), today = local.toISOString().slice(0, 10), part = ms => ((ms + KST) % DAY) / DAY, same = ms => new Date(ms + KST).toISOString().slice(0, 10) === today;
+  const marks = [], lab = labRecord(desk?.lab);
+  let jobs = 0;
+  for (const j of state?.jobs || []) {
+    const at = Date.parse(String(j.created || '').replace(' ', 'T') + 'Z');
+    if (Number.isFinite(at) && same(at)) { jobs++; marks.push({ at: part(at), kind: jobKind(j) }); }
+  }
+  for (const e of state?.home?.events || []) if (e.day === today && /^\d\d:\d\d/.test(e.time || '')) marks.push({ at: (+e.time.slice(0, 2) * 60 + +e.time.slice(3, 5)) / 1440, kind: 'event' });
+  const next = (lab?.collect || []).map(c => time(c.next)).filter(t => t > now).sort((a, b) => a - b);
+  if (!pcStatus(state, now).on) next.length = 0;                            // a PC that is off collects nothing
+  for (const t of next) if (same(t)) marks.push({ at: part(t), kind: 'collect' });
+  const pc = state?.pc, off = pc && !pcStatus(state, now).on && Number.isFinite(time(pc.seen)) ? `${when(pc.seen)}부터 ${pc.on ? '소식이 없어요' : '꺼져 있어요'}` : '';
+  const words = off || [jobs ? `오늘 맡긴 일 ${jobs}건` : '', next.length && same(next[0]) ? `다음 자동 수집 ${clockText(next[0])}` : ''].filter(Boolean).join(', ');
+  return { now: part(now), marks, words };
+}
+export const clockText = ms => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit' }).format(new Date(ms));
+
+// Deadlines and events in one list, the nearest first.
+export function comingDays(home) {
+  const today = home?.today || '';
+  return [...(home?.upcoming || []).map(a => ({ day: a.due, title: `${a.name} ${a.role || ''}`.trim(), text: a.stage || '', due: true })),
+    ...(home?.events || []).map(e => ({ day: e.day, title: e.title, text: e.time || '', due: false }))]
+    .filter(x => /^\d{4}-\d\d-\d\d/.test(x.day || '')).sort((a, b) => a.day.localeCompare(b.day)).map(x => ({ ...x, left: dday(x.day, today) }));
 }

@@ -1,6 +1,7 @@
 // The 소식 and 준비 screens and the saved skills, drawn from desk.json (phone_desk.py on the PC writes it).
-import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL, researchBriefing, researchOutcomes, researchDriveBackup, crossSourceView, researchRecommendation } from './core.js';
+import { scope, month, dayLine, dayText, pipeline, number, moveText, dday, when, RIM, NEAR, researchRows, researchURL, researchBriefing, researchDriveBackup, crossSourceView, researchRecommendation } from './core.js';
 import { $, node, item, fill, shape } from './dom.js';
+import { drawLab } from './lab.js';
 import {pcCandidates, sourceURL, kstTime, filterCareer, today as koreaDay} from './career.js';
 
 const EMPTY = 'PC에서 새 버전의 네오를 켜면 여기에 보여요.';
@@ -9,25 +10,29 @@ const safe = url => /^https:\/\//.test(url || '') ? url : '';
 const share = (el, name, value) => { el.style.setProperty(name, value); return el; };
 
 // ---- 소식 ------------------------------------------------------------------------------------------------------
-let field = '', picked = -1, span = 'today', tab = 'radar', swept = false;
-const news = { desk: null, state: null };
-const newsTabs = ['radar','github','research'];
+let field = '', picked = -1, span = 'today', tab = 'lab', swept = false;
+const news = { desk: null, state: null, seen: false };
+export const NEWS = ['lab','research','radar','github'];
 let researchSource='';
 
-export function drawNews(desk, state) {
-  news.desk = desk; news.state = state;
-  const has = desk?.[tab];
-  for (const name of newsTabs) {
+export function drawNews(desk, state, wanted, seen = true) {
+  if (NEWS.includes(wanted)) tab = wanted;
+  news.desk = desk; news.state = state; news.seen = seen;
+  const has = tab === 'lab' ? desk : desk?.[tab];
+  for (const name of NEWS) {
     const on = name === tab, button = $('#tab-' + name);
-    button.setAttribute('aria-selected', on); button.tabIndex = on ? 0 : -1; $('#' + name).hidden = !on || !has;
+    button.setAttribute('aria-selected', on); button.tabIndex = on ? 0 : -1; $(name === 'lab' ? '#lab-panel' : '#' + name).hidden = !on || !has;
   }
-  $('#news-empty').hidden = Boolean(has); $('#news-empty').textContent = desk && tab === 'github' ? '아직 모은 GitHub 순위가 없어요. PC의 네오가 하루에 한 번 모아요.' : EMPTY;
-  if (has) ({radar:drawRadar,github:drawGithub,research:drawResearch})[tab](has);
+  $('#news-empty').hidden = Boolean(has);
+  $('#news-empty').textContent = !desk && !seen ? '불러오는 중…' : desk && tab === 'github' ? '아직 모은 GitHub 순위가 없어요. PC의 네오가 하루에 한 번 모아요.' : EMPTY;
+  if (has) ({ lab: () => drawLab(desk, state), radar: () => drawRadar(has), github: () => drawGithub(has), research: () => drawResearch(has) })[tab]();
 }
-const again = () => drawNews(news.desk, news.state);
-for (const name of newsTabs) {
-  $('#tab-' + name).onclick = () => { tab = name; again(); };
-  $('#tab-' + name).onkeydown = e => { if (/^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); tab = newsTabs[(newsTabs.indexOf(tab)+(e.key==='ArrowRight'?1:2))%newsTabs.length]; again(); $('#tab-' + tab).focus(); } };
+const again = () => drawNews(news.desk, news.state, '', news.seen);
+// The address remembers the part, so 뒤로 and a reload come back to it.
+function pick(name) { tab = name; history.replaceState(null, '', '#lab/' + name); again(); scrollTo(0, 0); }
+for (const name of NEWS) {
+  $('#tab-' + name).onclick = () => pick(name);
+  $('#tab-' + name).onkeydown = e => { if (/^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); pick(NEWS[(NEWS.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : NEWS.length - 1)) % NEWS.length]); $('#tab-' + tab).focus(); } };
 }
 
 function drawCrossSource(host,cross){
@@ -62,24 +67,11 @@ function drawDailyResearch(value){
   }
   if(!d.items.length)box.append(node('p','표시할 새 근거가 없습니다. 검토 및 설정은 PC에서 진행하세요.',{class:'muted'}));
 }
-function drawResearchOutcomes(value){
-  const list=researchOutcomes(value),box=$('#research-outcomes');box.hidden=!list.length;box.replaceChildren();if(!list.length)return;
-  box.append(node('small','EXPERIMENT / PC 저장 기록 · 실시간 아님',{class:'research-tag'}),node('h3','실험 결과·기록'),
-    node('p','업무 완료와 성공 기준 충족은 별개예요. 계획 및 검토 메모는 PC에서 확인하세요.',{class:'muted'}));
-  for(const r of list){
-    const details=node('details');details.append(node('summary',r.source+' · '+r.phase_label+' · '+r.title),
-      node('strong',r.state_label),node('p','접수 '+(r.created?when(r.created):'확인 전')+' · 종료 기록 '+(r.finished?when(r.finished):'확인 전')));
-    if(r.test_label)details.append(node('strong',r.test_label),node('p',[r.test_evidence,r.criterion_status].filter(Boolean).join(' · '),{class:'muted'}));
-    const links=node('p',null,{class:'acts'});links.append(node('a','출처 원본 ↗',{href:r.url,...out}));
-    if(r.pr)links.append(node('a','저장된 초안 PR ↗',{href:r.pr,...out}));details.append(links);box.append(details);
-  }
-}
 function drawResearch(data){
-  drawDailyResearch(data.briefing);drawResearchOutcomes(data.outcomes);
+  drawDailyResearch(data.briefing);
   const items=researchRows(data), list=researchRows(data,researchSource);
-  $('#research-state').textContent=data.updated ? 'PC에서 '+when(data.updated)+' 동기화 · '+items.length+'개 표시'+(Number.isInteger(data.count)&&data.count>items.length?' / 전체 '+data.count+'개':'') : '아직 첫 자동 정리를 기다리고 있어요.';
-  const stats=data.stats;if(stats&&Number.isInteger(stats.new_24h))$('#research-state').textContent+=' · 최근 24시간 새 후보 '+stats.new_24h+'개 · 검토 완료 '+(stats.ready||0)+'개';
-  const pref=data.recommendations;if(pref&&Number.isSafeInteger(pref.eligible)&&pref.eligible>=0&&Number.isSafeInteger(pref.excluded)&&pref.excluded>=0)$('#research-state').textContent+=' · 추천 '+pref.eligible+' / 제외·이전 '+pref.excluded;
+  const stats=data.stats, fresh=stats&&Number.isInteger(stats.new_24h)?stats.new_24h:null, total=Number.isInteger(data.count)?data.count:items.length;
+  $('#research-state').textContent=!data.updated?'아직 첫 자동 정리를 기다리고 있어요.':`후보 ${total}개가 모였어요.`+(fresh?` 최근 하루 사이에 ${fresh}개가 새로 왔어요.`:'')+(total>items.length?` 여기에는 ${items.length}개를 보여요.`:'')+` ${when(data.updated)}에 정리했어요.`;
   const backup=researchDriveBackup(data.drive_backup);
   if(backup){
     const box=$('#research-drive-state');box.hidden=false;box.replaceChildren(node('strong','Drive 연구 백업 · PC 저장 상태'),node('p',!backup.enabled?'새 연구 파일 자동 백업 꺼짐':!backup.configured?'Drive 인증 설정 필요':'검증 '+backup.counts.verified+'개 · 미완료 '+(backup.counts.pending+backup.counts.uploading+backup.counts.retry)+'개'),
@@ -87,25 +79,22 @@ function drawResearch(data){
   }else{$('#research-drive-state').hidden=true;$('#research-drive-state').replaceChildren();}
   chips('#research-source',[['','전체'],['GitHub','GitHub'],['YouTube','YouTube']],researchSource,key=>{researchSource=key;again()});
   fill('#research-items',list.map(c=>{
-    const li=node('li'), card=node('article',null,{class:'research-card'});
-    card.append(node('small',c.source+' · '+(c.stamp||''),{class:'research-tag'}),node('h3',c.title),node('p',c.summary||''));
-    if(c.review&&typeof c.review.label==='string'){const r=c.review,l=r.lab;card.append(node('small',[r.label,r.active===false?'현재 목록 제외':'',r.changed?'재검토 필요':'',l&&typeof l.phase==='string'?l.phase+' '+({queued:'대기',running:'진행 중',done:'완료',failed:'실패',cancelled:'취소'}[l.state]||'상태 확인 필요'):''].filter(Boolean).join(' · '),{class:'research-review-state'}));}
-    for(const [label,key] of [['선정 이유','why'],['확인 근거','evidence']]){
-      const values=Array.isArray(c[key])?c[key].filter(v=>typeof v==='string'):[];
-      card.append(node('strong',label),node('p',values.join(' · ')||'확인 필요',{class:'muted'}));
-    }
-    const rec=researchRecommendation(c.recommendation);if(rec)card.append(node('small','추천 규칙 · '+rec.label+(rec.priority_count?' · 우선 주제 '+rec.priority_count+'개 일치':''),{class:'research-tag'}));
+    const li=node('li'), card=node('article',null,{class:'research-card'}), r=c.review, l=r?.lab;
+    const words=v=>(Array.isArray(v)?v:[v]).filter(t=>typeof t==='string'&&t).join(', ');
+    card.append(node('small',[c.source,r&&typeof r.label==='string'?r.label:'',r?.active===false?'지금 목록에서 빠짐':'',r?.changed?'다시 볼 것':'',l&&typeof l.phase==='string'?l.phase+' '+({queued:'대기',running:'진행 중',done:'완료',failed:'실패',cancelled:'취소'}[l.state]||'확인 필요'):''].filter(Boolean).join(', '),{class:'research-tag'}),
+      node('h3'),node('p',c.summary||''));
+    card.querySelector('h3').append(node('a',c.title,{href:researchURL(c.url),...out}));
+    if(words(c.hypothesis))card.append(node('strong','시험해 볼 것'),node('p',words(c.hypothesis)));
     const cross=c.review?.active===false?null:crossSourceView(c);drawCrossSource(card,cross);
-    const details=node('details'); details.append(node('summary',cross?.plan_allowed&&c.source==='YouTube'?'개별 영상 계획 · GitHub 계획 우선 검토':'실험 계획 · 주의'));
-    for(const [label,key] of [['가설','hypothesis'],['환경','environment'],['성공 판정','validation'],['주의','risks']]){
-      let v=c[key]; if(Array.isArray(v))v=v.filter(t=>typeof t==='string').join(' · ');
-      if(typeof v==='string'&&v)details.append(node('strong',label),node('p',v));
-    }
+    const details=node('details'); details.append(node('summary',cross?.plan_allowed&&c.source==='YouTube'?'개별 영상 계획 (GitHub 계획 먼저 검토)':'고른 이유와 계획'));
+    for(const [label,key] of [['고른 이유','why'],['확인한 근거','evidence'],['환경','environment'],['성공 기준','validation'],['주의','risks']])
+      if(words(c[key]))details.append(node('strong',label),node('p',words(c[key])));
+    const rec=researchRecommendation(c.recommendation);if(rec)details.append(node('strong','추천 규칙'),node('p',rec.label+(rec.priority_count?`, 우선 주제 ${rec.priority_count}개 일치`:'')));
     card.append(details); const links=node('p',null,{class:'acts'});
-    for(const [label,key] of [['원본','url'],['README','readme_url'],['커밋','commit_url']]){
-      const url=researchURL(c[key]); if(url)links.append(node('a',label+' ↗',{href:url,...out}));
+    for(const [label,key] of [['README','readme_url'],['커밋','commit_url']]){
+      const url=researchURL(c[key]); if(url)links.append(node('a',label,{href:url,...out}));
     }
-    card.append(links);li.append(card);return li;
+    if(links.childElementCount)details.append(links);li.append(card);return li;
   }),'아직 해당 출처의 후보가 없어요.');
 }
 function chips(target, list, on, choose) {
@@ -139,7 +128,7 @@ function drawRadar(radar) {
   parts.push(shape('text', { class: 'age now', x: C[0], y: C[1] + 4 }, '오늘'));
   map.fields.forEach((f, i) => {
     if (map.fields.length > 1) { const [x, y] = at(f.angle + map.wide / 2, 1), [u, v] = at(f.angle + map.wide / 2, NEAR); parts.push(shape('line', { class: 'ring', x1: u, y1: v, x2: x, y2: y })); }
-    const [x, y] = at(f.angle, 1.11), side = Math.cos(f.angle * Math.PI / 180), words = f.name.length > 6 ? f.name.split(/(?<=[·])|\s/) : [f.name];
+    const [x, y] = at(f.angle, 1.11), side = Math.cos(f.angle * Math.PI / 180), words = f.name.length > 6 ? f.name.replace('·', '· ').split(/\s+/) : [f.name];
     const lines = words.length > 2 ? [words[0], words.slice(1).join(' ')] : words, up = Math.sin(f.angle * Math.PI / 180) < -0.5 ? (lines.length - 1) * 14 : 0;
     const label = shape('text', { class: 'field' + (f.name === field ? ' on' : ''), 'text-anchor': side > 0.3 ? 'start' : side < -0.3 ? 'end' : 'middle' });
     lines.forEach((l, n) => label.append(shape('tspan', { x, y: (y + 4 - up + n * 14 - (Math.abs(side) > 0.3 && !up ? (lines.length - 1) * 7 : 0)).toFixed(1) }, l)));
@@ -259,10 +248,10 @@ export function drawCareer(list, status, current, oldPosts, today, limit=60) {
   const rows=current?current.rows:pcCandidates(oldPosts);
   const good=rows.filter(r=>r.verification==='confirmed').length, unknown=rows.length-good;
   const desc=current
-    ? '확인된 공고 '+good+'개'+(unknown?' · 연봉 확인 필요 '+unknown+'개':'')+' · '+kstTime(current.at)+' KST 브리핑'
-    : rows.length?'PC 마지막 기록 · 확인된 공고 '+good+'개'+(unknown?' · 확인 필요 '+unknown+'개':''):'새 브리핑을 아직 읽지 못했어요.';
+    ? '확인된 공고 '+good+'개'+(unknown?', 연봉 확인 필요 '+unknown+'개':'')+'. '+kstTime(current.at)+' 브리핑'
+    : rows.length?'PC 마지막 기록, 확인된 공고 '+good+'개'+(unknown?', 확인 필요 '+unknown+'개':''):'새 브리핑을 아직 읽지 못했어요.';
   const isPrep=list==='#posts', selected=isPrep?filterCareer(rows,$('#posts-query').value,$('#posts-filter').value):filterCareer(rows);
-  $(status).textContent=desc+(isPrep?' · 표시 '+selected.length+'/'+rows.length+'개':'');
+  $(status).textContent=desc+(isPrep&&selected.length!==rows.length?'. '+selected.length+'개만 보는 중':'');
   fill(list,selected.slice(0,limit).map(x=>post(x,today,!isPrep)),rows.length?'검색·필터에 맞는 공고가 없어요.':current?'오늘 확인된 공고가 없어요.':'다음 브리핑 때 다시 확인해요.');
 }
 function post(x, today, brief=false) {      // brief: the home screen, where the briefing's own time stands above
@@ -270,10 +259,10 @@ function post(x, today, brief=false) {      // brief: the home screen, where the
   const checked=x.verification==='confirmed', open=x.verification==='salary_unknown';
   const flag=node('span',checked?'확인':open?'급여':'후보',{class:'career-flag'+(checked?' verified':'')});
   const text=node('span',null,{class:'career-text'});
-  text.append(node('b',x.title),node('small',[x.co,x.location,x.employment].filter(Boolean).join(' · ')));
-  text.append(node('small',checked?((x.salary_label||'연봉 조건 확인')+(x.preferred_salary?' · 희망 연봉 충족':'')):open?'접수 확인 · 연봉 확인 필요':'실제 접수·연봉 재확인 필요',{class:checked?'career-pay verified':'career-pay'}));
-  text.append(node('small',[x.deadline_label||(x.end?dday(x.end,today)+' 마감':'마감 미기재'),x.checked_at&&!brief?'확인 '+kstTime(x.checked_at)+' KST':'',x.new?'새 공고':''].filter(Boolean).join(' · ')));
-  if(Number.isFinite(x.score))text.append(node('small','기술 매칭 '+x.score+'점 · 합격 확률 아님'));
+  text.append(node('b',x.title),node('small',[x.co,x.location,x.employment].filter(Boolean).join(', ')));
+  text.append(node('small',checked?((x.salary_label||'연봉 조건 확인')+(x.preferred_salary?', 희망 연봉 충족':'')):open?'접수 확인, 연봉은 확인 필요':'접수와 연봉 모두 다시 확인 필요',{class:checked?'career-pay verified':'career-pay'}));
+  text.append(node('small',[x.end?dday(x.end,today):'',(x.deadline_label||(x.end?dayText(x.end):'마감 미기재')).replace(/^마감 /,''),x.new?'새 공고':'',x.checked_at&&!brief?kstTime(x.checked_at)+'에 확인':''].filter(Boolean).join(', ')));
+  if(Number.isFinite(x.score))text.append(node('small','기술 매칭 '+x.score+'점 (합격 확률은 아니에요)'));
   if(x.missing?.length)text.append(node('small','더 확인할 기술: '+x.missing.join(', ')));
   box.append(flag,text);li.append(box);
   if(brief)return li;

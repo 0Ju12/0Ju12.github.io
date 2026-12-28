@@ -8,7 +8,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://api.github.com; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#04090e">
 <title>네오</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -17,7 +18,7 @@
 </head>
 <body>
 <header class="top">
-  <h1><img class="face" src="logo.svg" alt="" width="38" height="38">네오</h1>
+  <h1><img class="face" src="logo.svg" alt="" width="34" height="34"><span id="title">네오</span></h1>
   <p id="pc" class="pc" role="status" hidden></p>
   <a id="find" class="find" href="#search" aria-label="기록 검색" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.4 15.4 20 20"/></svg></a>
 </header>
@@ -40,56 +41,57 @@
   <div id="app" hidden>
     <p id="problem" class="note" role="alert" hidden></p>
     <section id="view-home" hidden>
-    <section class="stage" id="stage" data-phase="offline" data-presence="expanded">
-      <div class="core" id="phone-core" aria-hidden="true">
-        <svg class="dial" viewBox="0 0 312 240">
-          <circle cx="120" cy="120" r="74"/><circle class="ticks" cx="120" cy="120" r="81"/>
-          <g class="turn"><circle class="arcs" cx="120" cy="120" r="93"/></g><g class="turn back"><circle class="cells" cx="120" cy="120" r="108"/></g>
-          <path d="M181.0 5.2A130 130 0 0 1 181.0 234.8"/><path class="ticks" d="M204.3 12.0A137 137 0 0 1 204.3 228.0"/><path d="M221.7 7.0A152 152 0 0 1 221.7 233.0"/>
-          <g class="still"><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(0 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(15 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(30 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(45 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(60 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(75 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(90 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(105 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(120 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(135 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(150 120 120)"/><ellipse cx="120" cy="120" rx="58" ry="24" transform="rotate(165 120 120)"/></g><g class="seat gpt"><circle cx="246" cy="35" r="5"/><text x="259" y="40">ChatGPT</text></g><g class="seat claude"><circle cx="272" cy="120" r="5"/><text x="285" y="125">Claude</text></g><g class="seat gemini"><circle cx="246" cy="205" r="5"/><text x="259" y="210">Gemini</text></g>
-        </svg>
-        <canvas id="neo"></canvas>
-      </div>
-      <button type="button" id="presence-toggle" aria-controls="phone-core" aria-expanded="true" aria-label="네오 작게 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5 12 9l6 5.5"/></svg></button>
-      <p class="status" role="status"><b id="doing"></b> <span id="doing-line"></span></p>
-      <form id="quick"><input id="quick-task" aria-label="맡길 일" placeholder="맡길 일을 적어 주세요" autocomplete="off" maxlength="12000"><button>요청서 쓰기</button></form>
-    </section>
-      <section class="phone-focus" id="phone-focus" aria-labelledby="phone-focus-title" hidden>
-        <h2 id="phone-focus-title">오늘의 핵심</h2>
-        <div class="phone-focus-grid">
-          <a href="#prep/deadlines" class="phone-focus-card"><span>마감</span><strong id="focus-due">—</strong><small id="focus-due-note"></small></a>
-          <a href="#jobs" class="phone-focus-card"><span>업무</span><strong id="focus-work">—</strong><small id="focus-work-note"></small></a>
-          <a href="#prep/career" class="phone-focus-card"><span>채용</span><strong id="focus-career">—</strong><small id="focus-career-note"></small></a>
-          <a href="#notes" class="phone-focus-card"><span>메모</span><strong id="focus-notes">—</strong><small>남은 메모</small></a>
+      <section class="stage" id="stage" data-phase="offline" data-presence="expanded">
+        <div class="core" id="phone-core">
+          <svg class="dial" id="dial" viewBox="0 0 320 320" role="img" aria-label="오늘 하루">
+            <circle class="rim" cx="160" cy="160" r="97"/><g class="turn"><circle class="arcs" cx="160" cy="160" r="105"/></g>
+            <g class="still"><ellipse cx="160" cy="160" rx="78" ry="32" transform="rotate(0 160 160)"/><ellipse cx="160" cy="160" rx="78" ry="32" transform="rotate(15 160 160)"/><ellipse cx="160" cy="160" rx="78" ry="32" transform="rotate(30 160 160)"/><ellipse cx="160" cy="160" rx="78" ry="32" transform="rotate(45 160 160)"/><ellipse cx="160" cy="160" rx="78" ry="32" transform="rotate(60 160 160)"/><ellipse cx="160" cy="160" rx="78" ry="32" transform="rotate(75 160 160)"/><ellipse cx="160" cy="160" rx="78" ry="32" transform="rotate(90 160 160)"/><ellipse cx="160" cy="160" rx="78" ry="32" transform="rotate(105 160 160)"/><ellipse cx="160" cy="160" rx="78" ry="32" transform="rotate(120 160 160)"/><ellipse cx="160" cy="160" rx="78" ry="32" transform="rotate(135 160 160)"/><ellipse cx="160" cy="160" rx="78" ry="32" transform="rotate(150 160 160)"/><ellipse cx="160" cy="160" rx="78" ry="32" transform="rotate(165 160 160)"/></g>
+            <g id="day"></g>
+          </svg>
+          <canvas id="neo" aria-hidden="true"></canvas>
         </div>
+        <button type="button" id="presence-toggle" aria-controls="phone-core" aria-expanded="true" aria-label="네오 작게 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5 12 9l6 5.5"/></svg></button>
+        <div class="status" role="status"><b id="doing"></b><span id="doing-line"></span><small id="day-text"></small></div>
+        <p class="seats" aria-label="일하는 모델"><span class="seat gpt">ChatGPT</span><span class="seat claude">Claude</span><span class="seat gemini">Gemini</span></p>
+        <form id="quick"><input id="quick-task" aria-label="맡길 일" placeholder="무엇을 맡길까요?" autocomplete="off" enterkeyhint="next" maxlength="12000"><button aria-label="요청서 쓰기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6 18.5 12l-6 6"/></svg></button></form>
       </section>
-      <section class="home-panel handed" id="haewon" aria-labelledby="haewon-title" hidden><h2 id="haewon-title">해원이 맡긴 일</h2><p class="muted">ChatGPT의 해원이 남긴 일이에요. 읽고 실행을 눌러야 시작해요.</p><ul id="haewon-list" class="list"></ul></section>
+      <a class="alert" id="stuck" href="#jobs" hidden><b id="stuck-title"></b><span id="stuck-why"></span></a>
+      <section class="phone-focus" id="phone-focus" aria-labelledby="phone-focus-title" hidden>
+        <h2 id="phone-focus-title">오늘</h2>
+        <ul class="today">
+          <li><a href="#prep/deadlines"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v17M6 5h11l-2.5 3.5L17 12H6"/></svg><span><small>마감</small><b id="focus-due-note"></b></span><strong id="focus-due">—</strong></a></li>
+          <li><a href="#jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span><small>업무</small><b id="focus-work-note"></b></span><strong id="focus-work">—</strong></a></li>
+          <li><a href="#lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3.5h5M10.5 3.5v6L5 18.4A1.8 1.8 0 0 0 6.6 21h10.8a1.8 1.8 0 0 0 1.6-2.6L13.5 9.5v-6M7.6 15h8.8"/></svg><span><small>실험실</small><b id="focus-lab-note"></b></span><strong id="focus-lab">—</strong></a></li>
+          <li><a href="#prep/career"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/></svg><span><small>채용</small><b id="focus-career-note"></b></span><strong id="focus-career">—</strong></a></li>
+          <li><a href="#prep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V6l8 3 8-3v13l-8 2.5zM12 9v12.5"/></svg><span><small>연습</small><b id="focus-practice-note"></b></span><strong id="focus-practice">—</strong></a></li>
+          <li><a href="#notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v12l-4 4H5zM15 20v-4h4M8.5 9h7M8.5 13h4"/></svg><span><small>메모</small><b id="focus-notes-note"></b></span><strong id="focus-notes">—</strong></a></li>
+        </ul>
+      </section>
+      <section class="handed" id="haewon" aria-labelledby="haewon-title" hidden><h2 id="haewon-title">해원이 맡긴 일</h2><p class="muted">ChatGPT의 해원이 남긴 일이에요. 읽고 실행을 눌러야 시작해요.</p><ul id="haewon-list" class="list"></ul></section>
+      <section id="link-pc" hidden><h2>PC와 이어지면 더 보여요</h2><p>업무 기록과 마감, 일정은 PC의 네오에서 폰 연결을 마치면 여기에 나타나요. 채용 브리핑은 PC 없이도 와요.</p></section>
+      <section class="home-notes"><div class="row-head"><h2>메모</h2><a href="#notes" id="notes-all">모두 보기</a></div>
+        <form class="jot" data-jot><textarea rows="1" maxlength="1000" aria-label="새 메모" placeholder="떠오른 생각을 한 줄로"></textarea><button>남기기</button></form>
+        <ul id="notes-top" class="notes"></ul></section>
+      <section id="coming" hidden><h2>다가오는 날</h2><ul id="due" class="dates"></ul></section>
+      <section data-from-pc hidden><div class="row-head"><h2>최근 업무</h2><a href="#jobs">모두 보기</a></div><ul id="recent" class="list jobs"></ul></section>
       <section class="career-home" aria-labelledby="career-home-title"><div class="row-head"><h2 id="career-home-title">맞춤 채용 브리핑</h2><a href="#prep/career">모두 보기</a></div><p id="career-home-status" class="muted" role="status">브리핑을 불러오는 중…</p><ul id="career-home-list" class="list"></ul></section>
-      <section class="home-panel"><div class="row-head"><h2>메모</h2><a href="#notes" id="notes-all">모두 보기</a></div>
-      <form class="jot" data-jot><textarea rows="1" maxlength="1000" aria-label="새 메모" placeholder="떠오른 생각을 한 줄로"></textarea><button>남기기</button></form>
-      <ul id="notes-top" class="notes"></ul></section>
-      <section class="home-panel" id="link-pc" hidden><h2>PC와 이어지면 더 보여요</h2><p>업무 기록과 마감, 일정은 PC의 네오에서 폰 연결을 마치면 여기에 나타나요. 채용 브리핑은 PC 없이도 와요.</p></section>
-      <section class="home-panel" data-from-pc hidden><h2>다가오는 마감</h2><ul id="due" class="list"></ul></section>
-      <section class="home-panel" data-from-pc hidden><h2>일정</h2><ul id="events" class="list"></ul></section>
-      <section class="home-panel" data-from-pc hidden><div class="row-head"><h2>최근 업무</h2><a href="#jobs">모두 보기</a></div><ul id="recent" class="list"></ul><p id="practice" class="muted"></p></section>
     </section>
     <section id="view-jobs" hidden>
-      <h2>업무 기록</h2><ul id="jobs" class="list"></ul>
+      <ul id="job-list" class="list jobs"></ul>
     </section>
     <section id="view-job" hidden>
-      <p><a href="#jobs">← 업무 기록</a></p>
+      <p class="back"><a href="#jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>업무 기록</a></p>
       <h2 id="job-title"></h2>
       <p id="job-meta" class="muted"></p>
-      <details><summary>요청 내용</summary><p id="job-task" class="plain"></p></details>
+      <details class="fold"><summary>요청 내용</summary><p id="job-task" class="plain"></p></details>
       <article id="job-result"></article>
-      <button type="button" id="job-copy" hidden>결과 복사</button>
+      <p class="buttons"><button type="button" id="job-copy" hidden>결과 복사</button><button type="button" id="job-again" class="quiet" hidden>다시 맡기기</button></p>
     </section>
     <section id="view-ask" hidden>
-      <h2>새 요청</h2>
-      <div id="skill-box" hidden><p class="label" id="skill-label">저장한 스킬로 시작하기</p><div id="skills" class="cards" role="group" aria-labelledby="skill-label"></div></div>
+      <p class="alert" id="ask-stuck" hidden></p>
       <form id="ask-form">
         <label for="task">무엇을 할까요?</label>
-        <textarea id="task" rows="7" maxlength="12000" required></textarea>
+        <textarea id="task" rows="6" maxlength="12000" placeholder="예: 어제 모은 공고를 마감 순서로 정리해 줘" required></textarea>
         <label for="mode">처리 방식</label>
         <select id="mode">
           <option value="debate">토론 (Claude와 ChatGPT가 서로 검토)</option>
@@ -104,11 +106,11 @@
         <button id="send">네오에게 보내기</button>
       </form>
       <p id="ask-note" class="note" role="status"></p>
+      <div id="skill-box" hidden><h2 id="skill-label">저장한 스킬로 시작하기</h2><div id="skills" class="cards" role="group" aria-labelledby="skill-label"></div></div>
       <h2>보낸 요청</h2><ul id="asked" class="list"></ul>
       <div id="routine-box" hidden><h2>루틴</h2><ul id="routines" class="list"></ul></div>
     </section>
     <section id="view-notes" hidden>
-      <h2>메모</h2>
       <form class="jot" data-jot><textarea rows="1" maxlength="1000" aria-label="새 메모" placeholder="떠오른 생각을 한 줄로"></textarea><button>남기기</button></form>
       <p id="notes-line" class="muted" role="status"></p>
       <ul id="notes-refused" class="notes"></ul>
@@ -118,38 +120,46 @@
     <section id="view-search" hidden>
       <form id="search-form" role="search"><input type="search" id="q" aria-label="찾을 말" placeholder="업무, 메모, 위키에서 찾기" autocomplete="off" enterkeyhint="search" maxlength="100"></form>
       <p id="search-line" class="muted" role="status"></p>
-      <section class="stage when" id="when" hidden><div id="when-bars" role="group" aria-label="달로 좁히기"></div><p id="when-rest"></p></section>
+      <section class="when" id="when" hidden><div id="when-bars" role="group" aria-label="달로 좁히기"></div><p id="when-rest"></p></section>
       <div id="kinds" class="chips" role="group" aria-label="종류로 보기"></div>
       <h2 id="hits-head" hidden>최근 기록</h2>
       <ul id="hits" class="list hits"></ul>
       <button type="button" id="hits-more" class="quiet" hidden>더 보기</button>
     </section>
     <section id="view-doc" hidden>
-      <p><a href="#search">← 검색 결과</a></p>
+      <p class="back"><a href="#search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>검색 결과</a></p>
       <h2 id="doc-title"></h2>
       <p id="doc-meta" class="muted"></p>
       <article id="doc-text"></article>
     </section>
-    <section id="view-news" hidden>
-      <div class="switch news-switch" role="tablist" aria-label="소식 종류">
-        <button type="button" role="tab" id="tab-radar" aria-controls="radar" aria-selected="true">AI 레이더</button>
-        <button type="button" role="tab" id="tab-github" aria-controls="github" aria-selected="false" tabindex="-1">GitHub 순위</button>
-        <button type="button" role="tab" id="tab-research" aria-controls="research" aria-selected="false" tabindex="-1">실험 후보</button>
+    <section id="view-lab" hidden>
+      <div class="switch" role="tablist" aria-label="실험실 메뉴">
+        <button type="button" role="tab" id="tab-lab" aria-controls="lab-panel" aria-selected="true">상황</button>
+        <button type="button" role="tab" id="tab-research" aria-controls="research" aria-selected="false" tabindex="-1">후보</button>
+        <button type="button" role="tab" id="tab-radar" aria-controls="radar" aria-selected="false" tabindex="-1">AI 영상</button>
+        <button type="button" role="tab" id="tab-github" aria-controls="github" aria-selected="false" tabindex="-1">GitHub</button>
       </div>
       <p id="news-empty" class="muted" hidden></p>
-      <div id="radar" role="tabpanel" aria-labelledby="tab-radar">
-        <section class="stage scope"><svg id="scope" viewBox="0 0 360 300" role="group" aria-label="분야와 날짜로 놓은 새 영상"></svg><div id="scope-pick" aria-live="polite"></div></section>
+      <div id="lab-panel" role="tabpanel" aria-labelledby="tab-lab" hidden>
+        <section id="lab-head"><h2 id="lab-title"></h2><p id="lab-sub"></p><ol id="lab-line" class="flow"></ol></section>
+        <dl id="lab-facts" class="facts"></dl>
+        <section id="lab-needs" hidden><h2>실험을 돌리려면 남은 것</h2><ul id="lab-needs-list" class="needs"></ul></section>
+        <section id="lab-now" hidden><h2>지금 도는 실험</h2><ul id="lab-now-list" class="runs"></ul></section>
+        <section><h2>지난 결과</h2><ul id="lab-past-list" class="runs"></ul><p id="lab-past-note" class="muted" hidden>통과는 AI가 짠 시험을 통과했다는 뜻이에요. 처음 목표를 이뤘는지는 PC에서 직접 확인해 주세요.</p></section>
+        <section><h2>후보 자동 수집</h2><ul id="lab-collect" class="runs"></ul></section>
+      </div>
+      <div id="research" role="tabpanel" aria-labelledby="tab-research" hidden>
+        <p id="research-state" class="lead"></p>
+        <section id="research-daily" class="research-card" hidden aria-label="저장한 일일 연구 브리핑"></section>
+        <div id="research-source" class="chips" role="group" aria-label="실험 후보 출처"></div>
+        <ul id="research-items" class="list research-list"></ul><p class="muted">실험을 승인하는 일은 PC의 네오에서 해요.</p>
+        <section id="research-drive-state" hidden aria-label="Google Drive 연구 백업 상태"></section>
+      </div>
+      <div id="radar" role="tabpanel" aria-labelledby="tab-radar" hidden>
+        <section class="scope"><svg id="scope" viewBox="0 0 360 300" role="group" aria-label="분야와 날짜로 놓은 새 영상"></svg><div id="scope-pick" aria-live="polite"></div></section>
         <p id="radar-line" class="muted"></p>
         <div id="fields" class="chips" role="group" aria-label="분야로 보기"></div>
         <ul id="videos" class="list"></ul>
-      </div>
-      <div id="research" role="tabpanel" aria-labelledby="tab-research" hidden>
-        <div class="research-intro"><h2>실험 후보함</h2><p id="research-state" class="muted"></p></div>
-        <section id="research-drive-state" class="research-card" hidden aria-label="Google Drive 연구 백업 상태"></section>
-        <section id="research-outcomes" class="research-card" hidden aria-label="실험 결과 및 기록"></section>
-        <section id="research-daily" class="research-card" hidden aria-label="저장한 일일 연구 브리핑"></section>
-        <div id="research-source" class="chips" role="group" aria-label="실험 후보 출처"></div>
-        <ul id="research-items" class="list research-list"></ul><p class="muted">실험 및 승인은 PC의 네오에서 진행하세요.</p>
       </div>
       <div id="github" role="tabpanel" aria-labelledby="tab-github" hidden>
         <ul id="github-brief" class="brief" hidden></ul>
@@ -167,7 +177,7 @@
       <p id="month-day" class="day-line" role="status"></p>
       <p class="muted key">진한 날일수록 기록이 많고, 점은 마감이 있는 날이에요.</p>
       <h2 id="prep-deadlines" tabindex="-1">지원 현황</h2><div id="apply"></div>
-      <h2 id="prep-career" tabindex="-1">맞춤 채용 브리핑</h2><div class="career-filters"><label>공고 검색<input id="posts-query" type="search" placeholder="회사 · 직무 · 기술 · 지역" autocomplete="off"></label><label>보기<select id="posts-filter"><option value="all">전체</option><option value="preferred">희망 연봉 충족</option><option value="confirmed">연봉 확인</option><option value="salary_unknown">연봉 확인 필요</option><option value="unverified">접수 미확인</option><option value="soon">3일 이내 마감</option></select></label></div><p id="posts-status" class="muted" role="status"></p><ul id="posts" class="list"></ul>
+      <h2 id="prep-career" tabindex="-1">맞춤 채용 브리핑</h2><div class="career-filters"><label>공고 검색<input id="posts-query" type="search" placeholder="회사, 직무, 기술" autocomplete="off"></label><label>보기<select id="posts-filter"><option value="all">전체</option><option value="preferred">희망 연봉 충족</option><option value="confirmed">연봉 확인</option><option value="salary_unknown">연봉 확인 필요</option><option value="unverified">접수 미확인</option><option value="soon">3일 이내 마감</option></select></label></div><p id="posts-status" class="muted" role="status"></p><ul id="posts" class="list"></ul>
       <p id="prep-note" class="muted" hidden></p>
       <div id="prep-desk">
       <h2>오늘의 연습</h2><ul id="picks" class="list"></ul>
@@ -182,7 +192,7 @@
   </div>
 </main>
 <nav id="tabs" aria-label="네오 메뉴" hidden>
-  <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10"/></svg>홈</a><a href="#jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>업무</a><a href="#ask" class="main"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>요청</a><a href="#news"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12 18.5 5.5M12 3a9 9 0 1 0 9 9M12 7.5a4.5 4.5 0 1 0 4.5 4.5"/></svg>소식</a><a href="#prep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5V8M15.5 3.5V8M9 15l2 2 4-4"/></svg>준비</a>
+  <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10"/></svg>홈</a><a href="#jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>업무</a><a href="#ask" class="main"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>요청</a><a href="#lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3.5h5M10.5 3.5v6L5 18.4A1.8 1.8 0 0 0 6.6 21h10.8a1.8 1.8 0 0 0 1.6-2.6L13.5 9.5v-6M7.6 15h8.8"/></svg>실험실</a><a href="#prep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5V8M15.5 3.5V8M9 15l2 2 4-4"/></svg>준비</a>
 </nav>
 <script type="module" src="app.js"></script>
 </body>

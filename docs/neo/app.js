@@ -1,6 +1,8 @@
-import { hub, newRequest, pcStatus, homeFocus, requestList, dday, doing, dbTime, jobStatus } from './core.js';
+import { hub, newRequest, pcStatus, homeFocus, requestList, doing, dbTime, jobStatus, jobKind, stuck, comingDays, dayText } from './core.js';
 import { $, node, item, fill, article } from './dom.js';
 import { drawNews, drawPrep, drawSkills, drawCareer } from './desk.js';
+import { labShort } from './lab.js';
+import { drawDay } from './dial.js';
 import {briefing, today} from './career.js';
 import { drawNotes, sendNotes, forgetNotes, unsentNotes } from './notes.js';
 import { drawHaewon } from './haewon.js';
@@ -68,44 +70,82 @@ const WORDS = { idle: '대기 중', thinking: '확인하는 중', working: '처�
 function drawNeo() {
   const d = doing(state, waiting), phase = Date.now() < burst ? 'done' : d.phase;
   $('#stage').dataset.phase = document.body.dataset.phase = phase;
-  $('#doing').textContent = WORDS[phase]; $('#doing-line').textContent = phase === 'done' ? '네오에게 요청을 남겼어요' : d.line;
+  $('#doing').textContent = phase === 'offline' && pcStatus(state).lost ? 'PC 소식 없음' : WORDS[phase]; $('#doing-line').textContent = phase === 'done' ? '네오에게 요청을 남겼어요' : d.line;
   document.querySelectorAll('.seat').forEach((el, i) => el.classList.toggle('on', d.lit.includes(i)));
-  neo?.show(phase, d.lit);
+  neo?.show(phase, d.lit); drawDay(state, desk);
 }
 
-const jobItem = j => item(j.task + (j.number > 1 ? ` (${j.number}번째 버전)` : ''), `${jobStatus(j)} · ${dbTime(j.created)}`, j.detail ? '#job/' + j.id : '');
+function jobItem(j) {
+  const li = item(j.task.replace(/^#+\s*/, '') + (j.number > 1 ? ` (${j.number}번째 버전)` : ''), `${jobStatus(j)}, ${dbTime(j.created)}`, j.detail ? '#job/' + j.id : '');
+  li.dataset.state = jobKind(j);
+  return li;
+}
+// The whole list, with a heading where the day changes.
+function jobDays(jobs) {
+  const rows = [], name = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'long' });
+  let last = '';
+  for (const j of jobs) {
+    const at = new Date(String(j.created || '').replace(' ', 'T') + 'Z'), day = Number.isNaN(at.getTime()) ? '' : name.format(at);
+    if (day && day !== last) rows.push(node('li', day, { class: 'day' }));
+    last = day || last; rows.push(jobItem(j));
+  }
+  return rows;
+}
+function drawStuck() {
+  const s = stuck(state), words = s && `최근 요청 ${s.n}개가 연달아 멈췄어요`;
+  $('#stuck').hidden = $('#ask-stuck').hidden = !s;
+  if (!s) return;
+  const why = s.why || 'PC의 네오에서 ChatGPT와 Claude 연결을 확인해 주세요.';
+  $('#stuck-title').textContent = words; $('#stuck-why').textContent = why;
+  $('#ask-stuck').textContent = `${words}. 지금 보내도 멈출 수 있어요. ${why}`;
+}
+function drawToday() {
+  const home = state?.home || {}, focus = homeFocus(state), near = comingDays(home).find(x => x.due), old = focus.online ? '' : ', PC가 꺼지기 전 기준';
+  $('#focus-due').textContent = near ? near.left : focus.due === null ? '—' : '';
+  $('#focus-due-note').textContent = near ? near.title : focus.due === null ? '일정 연결 전' : '30일 안에 없어요';
+  $('#focus-work').textContent = focus.active === null ? '—' : focus.active || '';
+  $('#focus-work-note').textContent = focus.active === null ? '업무 연결 전' : (focus.active ? `${focus.active}건 하는 중` : '하는 일이 없어요') + old;
+  const lab = labShort(desk, state);
+  $('#focus-lab').textContent = lab.made ? `${lab.passed}/${lab.made}` : ''; $('#focus-lab-note').textContent = desk ? lab.text : deskSeen ? 'PC에서 네오를 켜면 보여요' : '불러오는 중…';
+  $('#focus-practice').textContent = home.due || ''; $('#focus-practice-note').textContent = home.due ? `복습할 문제 ${home.due}개` : `최근 7일 연습 ${home.week || 0}개`;
+}
 
+let jobMark = '';
 function draw() {
   drawNeo();
   const pc = pcStatus(state);
-  $('#pc').hidden = false; $('#pc').textContent = pc.text; $('#pc').dataset.on = pc.on ? '1' : '';
+  $('#pc').hidden = false; $('#pc').textContent = !looked && !state ? '확인하는 중' : state?.pc && !pc.on ? pc.lost ? 'PC 소식 없음' : 'PC 꺼짐' : pc.text; $('#pc').title = pc.text; $('#pc').dataset.on = pc.on ? '1' : '';
   const home = state?.home || {}, jobs = state?.jobs || [];
   // Only report counts from the actual synchronized snapshot. Offline PC counts are explicitly historical.
-  const focus = homeFocus(state);
   for (const el of document.querySelectorAll('[data-from-pc], #phone-focus')) el.hidden = !state;
   $('#link-pc').hidden = Boolean(state) || !looked;                         // only after a real look found no PC records
-  $('#focus-due').textContent = focus.due === null ? '—' : focus.due + '건';
-  $('#focus-due-note').textContent = focus.due === null ? '일정 연결 전' : focus.online ? '30일 안' : 'PC가 켜졌을 때 기준';
-  $('#focus-work').textContent = focus.active === null ? '—' : focus.active + '건';
-  $('#focus-work-note').textContent = focus.active === null ? '업무 연결 전' : focus.online ? '진행하거나 기다리는 중' : 'PC가 켜졌을 때 기준';
+  drawToday(); drawStuck();
   const auto=$('#mode option[value=auto]'), ready=state?.capabilities?.auto_route===true;auto.disabled=!ready;auto.textContent=ready?'자동 (요청에 맞춰 선택)':'자동 (PC 업데이트 후 사용)';if(!ready&&$('#mode').value==='auto')$('#mode').value='debate';
-  fill('#due', (home.upcoming || []).map(a => item(`${a.name} ${a.role || ''}`.trim(), `${dday(a.due, home.today)} · ${a.due} · ${a.stage}`)), '30일 안에 마감이 없어요.');
-  fill('#events', (home.events || []).map(e => item(e.title, [e.day, e.time].filter(Boolean).join(' '))), '연결한 일정이 없어요.');
-  fill('#recent', jobs.slice(0, 5).map(jobItem), 'PC의 네오를 켜면 기록이 여기에 보여요.');
-  $('#practice').textContent = state ? `최근 7일 연습 ${home.week || 0}개 · 복습할 문제 ${home.due || 0}개` : '';
-  fill('#jobs', jobs.map(jobItem), '아직 업무 기록이 없어요.');
+  $('#coming').hidden = !comingDays(home).length;
+  fill('#due', comingDays(home).slice(0, 6).map(x => {
+    const li = node('li', null, { 'data-kind': x.due ? 'due' : 'event' }), box = node('div');
+    box.append(node('span', x.title), node('small', [dayText(x.day), x.text].filter(Boolean).join(', ')));
+    li.append(node('b', x.left), box); return li;
+  }), '30일 안에 마감이나 일정이 없어요.');
+  fill('#recent', jobs.slice(0, 3).map(jobItem), 'PC의 네오를 켜면 기록이 여기에 보여요.');
+  fill('#job-list', jobDays(jobs), state || looked ? '아직 업무 기록이 없어요. 가운데 요청 버튼으로 첫 일을 맡겨 보세요.' : '불러오는 중…');
   fill('#asked', requestList(state, waiting, sent()).slice(0, 20).map(r => item(r.title, r.text, r.job ? '#job/' + r.job : '')), '아직 보낸 요청이 없어요.');
   drawNotes(state, waiting); showHaewon(); drawHomeCareer(); drawDesk(false);
+  if (view() === 'job') {                                                    // an open job follows its own progress
+    const id = location.hash.split('/')[1], listed = jobs.find(j => String(j.id) === id), mark = id + jobStatus(listed);
+    if (jobMark && mark !== jobMark) drawJob(id);
+    jobMark = mark;
+  }
 }
 
 // ---- 소식, 준비 and the skills: one slower file, read when one of those screens opens ----------------------------
-let desk = null, deskAt = 0, deskMark = '';
+let desk = null, deskAt = 0, deskMark = '', deskSeen = false;
 let careerRaw=null, careerAt=0;
 function drawHomeCareer(){
   const feed = briefing(careerRaw);
-  $('#focus-career').textContent = feed ? feed.rows.filter(p=>p.verification==='confirmed').length+'건' : '—';
-  $('#focus-career-note').textContent = feed ? '연봉 확인 필요 '+feed.rows.filter(p=>p.verification==='salary_unknown').length+'건 더' : '새 브리핑을 기다려요';
-  drawCareer('#career-home-list','#career-home-status',feed,desk?.prep?.posts,state?.home?.today||today(),3);
+  $('#focus-career').textContent = feed ? feed.rows.length : '—';
+  $('#focus-career-note').textContent = feed ? '오늘 볼 공고 '+feed.rows.length+'건' : '새 브리핑을 기다려요';
+  drawCareer('#career-home-list','#career-home-status',feed,desk?.prep?.posts,state?.home?.today||today(),2);
 }
 async function lookCareer(){
   if(!gate||!['home','prep'].includes(view())||Date.now()-careerAt<300000)return;
@@ -146,34 +186,34 @@ async function runHanded(x) {
     return e.message;
   }
 }
-const view = () => { const name = (location.hash.slice(1) || 'home').split('/')[0]; return name === 'apply' ? 'prep' : name; };
+const view = () => { const name = (location.hash.slice(1) || 'home').split('/')[0]; return { apply: 'prep', news: 'lab' }[name] || name; };
 function drawDesk(always = true) {
-  const mark = JSON.stringify([view(), desk, briefing(careerRaw), state?.applications, state?.home]);
+  const mark = JSON.stringify([view(), location.hash, deskSeen, pcStatus(state).on, desk, briefing(careerRaw), state?.applications, state?.home?.today, state?.home?.goals]);
   if (!always && mark === deskMark) return;                                 // a look that found nothing new leaves the screen alone
   deskMark = mark;
-  if (view() === 'news') drawNews(desk, state);
+  if (view() === 'lab') drawNews(desk, state, location.hash.split('/')[1], deskSeen);
   if (view() === 'prep') drawPrep(desk, state, briefing(careerRaw));
   if (view() === 'ask') drawSkills(desk, useSkill);
 }
 async function lookDesk() {
-  if (!gate || !['news', 'prep', 'ask'].includes(view()) || Date.now() - deskAt < 60000) return;
+  if (!gate || !['home', 'lab', 'prep', 'ask'].includes(view()) || Date.now() - deskAt < (view() === 'home' ? 300000 : 60000)) return;
   deskAt = Date.now(); const current = gate;
   try {
     const next = await current.desk();
     if (gate !== current) return;
-    desk = next;
+    desk = next; deskSeen = true;
   } catch (e) {
     if (gate !== current) return;
     deskAt = 0;
     if (lostConnection(e)) { setup(e.message); return; }
   }
-  drawHomeCareer();drawDesk(false);
+  drawNeo(); drawToday(); drawHomeCareer();drawDesk(false);
 }
 function useSkill(skill) {
   const mode = $('#mode');
   $('#task').value = skill.task; $('#web').checked = skill.web;
   mode.value = [...mode.options].some(o => o.value === skill.mode) ? skill.mode : 'debate';
-  $('#ask-note').textContent = ''; $('#task').focus();
+  $('#ask-note').textContent = ''; scrollTo(0, 0); $('#task').focus();
 }
 
 // The search index is a bigger file: read when the search opens, then at most every five minutes.
@@ -197,8 +237,8 @@ async function lookIndex() {
 
 async function drawJob(id) {
   const listed = (state?.jobs || []).find(j => String(j.id) === id);
-  $('#job-title').textContent = listed?.task || '업무'; $('#job-meta').textContent = listed ? `${jobStatus(listed)} · ${dbTime(listed.created)}${listed.route_reason? " · 자동 선택: "+listed.route_reason:""}` : '';
-  $('#job-task').textContent = ''; $('#job-copy').hidden = true;
+  $('#job-title').textContent = listed?.task || '업무'; $('#job-meta').textContent = listed ? [jobStatus(listed), dbTime(listed.created), listed.route_reason].filter(Boolean).join(', ') : '';
+  $('#job-task').textContent = ''; $('#job-copy').hidden = $('#job-again').hidden = true; $('#job-copy').textContent = '결과 복사';
   $('#job-result').replaceChildren(node('p', '불러오는 중…', { class: 'muted' }));
   let job; const current = gate;
   if (!current) return;
@@ -212,7 +252,11 @@ async function drawJob(id) {
   if (!job) { $('#job-result').replaceChildren(node('p', '폰에서는 최근 업무의 결과만 볼 수 있어요. 이 업무는 PC에서 열어 주세요.')); return; }
   $('#job-task').textContent = job.task;
   article('#job-result', job.result);
-  if (!job.result) $('#job-result').replaceChildren(node('p', '아직 결과가 없어요.', { class: 'muted' }));
+  const kind = jobKind(job);
+  if (!job.result) $('#job-result').replaceChildren(kind === 'failed' ? node('p', job.reason ? '결과를 내지 못하고 멈췄어요. ' + job.reason : '결과를 내지 못하고 멈췄어요. 이유는 PC의 업무 기록에 남아 있어요.', { class: 'alert' })
+    : node('p', kind === 'cancelled' ? '끝나기 전에 취소한 업무예요.' : kind === 'queued' ? '차례를 기다리고 있어요. 끝나면 여기에 결과가 나와요.' : '아직 하는 중이에요. 끝나면 여기에 결과가 나와요.', { class: 'muted' }));
+  $('#job-again').hidden = !['failed', 'cancelled'].includes(kind) || !job.task;
+  $('#job-again').onclick = () => { $('#task').value = job.task; const mode = $('#mode'); if ([...mode.options].some(o => o.value === job.mode && !o.disabled)) mode.value = job.mode; $('#ask-note').textContent = ''; location.hash = '#ask'; };
   if (job.cut) $('#job-result').append(node('p', '결과가 길어 앞부분만 보여요. 전체는 PC에서 볼 수 있어요.', { class: 'muted' }));
   $('#job-copy').hidden = !job.result;
   $('#job-copy').onclick = async () => { try { await navigator.clipboard.writeText(job.result); $('#job-copy').textContent = '복사했어요'; } catch { $('#job-copy').textContent = '복사하지 못했어요'; } };
@@ -221,12 +265,14 @@ async function drawJob(id) {
 // ---- moving around and looking again --------------------------------------------------------------------------
 let searchAt = 0;                          // coming back from a find lands on the same place in the list
 addEventListener('scroll', () => { if (gate && !$('#view-search').hidden && view() === 'search') searchAt = scrollY; }, { passive: true });
+const TITLES = { home: '네오', jobs: '업무', job: '업무', ask: '새 요청', lab: '실험실', prep: '준비', notes: '메모', search: '검색', doc: '기록' };
 function show() {
-  const id = location.hash.split('/')[1], name = ['home', 'jobs', 'job', 'ask', 'news', 'prep', 'notes', 'search', 'doc'].includes(view()) ? view() : 'home';
+  const id = location.hash.split('/')[1], name = ['home', 'jobs', 'job', 'ask', 'lab', 'prep', 'notes', 'search', 'doc'].includes(view()) ? view() : 'home';
   for (const el of document.querySelectorAll('[id^=view-]')) el.hidden = el.id !== 'view-' + name;
   for (const a of document.querySelectorAll('#tabs a')) {
     if (a.hash === '#' + ({ job: 'jobs', notes: 'home' }[name] || name)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
+  $('#title').textContent = TITLES[name]; document.body.dataset.view = name; jobMark = '';
   $('#foot').hidden = name !== 'home';
   if (drawRoom(name === 'prep', gate.repo)) $('#view-prep').hidden = true;
   if (name === 'search') $('#find').setAttribute('aria-current', 'page'); else $('#find').removeAttribute('aria-current');
@@ -264,10 +310,10 @@ function flushNotes() {
 function setup(message = '') {
   // Invalidate in-flight reads, sends and note loops before any asynchronous key cleanup.
   clearTimeout(timer); round++; session++; gate = null;
-  state = desk = index = careerRaw = null; looked = false; waiting = []; handed = []; deskAt = indexAt = careerAt = handedAt = 0;
+  state = desk = index = careerRaw = null; looked = deskSeen = false; jobMark = ''; waiting = []; handed = []; deskAt = indexAt = careerAt = handedAt = 0;
   deskMark = ''; searchAt = 0; draft = null; burst = 0; giveSearch(null, null);
   $('#send').disabled = false;
-  $('#job-copy').onclick = null; $('#job-copy').hidden = true;
+  $('#job-copy').onclick = $('#job-again').onclick = null; $('#job-copy').hidden = $('#job-again').hidden = true;
   $('#job-task').textContent = ''; $('#job-result').replaceChildren();
   $('#app').hidden = $('#pc').hidden = $('#find').hidden = true; $('#key-note').textContent = message;
   alone();
@@ -275,6 +321,7 @@ function setup(message = '') {
 // Without a key only 준비 works: its records are this browser's own.
 function alone() {
   const prep = view() === 'prep';
+  $('#title').textContent = prep ? '준비' : '네오'; document.body.dataset.view = prep ? 'prep' : 'setup';
   drawRoom(prep, null); $('#setup').hidden = prep; $('#tabs').hidden = !prep;
   if (prep) for (const a of document.querySelectorAll('#tabs a')) { if (a.hash === '#prep') a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
 }
