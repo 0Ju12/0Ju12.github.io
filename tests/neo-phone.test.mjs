@@ -8,6 +8,12 @@ const core = await import('data:text/javascript;base64,' + Buffer.from(read('cor
 const { hub, newRequest, pcStatus, requestList, dday, blocks, inline, doing, jobStatus, scope, month, dayLine, pipeline, moveText, newNote, noteView, find, marked, snippet, monthsOf } = core;
 const reply = (status, body) => ({ ok: status < 300, status, json: async () => body });
 
+test('no two parts of the page share an id', () => {
+  // A repeated id once let the week's practice count overwrite the open practice tool.
+  const ids = [...read('index.html').matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
+});
+
 test('the page is public: only its own scripts, only the GitHub API, nothing private, not in search', () => {
   const html = read('index.html');
   assert.match(html, /connect-src https:\/\/api\.github\.com;/);

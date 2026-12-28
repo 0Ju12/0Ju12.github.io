@@ -49,7 +49,7 @@ function open(route) {
   if (!frame) {
     frame = node('iframe', null, { id: 'practice-frame', title: '준비 도구', allow: 'microphone; clipboard-write', src: target });
     frame.addEventListener('load', () => { asked = null; follow(); });
-    $('#practice').append(frame); return;
+    $('#practice-room').append(frame); return;
   }
   const w = frame.contentWindow, doc = inside();
   if (doc && !doc.getElementById('box') && w.location.pathname.endsWith('/study/index.html')) { if (w.location.hash.replace(/^#\/?/, '') !== route) w.location.hash = '#/' + route; }
@@ -65,7 +65,7 @@ function menu(route) {
 /* Called on every move. True when the tool covers the screen and the rest of 준비 should stay hidden. */
 export function drawRoom(onPrep, connected) {
   const route = toolOf(location.hash), tool = onPrep && Boolean(route || !connected);
-  $('#room').hidden = !onPrep; $('#practice').hidden = !tool;
+  $('#room').hidden = !onPrep; $('#practice-room').hidden = !tool;
   document.body.classList.toggle('tool', tool);
   if (onPrep) menu(route);
   if (tool) open(route);
