@@ -1,0 +1,58 @@
+/* 심화 면접 (#/deep): 그림으로 이해 → 내 말로 답하기 → 꼬리 질문 → 비교하고 평가.
+   기록은 프로젝트 방어와 같은 S.defense 에 'deep-<id>:0'(본 답), ':1'부터(꼬리 답) 로 남겨 백업·합치기·취약점 복습을 그대로 씀. */
+var DEEP=(function(){
+ var data=(D.deep&&D.deep.themes)||[],all=[],tick=null,rec=null,url='',turn=0;
+ data.forEach(function(t){t.items.forEach(function(i){i.theme=t;all.push(i)})});
+ var RATE=[['근거 보강 필요','아직 어려워요','내일 다시 봐요'],['설명 가능','답할 수 있어요','며칠 뒤에 다시 봐요'],['꼬리 질문까지 설명 가능','꼬리 질문도 돼요','더 뒤에 다시 봐요']];
+ /* 잠긴 질문 은행의 '꼬리 질문 대비' 묶음을 이름으로 주제에 나눔. 맞는 주제가 없으면 '내 태도와 일하는 방식' */
+ var WORD={platform:/플랫폼|데이터/,llm:/LLM|AI 서비스|에이전트/i,research:/연구|석사/,experiments:/실험|모델/};
+ function real(id){return QS.filter(function(q){if(q.g.indexOf('꼬리 질문 대비')!==0)return false;var n=q.g.slice(8),t=Object.keys(WORD).filter(function(k){return WORD[k].test(n)})[0]||'';return t===id})}
+ function key(i,n){return 'deep-'+i.id+':'+n}
+ function of(k){var m=/^deep-(.+):\d+$/.exec(k);return m&&all.filter(function(i){return i.id===m[1]})[0]||null}
+ function got(i,n){return S.defense[key(i,n||0)]||{answer:'',note:'',rating:''}}
+ function put(i,n,v){var old=got(i,n);S.defense[key(i,n)]={answer:old.answer,note:old.note,rating:old.rating,ts:stamp(old.ts)};Object.assign(S.defense[key(i,n)],v);if(!save())toast('저장하지 못했어요. 쓴 내용을 복사해 두세요.')}
+ function due(i){var p=S.reviewPlans['def:'+key(i,0)];return !!p&&p.due<=today()}
+ function chip(i){var r=got(i).rating;if(!r)return '<span class="tag">'+(got(i).answer?'쓰는 중':'새 질문')+'</span>';return due(i)||r===RATE[0][0]?'<span class="tag bad">다시 보기</span>':'<span class="tag ok">'+(r===RATE[2][0]?'꼬리까지':'답할 수 있음')+'</span>'}
+ function done(i){return !!got(i).rating&&got(i).rating!==RATE[0][0]}
+ /* 다음 차례: 다시 볼 것 → 쓰던 것 → 새 질문 */
+ function next(skip){var a=all.filter(function(i){return i.id!==skip});return a.filter(due)[0]||a.filter(function(i){return got(i).answer&&!got(i).rating})[0]||a.filter(function(i){return !got(i).rating})[0]||null}
+ function stop(){turn++;if(tick){clearInterval(tick);tick=null}if(rec){rec.stop();rec=null}if(url){URL.revokeObjectURL(url);url=''}}
+ function flow(t){return t.lanes.map(function(l){return (t.lanes.length>1?'<h3>'+esc(l.name)+'</h3>':'')+'<ol class="deep-flow">'+l.steps.map(function(s,n){return '<li><b>'+esc(s[0])+'</b>'+(t.flow[n]?'<span>'+esc(t.flow[n])+'</span>':'')+'<small>'+esc(s[1])+'</small></li>'}).join('')+'</ol>'}).join('')}
+ function reals(list){return list.length?'<details><summary>실전 질문 '+list.length+'개 더</summary>'+list.map(function(q){return '<details class="deep-tail"><summary>'+esc(q.q)+'</summary>'+(q.tail&&q.tail.length?'<p class="small"><b>이어질 질문</b></p><ul>'+q.tail.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+(q.a?'<div class="deep-say">'+esc(q.a)+'</div>':'')+'</details>'}).join('')+'</details>':''}
+ function home(){
+  var n=next(),ok=all.filter(done).length,rest=real('');
+  $('#app').innerHTML='<h1>심화 면접</h1><p class="sub">내 프로젝트를 깊게 묻는 질문이에요. 그림으로 이해하고, 답하고, 꼬리 질문까지 이어 가요.</p>'+
+   '<section class="card deep-next">'+(n?'<div><b>'+(due(n)?'오늘 다시 볼 질문':'이어서 할 질문')+'</b><p>'+esc(n.ask)+'</p></div><a class="btn" href="#/deep/'+n.id+'">시작</a>':'<div><b>오늘 볼 질문은 다 했어요</b><p>다시 볼 날이 되면 여기에 나와요.</p></div>')+'</section>'+
+   '<p class="small muted">답할 수 있는 질문 '+ok+' / '+all.length+'</p>'+
+   data.map(function(t){var d=t.items.filter(done).length;return '<section class="card deep-t" data-theme="'+t.id+'"><h2>'+esc(t.name)+'</h2><p class="muted">'+esc(t.easy)+'</p><div class="bar"><i style="width:'+Math.round(d/t.items.length*100)+'%"></i></div><details><summary>전체 흐름 그림</summary>'+flow(t)+'</details>'+t.items.map(function(i){return '<a class="deep-i" href="#/deep/'+i.id+'"><span>'+esc(i.ask)+'</span>'+chip(i)+'</a>'}).join('')+reals(real(t.id))+'</section>'}).join('')+
+   (rest.length?'<section class="card deep-t"><h2>나와 일하는 방식</h2>'+reals(rest)+'</section>':'')+
+   '<p style="margin-top:16px"><a href="#/defense">프로젝트마다 기본 질문 5개 연습하기</a></p>'}
+ function view(id){
+  stop();var i=all.filter(function(x){return x.id===id})[0];if(!i)return home();
+  var a=got(i),mine=turn,csOf=function(c){return ((D.cs&&D.cs.concepts)||[]).filter(function(x){return x.id===c})[0]};
+  var h='<p class="small"><a href="#/deep">심화 면접</a> · '+esc(i.theme.name)+'</p><h1>'+esc(i.ask)+'</h1>'+
+   '<section class="card deep-s"><h2><i>1</i>그림으로 이해하기</h2>'+CS_FIG.html({fig:{id:i.id}})+'<p class="small muted">함께 보면 좋은 CS: '+i.cs.map(csOf).filter(Boolean).map(function(c){return '<a href="#/cs/c/'+c.id+'">'+esc(c.title)+'</a>'}).join(', ')+'</p></section>'+
+   '<section class="card deep-s"><h2><i>2</i>내 말로 답하기</h2><p>면접관이 물었다고 생각하고 1분 안에 소리 내어 말해 보세요. 그다음 짧게 적어요.</p><div class="row"><button class="btn ghost" id="dv-clock">1분 재기</button><output id="dv-time" aria-live="off"></output><button class="btn ghost" id="dv-rec">녹음</button><span id="dv-audio" class="small muted"></span></div><textarea class="field" id="dv-answer" rows="5" maxlength="20000" aria-label="내 답변" placeholder="왜 그렇게 했는지, 무엇을 내줬는지">'+esc(a.answer)+'</textarea></section>'+
+   (i.tail.length?'<section class="card deep-s"><h2><i>3</i>꼬리 질문</h2><div id="dv-tails"></div></section>':'')+
+   '<section class="card deep-s"><h2><i>'+(i.tail.length?4:3)+'</i>비교하고 평가하기</h2><button class="btn ghost" id="dv-show">답변 예시 보기</button><div id="dv-compare" hidden>'+(i.say?'<div class="deep-say">'+esc(i.say)+'</div>':'')+'<details'+(i.say?'':' open')+'><summary>자세한 사실</summary>'+i.facts.map(function(f){return '<p><b>'+esc(f[0])+'</b> '+esc(f[1])+'</p>'}).join('')+'</details></div><p style="margin-top:14px">지금 이 질문을 받는다면?</p><div class="deep-rate">'+RATE.map(function(r,n){return '<button class="btn ghost'+(a.rating===r[0]?' on':'')+'" data-rate="'+n+'"'+(a.rating===r[0]?' aria-pressed="true"':'')+'>'+r[1]+'</button>'}).join('')+'</div><p id="dv-rated" role="status" class="small muted">'+(a.rating?'지난 평가: '+RATE.filter(function(r){return r[0]===a.rating}).map(function(r){return r[1]})[0]:'')+'</p><label>다음에 고칠 점<textarea class="field" id="dv-note" rows="2" maxlength="20000">'+esc(a.note)+'</textarea></label><div class="row" style="margin-top:10px"><a class="btn" id="dv-next" href="#/deep">목록으로</a></div></section>';
+  $('#app').innerHTML=h;CS_FIG.bind($('#app'));tails(i);later(i);
+  $('#dv-answer').oninput=function(){put(i,0,{answer:this.value})};$('#dv-note').oninput=function(){put(i,0,{note:this.value})};
+  $('#dv-show').onclick=function(){var c=$('#dv-compare');c.hidden=!c.hidden;this.textContent=c.hidden?'답변 예시 보기':'답변 예시 접기'};
+  $('#dv-clock').onclick=function(){var b=this,o=$('#dv-time');if(tick){clearInterval(tick);tick=null;b.textContent='1분 재기';return}var end=Date.now()+60000;b.textContent='멈추기';o.textContent='60초';tick=setInterval(function(){var left=Math.ceil((end-Date.now())/1000);o.textContent=left>0?left+'초':'1분이 지났어요';if(left<=0){clearInterval(tick);tick=null;b.textContent='1분 재기'}},250)};
+  $('#dv-rec').onclick=async function(){var b=this,o=$('#dv-audio');b.disabled=true;
+   if(rec){var r=rec;rec=null;var blob=await r.stop();if(mine!==turn)return;b.disabled=false;b.textContent='다시 녹음';if(!blob){o.textContent='녹음된 소리가 없어요.';return}if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);var p=document.createElement('audio');p.controls=true;p.src=url;p.style.maxWidth='100%';o.replaceChildren(p);return}
+   var now=createInterviewRecorder(window),ok=false;rec=now;try{ok=await now.start()}catch(_){}
+   if(mine!==turn){now.stop();return}b.disabled=false;if(ok){b.textContent='녹음 끝내기';o.textContent='녹음 중이에요. 저장되지는 않아요.'}else{rec=null;o.textContent='마이크를 쓸 수 없어요. 글로 연습해도 괜찮아요.'}};
+  $$('[data-rate]').forEach(function(b){b.onclick=function(){var r=RATE[Number(b.dataset.rate)];put(i,0,{rating:r[0]});CAREER_PLUS.grade('def:'+key(i,0),r!==RATE[0]);$$('[data-rate]').forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});$('#dv-rated').textContent='저장했어요. '+r[2]+'.';later(i)}});
+ }
+ function later(i){var n=next(i.id),a=$('#dv-next');a.href=n&&got(i).rating?'#/deep/'+n.id:'#/deep';a.textContent=n&&got(i).rating?'다음 질문':'목록으로'}
+ /* 꼬리 질문은 한 번에 하나씩: 답을 보거나 적은 뒤에 다음 것이 열림 */
+ function tails(i){var box=$('#dv-tails');if(!box)return;var open=1;i.tail.forEach(function(_,n){if(got(i,n+1).answer)open=Math.max(open,n+2)});
+  function draw(){var n=Math.min(open,i.tail.length);while(box.children.length<n)box.append(one(box.children.length))}
+  function one(n){var t=i.tail[n],d=document.createElement('div');d.className='deep-tail';d.innerHTML='<p class="deep-q">'+(n+1)+'. '+esc(t.q)+'</p><textarea class="field" rows="2" maxlength="20000" aria-label="꼬리 질문 '+(n+1)+' 답변">'+esc(got(i,n+1).answer)+'</textarea><div class="row" style="margin-top:8px"><button class="btn ghost sm" data-hint>답 예시</button>'+(n<i.tail.length-1?'<button class="btn sm" data-more>다음 꼬리 질문</button>':'')+'</div><div class="deep-say" hidden>'+esc(t.a)+'</div>';
+   d.querySelector('textarea').oninput=function(){put(i,n+1,{answer:this.value})};d.querySelector('[data-hint]').onclick=function(){var s=d.querySelector('.deep-say');s.hidden=!s.hidden};
+   var m=d.querySelector('[data-more]');if(m){if(n+1<open)m.hidden=true;m.onclick=function(){m.hidden=true;open=n+2;draw();box.lastElementChild.querySelector('textarea').focus()}}return d}
+  draw()}
+ window.addEventListener('pagehide',stop);
+ return {view:view,stop:stop,of:of,items:all,next:next};
+})();
