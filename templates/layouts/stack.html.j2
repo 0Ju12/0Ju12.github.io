@@ -55,7 +55,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ profile.name }} — {{ profile.title }}</title>
-{{ h.meta(profile.name ~ ' — ' ~ profile.title, profile.headline, ('en.html' if en else 'onepage.html'), '', en) }}
+{{ h.meta(profile.name ~ ' — ' ~ profile.title, profile.headline, ('en.html' if en else ''), '', en) }}
 {% set ld = {'@context': 'https://schema.org', '@type': 'Person', 'name': profile.name, 'alternateName': profile.name_en, 'jobTitle': profile.title, 'description': profile.headline, 'url': 'https://0ju12.github.io/' ~ ('en.html' if en else ''), 'image': 'https://0ju12.github.io/assets/photos/profile.jpg', 'sameAs': (profile.links or [])|map(attribute='url')|list, 'alumniOf': (education or [])|map(attribute='school')|unique|list} %}<script type="application/ld+json">{{ ld|tojson }}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="assets/vendor/pretendard/pretendardvariable-dynamic-subset.css">
@@ -504,6 +504,17 @@ body.role-data .th,body.role-data .th-tabs button{order:var(--o-data,9)}body.rol
 .dp-q a i{font-style:normal;color:var(--faint)}
 @media (max-width:900px){.dp-q span{border-right:0;padding-right:4px}.dp-grid{grid-template-columns:1fr}.flow{grid-template-columns:1fr;gap:6px}.flow-l{padding-top:0}
   .flow ol{grid-auto-flow:row;grid-auto-columns:auto;gap:16px}.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-15px;transform:translateX(-50%)}}
+
+/* ── 3D 관제실 창: 첫 화면에 떠 있는 작은 창, 누르면 팝업(_room_popup.j2) ── */
+.roomwin{display:block;min-width:0;border-radius:18px;overflow:hidden;background:#0d1216;color:#e9eef2;box-shadow:0 0 0 1px #26313a,0 30px 70px -28px rgba(12,28,48,.7);transition:transform .25s,box-shadow .25s}
+.roomwin:hover{transform:translateY(-4px);box-shadow:0 0 0 1px #3d5566,0 40px 80px -26px rgba(20,70,130,.75)}.roomwin:focus-visible{outline:3px solid #5b6cff;outline-offset:3px}
+.rw-bar{display:flex;align-items:center;gap:6px;height:38px;padding:0 14px;background:#161d23}.rw-bar i{width:9px;height:9px;border-radius:50%;background:#38454f}.rw-bar b{margin-left:8px;font-size:13px}
+.rw-pic{position:relative;display:block}.rw-pic img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover}
+.rw-go{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:10px 20px;border-radius:999px;background:#f2a33c;color:#1a1206;font-size:14.5px;font-weight:800;white-space:nowrap}
+.rw-t{display:block;padding:13px 16px 15px;font-size:13.5px;line-height:1.5;color:#a9b6bf}
+@media(min-width:1040px){.rw-b{display:none}.hero:has(.roomwin){grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:48px;align-items:center}}
+@media(max-width:1039px){.hero:has(.roomwin){gap:30px}.roomwin{max-width:560px}}
+@media(prefers-reduced-motion:reduce){.roomwin,.roomwin:hover{transition:none;transform:none}}
 </style>
 </head>
 <body class="role-all">
@@ -517,11 +528,12 @@ body.role-data .th,body.role-data .th-tabs button{order:var(--o-data,9)}body.rol
       {% set RV = {} if en else (role_variants or {}) %}
       <p class="rv rv-all lede">{{ T.intro }}</p>
       {% for k, rv in RV.items() %}<p class="rv rv-{{ k }} rolehead"><b>{{ rv.headline }}</b><small>{{ T.role_note }}</small></p>{% endfor %}
-      <div class="cta"><a class="btn pri" href="#work">{{ T.see }}</a><a class="btn" id="resume-btn" href="resume-1page.pdf" data-all="resume-1page.pdf"{% for k in RV %} data-{{ k }}="resume-{{ k }}.pdf"{% endfor %} download>{{ T.resume }}</a><a class="btn" href="portfolio.pdf" download>{{ 'Portfolio PDF' if en else '포트폴리오 PDF' }}</a>{% for l in profile.links if 'github' in l.label|lower %}<a class="btn" href="{{ l.url }}" target="_blank" rel="noopener">{{ p.icon('github', 16) }} GitHub</a>{% endfor %}{% if not en %}<a class="btn" href="index.html">3D 관제실로 보기</a>{% endif %}</div>
+      <div class="cta"><a class="btn pri" href="#work">{{ T.see }}</a><a class="btn" id="resume-btn" href="resume-1page.pdf" data-all="resume-1page.pdf"{% for k in RV %} data-{{ k }}="resume-{{ k }}.pdf"{% endfor %} download>{{ T.resume }}</a><a class="btn" href="portfolio.pdf" download>{{ 'Portfolio PDF' if en else '포트폴리오 PDF' }}</a>{% for l in profile.links if 'github' in l.label|lower %}<a class="btn" href="{{ l.url }}" target="_blank" rel="noopener">{{ p.icon('github', 16) }} GitHub</a>{% endfor %}{% if not en %}<a class="btn rw-b" href="room.html" data-room="" aria-haspopup="dialog">3D 관제실</a>{% endif %}</div>
       {% set av = profile.availability or {} %}
       <div class="avail">{% if av.role %}<span><b>{{ T.want }}</b>{{ av.role }}</span>{% endif %}{% if av.location %}<span><b>{{ T.loc }}</b>{{ av.location }}</span>{% endif %}{% if av.start %}<span><b>{{ T.start }}</b>{{ av.start }}</span>{% endif %}</div>
       {% set LV = (showcase or {}).live or [] %}{% if LV %}<div class="live"><span class="live-h"><i></i>{{ 'Live dashboards · refreshed daily' if en else '운영 중인 대시보드 · 일일 갱신' }}</span>{% for l in LV %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label_en if en and l.label_en else l.label }}<i aria-hidden="true">↗</i></a>{% endfor %}</div>{% endif %}
     </div>
+    {% if not en %}<a class="roomwin" href="room.html" data-room="" aria-haspopup="dialog"><span class="rw-bar"><i></i><i></i><i></i><b>3D 관제실</b></span><span class="rw-pic"><img src="control/card.webp" width="960" height="600" alt="프로젝트가 벽 화면에 켜진 관제실과 지구본, 네오"><span class="rw-go">눌러서 열기</span></span><span class="rw-t">프로젝트를 벽 화면과 지구본으로 둘러봅니다</span></a>{% endif %}
   </header>
 
   {% include "_showcase.j2" %}
@@ -569,6 +581,7 @@ body.role-data .th,body.role-data .th-tabs button{order:var(--o-data,9)}body.rol
 <div class="evp" id="evp" role="dialog" aria-modal="false" aria-labelledby="evt" hidden><div class="evh"><span id="evt"></span><button type="button" id="evx" aria-label="{{ T.close }}">✕</button></div><ul id="evl"></ul></div>
 {% set ro = {} %}{% for k, rv in (RV or {}).items() %}{% set _ = ro.update({k: rv.order}) %}{% endfor %}<script type="application/json" id="rv-data">{{ ro|tojson }}</script>
 {% include "_ask.j2" %}
+{% if not en %}{% include "_room_popup.j2" %}{% endif %}
 {{ p.theme_script() }}
 <script>
 (function(){

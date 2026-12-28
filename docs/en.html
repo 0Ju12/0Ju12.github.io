@@ -508,11 +508,22 @@ body.role-data .th,body.role-data .th-tabs button{order:var(--o-data,9)}body.rol
 .dp-q a i{font-style:normal;color:var(--faint)}
 @media (max-width:900px){.dp-q span{border-right:0;padding-right:4px}.dp-grid{grid-template-columns:1fr}.flow{grid-template-columns:1fr;gap:6px}.flow-l{padding-top:0}
   .flow ol{grid-auto-flow:row;grid-auto-columns:auto;gap:16px}.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-15px;transform:translateX(-50%)}}
+
+/* ── 3D 관제실 창: 첫 화면에 떠 있는 작은 창, 누르면 팝업(_room_popup.j2) ── */
+.roomwin{display:block;min-width:0;border-radius:18px;overflow:hidden;background:#0d1216;color:#e9eef2;box-shadow:0 0 0 1px #26313a,0 30px 70px -28px rgba(12,28,48,.7);transition:transform .25s,box-shadow .25s}
+.roomwin:hover{transform:translateY(-4px);box-shadow:0 0 0 1px #3d5566,0 40px 80px -26px rgba(20,70,130,.75)}.roomwin:focus-visible{outline:3px solid #5b6cff;outline-offset:3px}
+.rw-bar{display:flex;align-items:center;gap:6px;height:38px;padding:0 14px;background:#161d23}.rw-bar i{width:9px;height:9px;border-radius:50%;background:#38454f}.rw-bar b{margin-left:8px;font-size:13px}
+.rw-pic{position:relative;display:block}.rw-pic img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover}
+.rw-go{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:10px 20px;border-radius:999px;background:#f2a33c;color:#1a1206;font-size:14.5px;font-weight:800;white-space:nowrap}
+.rw-t{display:block;padding:13px 16px 15px;font-size:13.5px;line-height:1.5;color:#a9b6bf}
+@media(min-width:1040px){.rw-b{display:none}.hero:has(.roomwin){grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:48px;align-items:center}}
+@media(max-width:1039px){.hero:has(.roomwin){gap:30px}.roomwin{max-width:560px}}
+@media(prefers-reduced-motion:reduce){.roomwin,.roomwin:hover{transition:none;transform:none}}
 </style>
 <style data-wrapfix>:where(html:lang(ko)) :where(body){word-break:keep-all;overflow-wrap:anywhere}:where(body){text-wrap-style:pretty}:where(h1,h2,h3,h4,h5,h6,figcaption,summary,dt,th,caption){text-wrap-style:balance}:where(pre,code,kbd,samp,textarea,input){word-break:normal;text-wrap-style:auto}:where(td,th){overflow-wrap:break-word}</style></head>
 <body class="role-all">
 <nav class="top" aria-label="menu"><a class="me" href="#top"><img class="avatar" src="assets/photos/profile.jpg" alt="Young-Ju Lee Profile photo">
-Young-Ju Lee</a><a class="n" href="#work">Projects</a><a class="n" href="#ai-work">AI</a><a class="n" href="#about">Background</a><a class="n" href="#map">Map</a><a href="onepage.html" hreflang="ko">KO</a></nav>
+Young-Ju Lee</a><a class="n" href="#work">Projects</a><a class="n" href="#ai-work">AI</a><a class="n" href="#about">Background</a><a class="n" href="#map">Map</a><a href="index.html" hreflang="ko">KO</a></nav>
 
 <div class="w" id="top">
   <header class="hero">
