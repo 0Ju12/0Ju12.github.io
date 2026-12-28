@@ -1,6 +1,6 @@
 // Made-up records in the shape phone_bridge.py, phone_desk.py and career_briefing.py write. Nothing here is anyone's real data.
 const iso = ms => new Date(ms).toISOString().replace('.000Z', '+00:00');
-export function records(now = Date.now(), { on = true, seen = 40, lab = 'idle' } = {}) {
+export function records(now = Date.now(), { on = true, seen = 40, lab = 'idle', files = false } = {}) {
   const at = min => iso(Math.floor((now - min * 60000) / 1000) * 1000), db = min => at(min).slice(0, 19).replace('T', ' ');
   const kst = min => new Date(now - min * 60000 + 9 * 3600e3).toISOString().slice(0, 10), later = d => kst(-d * 1440);
   const today = kst(0), sha = 'a'.repeat(40);
@@ -10,7 +10,7 @@ export function records(now = Date.now(), { on = true, seen = 40, lab = 'idle' }
   const flow = Array.from({ length: 7 }, (_, i) => ({ day: kst((6 - i) * 1440), found: i * 2, done: i > 3 ? 1 : 0 }));
   const source = (id, name, ok) => ({ fresh: ok, label: ok ? '최근 전체 성공' : '부분 수집', last_attempt: at(180), last_success: ok ? at(180) : null, name, retry_at: null, source: id });
   const state = {
-    v: 1, capabilities: { auto_route: true, quota_wait: true },
+    v: 1, capabilities: { auto_route: true, quota_wait: true, ...(files ? { files: true } : {}) },
     home: { today, upcoming: [{ name: '예시전력', role: '데이터 엔지니어', due: later(2), stage: '서류' }, { name: '샘플에너지', role: '분석', due: later(9), stage: '지원 예정' }], week: 6, due: 3, goals: ['상반기 데이터 엔지니어 입사'], events: [{ title: '모의 면접 모임', day: later(1), time: '19:00' }], open: 2,
       daily_briefing: { v: 1, day: today, due: 0, career: { status: 'current', confirmed: 4, fallback: 0, generated_at: at(240), items: [], salary_unknown: 2, urgent: 1, preferred: 1, untracked: 5, negotiable: 0, read_state: 'not_tracked' },
         research: { created_at: null, day: null, items: [], queue: { new_24h: 3, pending: 5, ready: 0, updated: at(12) }, schedule_enabled: false, sources: [source('github', 'GitHub', false), source('youtube', 'YouTube', true), source('inbox', '실험 후보함', true)], status: 'not_enabled' },
@@ -39,6 +39,9 @@ export function records(now = Date.now(), { on = true, seen = 40, lab = 'idle' }
   const search = { v: 1, all: true, items: [{ k: '업무', id: 41, t: '이번 주 배운 것 요약', x: '윈도우 함수와 누적 합계를 다시 정리했어요.', d: today }, { k: '위키', id: 'w1', t: '재실행해도 안전한 적재', x: '같은 날짜를 두 번 넣어도 결과가 같아야 해요.', d: kst(1440 * 40) }, { k: '메모', id: 'n1', t: '포트폴리오 그림 순서', x: '관제실 다음에 연구를 둔다.', d: today }] };
   const career = { v: 1, generated_at: at(240), policy: { min_annual_krw: 9000000, preferred_annual_krw: 10000000 }, postings: [1, 2, 3, 4, 5].map(i => ({ ...post(i), id: String(i), status: 'open', eligible: true, salary_basis: i === 3 ? 'unknown' : 'fixed_annual', salary_min_krw: 10000000 })) };
   const results = Object.fromEntries(jobs.map(j => [j.id, { ...j, task: j.task + '\n표와 근거를 함께 보여 주세요.', cut: false, result: j.state === 'done' ? '## 결론\n재실행해도 **중복이 생기지 않게** 하려면 키를 먼저 정해요.\n\n- 날짜별로 지우고 다시 넣기\n- 키로 덮어쓰기\n\n```\nmerge into t using s on t.id = s.id when matched then update set v = s.v when not matched then insert values (s.id, s.v)\n```' : '' }]));
+  if (files) results[41] = { ...results[41], parent_ok: true, files: [
+    { id: 7, kind: 'pptx', name: '이번 주 배운 것.pptx', size: 84210, outline: ['같은 자료를 두 번 넣어도 줄 수는 그대로였습니다', '세 숫자로 보는 한 주', '자료가 점수가 되기까지'] },
+    { id: 8, kind: 'xlsx', name: '공부 시간.xlsx', size: 9530, outline: ['공부 시간 (7줄)'] }] };
   return { state, desk, search, career, results, waiting: [], handed: { 'hw-20260101-sample-request': { v: 1, id: 'hw-20260101-sample-request', title: '공고 요약을 표로 정리', text: '이번 주 공고를 표로 정리해 주세요.\n마감이 가까운 순서로요.', mode: 'auto', web: false } } };
 }
 function usageRecord(now) {

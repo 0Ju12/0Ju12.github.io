@@ -2,12 +2,13 @@
 // /<case>/neo/ is the page, /<case>/api/ its GitHub. Only the address of the API and the page's own policy are changed on the way.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { extname, join, normalize } from 'node:path';
 import { records } from './neo-phone-fixture.mjs';
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.json': 'application/json' };
 export const CASES = {
-  normal: {}, period: {}, busy: { lab: 'busy' }, oldpc: { lab: 'old' }, off: { on: false, seen: 7200 }, lost: { seen: 3000 }, empty: { missing: true }, nodesk: { nodesk: true }, slow: { wait: 2500 },
+  normal: {}, files: { files: true }, slowfiles: { files: true, blobFail: true }, period: {}, busy: { lab: 'busy' }, oldpc: { lab: 'old' }, off: { on: false, seen: 7200 }, lost: { seen: 3000 }, empty: { missing: true }, nodesk: { nodesk: true }, slow: { wait: 2500 },
   expired: { fail: 401, after: 14 }, dropped: { fail: 502, after: 14 }, badkey: { fail: 401 }, blocked: { fail: 403 }, down: { fail: 502 }, public: { public: true },
 };
 export function serve(root, port = 0) {
@@ -24,8 +25,14 @@ export function serve(root, port = 0) {
       if (how.wait) await new Promise(r => setTimeout(r, how.wait));
       if (how.fail && box.calls.length > (how.after || 0)) return send(how.fail, { message: 'no' });
       if (!tail) return send(200, { private: !how.public, permissions: { push: true } });
+      if (tail.startsWith('git/')) {                                        // files from the phone: blobs, a tree, a commit, a branch
+        const sent = body ? JSON.parse(body) : {};
+        if (tail === 'git/blobs') { const raw = Buffer.from(sent.content, 'base64'); (box.blobs ||= []).push(raw); if (how.blobFail && box.blobs.length === 1) return send(502, {}); return send(201, { sha: createHash('sha1').update(`blob ${raw.length}\0`).update(raw).digest('hex') }); }
+        if (tail === 'git/refs') { (box.refs ||= []).push(sent.ref); return send(201, {}); }
+        return send(201, { sha: 'c'.repeat(40) });
+      }
       const data = records(Date.now(), how), file = decodeURIComponent(tail.replace('contents/', ''));
-      if (req.method === 'PUT') { box.put.push(file); if (file.startsWith('requests/period-')) (box.periods ||= []).push(JSON.parse(Buffer.from(JSON.parse(body).content, 'base64'))); return send(201, {}); }
+      if (req.method === 'PUT') { box.put.push(file); (box.sent ||= []).push(JSON.parse(Buffer.from(JSON.parse(body).content, 'base64'))); if (file.startsWith('requests/period-')) (box.periods ||= []).push(JSON.parse(Buffer.from(JSON.parse(body).content, 'base64'))); return send(201, {}); }
       if (file === 'requests') return send(200, box.put.map(f => ({ type: 'file', name: f.split('/').pop() })));
       if (how.missing) return send(404, {});
       if (ref === 'state') {
@@ -34,6 +41,7 @@ export function serve(root, port = 0) {
         for (const p of box.periods || []) if (p.looks > 1 && data.desk.collect && p.source === 'youtube') data.desk.collect.youtube.choice = p.days ? { days: p.days } : { start: p.start, end: p.end };
         if (file === 'desk.json') return how.nodesk ? send(404, {}) : send(200, data.desk);
         if (file === 'search.json') return send(200, data.search);
+        if (/^files\/\d+\.(pptx|docx|xlsx)$/.test(file)) return file.startsWith('files/7.') ? send(200, Buffer.from('PK made-up file'), 'application/octet-stream') : send(404, {});
         const job = file.match(/^jobs\/(\d+)\.json$/); if (job && data.results[job[1]]) return send(200, data.results[job[1]]);
       }
       if (ref === 'career-briefing') return send(200, data.career);

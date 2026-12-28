@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- This page is public and holds nothing private. Scripts and styles come from here only, and the only
      address it can talk to is the GitHub API. Looks live in neo.css and look.js. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://api.github.com; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; manifest-src 'self'; connect-src 'self' https://api.github.com; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
@@ -87,14 +87,34 @@
       <h2 id="job-title"></h2>
       <p id="job-meta" class="muted"></p>
       <details class="fold"><summary>요청 내용</summary><p id="job-task" class="plain"></p></details>
+      <ul id="job-files" class="made" aria-label="네오가 만든 파일" hidden></ul>
       <article id="job-result"></article>
       <p class="buttons"><button type="button" id="job-copy" hidden>결과 복사</button><button type="button" id="job-again" class="quiet" hidden>다시 맡기기</button></p>
+      <form id="job-change" hidden><label for="change">고쳐 달라고 하기</label><textarea id="change" rows="3" maxlength="12000" placeholder="예: 둘째 장을 그래프로 바꾸고 제목을 짧게 해 줘"></textarea><button id="change-send" class="quiet">새 버전 부탁하기</button><p id="change-note" class="note" role="status"></p></form>
     </section>
     <section id="view-ask" hidden>
       <p class="alert" id="ask-stuck" hidden></p>
       <form id="ask-form">
         <label for="task">무엇을 할까요?</label>
         <textarea id="task" rows="6" maxlength="12000" placeholder="예: 어제 모은 공고를 마감 순서로 정리해 줘" required></textarea>
+        <div id="files-box" class="files-box" hidden>
+          <div class="pickers">
+            <label class="picker"><input type="file" id="photos" accept="image/*" multiple><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.500h4L9.500 5h5L16 7.500h4v11.500H4zM12 16.500a3.700 3.700 0 1 0 0-7.400 3.700 3.700 0 0 0 0 7.400"/></svg>사진 붙이기</label>
+            <label class="picker"><input type="file" id="docs" accept=".pdf,.xlsx,.pptx,.docx,.hwpx,.txt,.md,.csv,.tsv,.json,.sql,.py,.log" multiple><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500h8l4.500 4.500v12.500H6zM14 3.500V8h4.500M9 12.500h6M9 16h6"/></svg>문서 붙이기</label>
+          </div>
+          <ul id="files" class="files" aria-label="붙인 파일"></ul>
+          <p id="files-note" class="note" role="status"></p>
+          <p id="files-way" class="way" hidden>보내면 내 비공개 저장소(neo-data)를 거쳐 PC로 가요. PC가 받으면 저장소의 파일은 지워요. 일할 때 PC의 ChatGPT나 Claude가 내용을 읽으니, 신분증이나 계좌처럼 보이면 안 되는 것은 가리고 붙여 주세요.</p>
+        </div>
+        <p id="files-old" class="muted" hidden>사진과 문서 붙이기는 PC의 네오를 새 버전으로 바꾸면 열려요.</p>
+        <div id="make-box" class="make-box" hidden><label for="make">결과 받기</label>
+        <select id="make">
+          <option value="">요청을 보고 네오가 정하기</option>
+          <option value="pptx">발표 자료 (PowerPoint)</option>
+          <option value="docx">Word 문서</option>
+          <option value="xlsx">Excel 표</option>
+          <option value="none">파일 없이 글로만</option>
+        </select></div>
         <label for="mode">처리 방식</label>
         <select id="mode">
           <option value="debate">토론 (Claude와 ChatGPT가 서로 검토)</option>
@@ -104,6 +124,7 @@
           <option value="gemini">Gemini가 바로 답하기</option>
           <option value="pair">협업 (초안과 검토)</option>
           <option value="research">리서치 (웹 조사와 출처 확인)</option>
+          <option value="analyze" disabled>데이터 분석 (엑셀이나 CSV를 붙였을 때)</option>
         </select>
         <label class="check"><input type="checkbox" id="web"> 웹 검색도 쓰기</label>
         <button id="send">네오에게 보내기</button>
