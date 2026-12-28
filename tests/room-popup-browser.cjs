@@ -13,9 +13,9 @@ const server=http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(n
   await p.locator('.roomwin').scrollIntoViewIfNeeded();const y=await p.evaluate(()=>scrollY);
   await p.click('.roomwin');let f=await inner();ok(url()==='#room','address');
   await f.locator('#gauge button',{hasText:'네오'}).click();await f.waitForFunction(()=>location.hash==='#neo');await f.locator('.more').click();await f.waitForFunction(()=>document.querySelector('#sheet').classList.contains('on'));
-  await p.goBack();await f.waitForFunction(()=>!document.querySelector('#sheet').classList.contains('on'));ok(await isOpen()&&await inHash(f)==='#neo',name+': back closes one layer');
+  await p.evaluate(()=>history.back());await f.waitForFunction(()=>!document.querySelector('#sheet').classList.contains('on'));ok(await isOpen()&&await inHash(f)==='#neo',name+': back closes one layer');
   await p.click('#room-x');await closed();ok(url()===''&&Math.abs(await p.evaluate(()=>scrollY)-y)<3,name+': close returns to the same place');
-  await p.click('.roomwin');f=await inner();await p.goBack();await closed();ok(url()==='',name+': back closes the popup');
+  await p.click('.roomwin');f=await inner();await p.evaluate(()=>history.back());await closed();ok(url()==='',name+': back closes the popup');
   await p.click('.roomwin');f=await inner();await f.locator('#gauge button',{hasText:'지구본'}).click();await f.waitForSelector('#globe.on iframe');await f.locator('#globe [data-shut]').click();await f.waitForFunction(()=>!document.querySelector('#globe').classList.contains('on'));
   await f.locator('body').press('Escape');await closed();ok(url()==='',name+': escape');
   await p.goto(base+'#neo-more');f=await inner();ok(await inHash(f)==='#neo-more',name+': old address opens its screen');await p.click('#room-x');await closed();
@@ -23,7 +23,7 @@ const server=http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(n
   await f.locator('#all a',{hasText:'포트폴리오 첫 화면'}).click();await closed();ok(!/room/.test(p.url()),name+': portfolio link closes');
   await p.goto(base+'onepage.html?role=ai#work');await p.waitForSelector('body.role-ai');ok(/\/\?role=ai#work$/.test(p.url())&&!await isOpen(),name+': one-page address');
   await p.goto(base+'#room');f=await inner();await f.locator('#gauge button',{hasText:'네오'}).click();await f.waitForFunction(()=>location.hash==='#neo');await f.locator('.more').click();await f.locator('#sheet a',{hasText:'구조와 자세한 과정'}).click();await p.waitForURL(/projects\/neo\.html$/);
-  await p.goBack();f=await inner();ok(/^#neo/.test(await inHash(f)),name+': coming back from a project');await p.click('#room-x');await closed();
+  await p.evaluate(()=>history.back());f=await inner();ok(/^#neo/.test(await inHash(f)),name+': coming back from a project');await p.click('#room-x');await closed();
   await p.goto(base+'room.html');await p.waitForSelector('#gauge button');ok(await p.locator('#home').isVisible(),name+': room opens alone');
   assert.deepEqual(errs,[],name);await c.close();
  }
