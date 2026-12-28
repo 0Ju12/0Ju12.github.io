@@ -18,7 +18,7 @@ class LearningTest(unittest.TestCase):
   for ids in data['selected_cases'].values():
    for i in ids:self.assertIn(i,data['project_lookup'])
   self.assertIn('heritage',data['project_lookup']);self.assertIn('vqa',data['project_lookup'])
-  self.assertNotIn('ssafy-16',data['project_lookup'])   # 관통 프로젝트는 비공개
+  self.assertNotIn('ssafy-16',data['project_lookup'])   # 비공개 프로젝트
   env=Environment(loader=FileSystemLoader(ROOT/'templates'))
   for i in ['heritage','vqa','hankki','adult-lab','neo']:
    html=env.get_template('project.html.j2').render(sp=data['project_lookup'][i],group={},prev=None,next=None,related=[],en=False,**data)

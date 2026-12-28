@@ -105,7 +105,7 @@ sectors:
       url: https://lgcnscamp.kr/
     - label: AM INSPIRE CAMP 8기 신청 페이지 (운영사 · 이벤터스)
       url: https://event-us.kr/axcamp/event/141116
-    fit: 관통 7 FastAPI 프록시, 국보 RAG 가이드가 AX/DX 모집 분야와 직접 맞습니다.
+    fit: SSAFY 프로젝트의 FastAPI 서버, 국보 RAG 가이드가 AX/DX 모집 분야와 직접 맞습니다.
     talent:
       kw:
       - 'LG Way: 고객가치 창조 · 인간존중'
@@ -154,7 +154,7 @@ sectors:
       url: https://news.samsung.com/kr/%EC%82%BC%EC%84%B1-2026%EB%85%84-%ED%95%98%EB%B0%98%EA%B8%B0-%EC%82%BC%EC%84%B1%EC%A7%81%EB%AC%B4%EC%A0%81%EC%84%B1%EA%B2%80%EC%82%ACgsat-%EC%8B%A4%EC%8B%9C
     - label: 삼성 GSAT 일정·후기 정리 (잡플래닛)
       url: https://www.jobplanet.co.kr/contents/news-8492
-    fit: SW 역량테스트 A형 준비가 그대로 연결됩니다. 데이터·AI 직무라면 관통 7 프록시, 국보 RAG를 기술 면접 사례로.
+    fit: SW 역량테스트 A형 준비가 그대로 연결됩니다. 데이터·AI 직무라면 SSAFY 프로젝트의 API 서버, 국보 RAG를 기술 면접 사례로.
     talent:
       kw:
       - 열정
@@ -170,7 +170,7 @@ sectors:
     consult:
       map:
       - 창의혁신 → LLM 판단을 코드로 검증하는 파이프라인
-      - 열정 → SSAFY 관통 프로젝트 7회 확장
+      - 열정 → SSAFY 프로젝트를 단계마다 넓혀 만든 경험
       - 인간미·도덕성 → 재현 가능한 제출(SHA-256 매니페스트)
       - 포트폴리오 근거 → 설비 센서 이상 탐지 (data-projects/sensor-anomaly)
       ask:
@@ -200,7 +200,7 @@ sectors:
       url: https://byline.network/2025/03/5-283/
     - label: 네이버웹툰 2027 상반기 채용연계형 인턴십 요약 (포털 요약)
       url: https://inthiswork.com/archives/420518
-    fit: CS(자료구조·OS·네트워크)와 코딩/CS 테스트를 함께 준비. 석사·관통 프로젝트를 '기술 선택 이유' 중심으로.
+    fit: CS(자료구조·OS·네트워크)와 코딩/CS 테스트를 함께 준비. 석사·SSAFY 프로젝트를 '기술 선택 이유' 중심으로.
     talent:
       kw:
       - 자율과 신뢰 기반의 일하는 문화
@@ -246,7 +246,7 @@ sectors:
       url: https://careers.kakao.com
     - label: 2026 카카오그룹 신입크루 공채 (서울대 공지)
       url: https://cse.snu.ac.kr/ko/community/notice/24218
-    fit: 관통 7(FastAPI·오류 처리·테스트 20개)이 2차 'API 구현'형과 직접 맞습니다.
+    fit: SSAFY 프로젝트(FastAPI·오류 처리·자동 테스트)가 2차 'API 구현'형과 직접 맞습니다.
     talent:
       kw:
       - 신뢰 · 충돌 · 헌신 (신충헌)
@@ -290,7 +290,7 @@ sectors:
       url: https://www.skcareers.com
     - label: 2026 하반기 SK AX 공고 (링커리어)
       url: https://linkareer.com/activity/355005
-    fit: AX·데이터 직무라면 관통 5·7 파이프라인과 국보 RAG가 바로 사례가 됩니다.
+    fit: AX·데이터 직무라면 SSAFY 프로젝트의 LLM 파이프라인과 국보 RAG가 바로 사례가 됩니다.
     talent:
       kw:
       - VWBE (자발적·의욕적 두뇌활용)
@@ -394,7 +394,7 @@ sectors:
       url: https://cse.snu.ac.kr/en/community/notice/25451
     - label: KT 채용 전형 정리 (잡플래닛)
       url: https://www.jobplanet.co.kr/contents/news-8430
-    fit: '''AI 활용 경험'' 문항에 관통 4~7(LLM 결과 코드 검증)이 정확히 맞습니다.'
+    fit: '''AI 활용 경험'' 문항에 SSAFY 프로젝트(LLM 결과 코드 검증)가 정확히 맞습니다.'
     talent:
       kw:
       - KT Professionalism (핵심가치 — 자소서 문항)
@@ -549,7 +549,7 @@ sectors:
       gap: 게임·클라우드 중심, 공채 규모 작음
     consult:
       map:
-      - 기술 인터뷰 → 프로젝트 코드 설명(관통 7 FastAPI 프록시)
+      - 기술 인터뷰 → 프로젝트 코드 설명(SSAFY 프로젝트의 FastAPI 서버)
       ask:
       - 프로젝트에서 가장 어려웠던 버그는?
       tip: 해커톤 참가로 채용 특전 노리기
@@ -748,7 +748,7 @@ sectors:
       url: https://view.asiae.co.kr/article/2026032314521266384
     - label: 하반기 신입행원 공채 · AI 협업면접 (청년일보, 언론)
       url: https://www.youthdaily.co.kr/mobile/article.html?no=226777
-    fit: '''AI 애플리케이션 엔지니어링'' 분야에 관통 7 Guardrail·모델 라우팅이 바로 맞습니다.'
+    fit: '''AI 애플리케이션 엔지니어링'' 분야에 SSAFY 프로젝트의 Guardrail·모델 라우팅이 바로 맞습니다.'
     talent:
       kw:
       - 신한WAY 2.0 — 금융으로 세상을 이롭게

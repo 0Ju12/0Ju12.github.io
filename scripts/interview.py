@@ -270,6 +270,7 @@ def build(env, data):
          "description": "내 프로젝트의 결정과 문제 해결을 그림과 꼬리 질문으로 연습하는 자료입니다."},
     ])
     app["study"] = getattr(study, "APP", None)
+    app["made"] = _private("study_made.json", ROOT / "content" / "private" / "study_made.json")   # 비공개 프로젝트 목록
     html = env.get_template("interview.html.j2").render(app=app, **data)
     html = html.replace("</head>", wrapfix.WRAP_CSS + "</head>", 1).replace("</body>", wrapfix.WRAP_JS + "</body>", 1)   # 한국어 줄바꿈
     study.put("index.html", html)

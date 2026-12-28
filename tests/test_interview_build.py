@@ -85,18 +85,17 @@ class CareerContentTest(unittest.TestCase):
     def test_essays_have_stable_ids_and_missing_facts_are_marked(self):
         from career_content import prepare_essays
         prep={'experiences':[], 'essays':[{'q':'우리 회사에 지원한 동기','g':'지원 동기'}, {'q':'갈등이 있었던 경험','g':'협업'}]}
-        rows=prepare_essays(prep)
-        self.assertIn('[회사명]', rows[0]['draft'])
-        self.assertIn('[확인 필요',rows[1]['draft'])
+        rows=prepare_essays(prep)                    # 열쇠가 없는 빌드: 초안은 비어 있고, 채울 자리임을 알림
+        self.assertTrue(all('[확인 필요' in r['draft'] for r in rows))
         prep['essays'].reverse()
         self.assertEqual(rows[0]['id'],prepare_essays(prep)[1]['id'])
-    def test_sealed_essay_drafts_override_public_drafts(self):
+    def test_sealed_essay_drafts_come_before_samples(self):
         import career_content
         prep={'experiences':[], 'essays':[{'q':'본인의 장점과 단점을 작성해 주십시오.','g':'가치관'}, {'q':'우리 회사에 지원한 동기','g':'지원 동기'}]}
-        with patch.object(career_content, '_private_essays', return_value=[{'match':'장점과 단점','draft':'잠근 초안'}]):
+        files={'essay_drafts.json':[{'match':'장점과 단점','draft':'잠근 초안'}], 'essay_samples.json':[{'match':'장점과 단점','draft':'예시'}, {'match':'지원한 동기','draft':'예시 동기'}]}
+        with patch.object(interview, '_private', side_effect=lambda name, path: files[name]):
             rows=career_content.prepare_essays(prep)
-        self.assertEqual(rows[0]['draft'],'잠근 초안')
-        self.assertIn('[회사명]', rows[1]['draft'])
+        self.assertEqual([r['draft'] for r in rows],['잠근 초안','예시 동기'])
     def test_every_deck_has_five_to_ten_minutes_and_sourced_figures(self):
         import yaml
         from career_content import rebuild_decks
@@ -104,7 +103,7 @@ class CareerContentTest(unittest.TestCase):
         data['case_notes']=yaml.safe_load((ROOT/'data/case_notes.yaml').read_text())
         variants=yaml.safe_load((ROOT/'data/resume_variants.yaml').read_text())
         rows=rebuild_decks(data,variants,interview._projects(data))
-        self.assertEqual(len(rows),15)   # 직무별 4개 + 프로젝트 11개(한끼·어른 연습장·네오 포함, 관통 비공개)
+        self.assertEqual(len(rows),15)   # 직무별 4개 + 프로젝트 11개(한끼·어른 연습장·네오 포함)
         for deck in rows:
             self.assertTrue(300<=deck['estimated_seconds']<=600,deck['id'])
             figures=[s for s in deck['slides'] if s.get('img')]
@@ -117,15 +116,10 @@ class CareerContentTest(unittest.TestCase):
         self.assertIn('BERTScore',str(next(d for d in rows if d['id']=='posco-pospeak')))
 
 class AuthoredCopyTest(unittest.TestCase):
-    def test_all_current_essay_prompts_have_distinct_authored_copy(self):
-        import yaml
-        from career_content import prepare_essays
-        prep=yaml.safe_load((ROOT/'data/prep.yaml').read_text())
-        rows=prepare_essays(prep)
-        self.assertEqual(len(rows),30)
-        self.assertEqual(len({r['draft'] for r in rows}),30)
-        self.assertTrue(all(len(r['draft'])>300 for r in rows))
-        self.assertIn('BERTScore',next(r for r in rows if '실패를 경험' in r['q'])['draft'])
+    def test_essay_text_is_only_in_sealed_files(self):
+        import career_copy
+        self.assertFalse(hasattr(career_copy,'ESSAYS'))
+        self.assertTrue((ROOT/'content/private_sealed/essay_samples_json.sealed.json').exists())
     def test_each_public_project_has_an_authored_storyboard(self):
         import yaml
         from career_copy import PROJECTS

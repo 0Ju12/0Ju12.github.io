@@ -330,18 +330,12 @@ function examResult(){
 }
 
 /* ---------- 만든 것 ---------- */
-var MADE=[
- ['Python · 관통 1','도서 데이터 분석','JSON 도서 데이터를 파싱해 집계·분류·정렬.','web','https://github.com/0Ju12/ssafy-thread/tree/main/01-python-data'],
- ['API · LLM · 관통 2','도서 수집 + AI 분류 파이프라인','알라딘 API 수집(페이지네이션·중복 제거) → LLM 분류 → gTTS 음성 변환.','ai','https://github.com/0Ju12/ssafy-thread/tree/main/02-api-llm-pipeline'],
- ['WEB · 관통 3','반응형 도서 커뮤니티 화면','Navbar·Carousel·Grid·Modal을 조합한 반응형 페이지.','web','https://github.com/0Ju12/ssafy-thread/tree/main/03-responsive-web'],
- ['Django · 관통 4','인증 + AI 도서 서비스','커스텀 User·오픈 리다이렉트 방어·AI 작가 정보/추천, 테스트 45개.','django','https://github.com/0Ju12/ssafy-thread/tree/main/04-django-auth-ai'],
- ['Data · LLM · 관통 5','댓글 수집·LLM 분석 파이프라인','Selenium 수집 → LLM 판단 → pandas 정제 → IQR → 증강·요약, 테스트 41개.','ai','https://github.com/0Ju12/ssafy-thread/tree/main/05-crawling-llm-pipeline'],
- ['DB · 관통 6','관계형 DB 설계','회원·도서·쓰레드·댓글 1:N, 팔로우·좋아요 M:N, 작성자 권한, 테스트 36개.','db','https://github.com/0Ju12/ssafy-thread/tree/main/06-relational-db'],
- ['FastAPI · AI · 관통 7','AI 프록시 서버','Django → FastAPI → GMS 분리, Guardrail fail-closed, 텍스트/이미지 라우팅·모델 등급 선택, 테스트 20개.','ai','https://github.com/0Ju12/ssafy-thread/tree/main/07-ai-proxy'],
+/* 비공개 프로젝트는 잠긴 묶음(study_made)에서 배포할 때만 앞에 붙음 */
+var MADE={{ (app.made or [])|tojson }}.concat([
  ['SQL · 데이터 · 개인','데이터 웨어하우스 (dbt·Airflow)','전력 수요·일사량·채용 공고로 질문 8개를 세우고 dbt 분석 표로 답함 (기온 모형·연휴·일사량 회귀·직무별 기술), 테스트 129개, 분석 대시보드.','db','https://github.com/0Ju12/data-projects/tree/main/warehouse'],
  ['Deep Learning','산불 확산 예측 U-LSTM','CNN 인코더–LSTM–디코더로 다음 시점 화선 예측.','ai','https://github.com/0Ju12/wildfire-spread-prediction'],
  ['Desktop Tool · 개인 개발','CaptureToPDF','강의 화면을 F8로 한 장씩 캡처해 북마크·OCR이 들어간 PDF로 묶는 데스크톱 도구.','','https://github.com/0Ju12/0ju12.github.io/tree/main/programs/capture-to-pdf']
-];
+]);
 
 
 /* 트랙 → 같은 주제의 면접 질문 · 이 트랙으로 만든 결과물 (예전 '만든 것' 탭을 트랙 안으로 옮김) */
@@ -384,7 +378,7 @@ var RELATED=[
   [/토큰 인증|Token ?Authentication|dj-rest-auth|401|403|권한|Permission|permission_classes/i,['vue_with_drf_2','vue_with_drf_3']],
   [/시간 ?복잡도|정렬|탐색|DFS|BFS|동적 계획|DP|그래프|최단 경로/i,['list1','graph_search','mst_shortest_path']]];
 /* 노트에는 없지만 직접 만든 결과물로 답할 수 있는 주제 → MADE 의 제목 */
-var RELATED_MADE=[[/ETL|ELT|멱등|데이터 품질|파이프라인|웨어하우스|dbt|Airflow/i,'데이터 웨어하우스 (dbt·Airflow)'],[/프롬프트 인젝션|가드레일|Guardrail|모델 등급|라우팅/i,'AI 프록시 서버']];
+var RELATED_MADE=[[/ETL|ELT|멱등|데이터 품질|파이프라인|웨어하우스|dbt|Airflow/i,'데이터 웨어하우스 (dbt·Airflow)']].concat(MADE.filter(function(m){return m[5]}).map(function(m){return [new RegExp(m[5],'i'),m[1]]}));
 function relNotes(q){var hit=[];RELATED.forEach(function(r){if(r[0].test(q.q))r[1].forEach(function(s){if(NOTE[s]&&hit.indexOf(s)<0)hit.push(s)})});return hit.slice(0,3)}
 function related(q){var hit=relNotes(q),ms=MADE.filter(function(m){return RELATED_MADE.some(function(r){return r[1]===m[1]&&r[0].test(q.q)})});
   if(!hit.length&&!ms.length)return '';
