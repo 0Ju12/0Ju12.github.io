@@ -50,6 +50,7 @@ export function hub(key, fetcher = (...a) => fetch(...a), isCurrent = () => true
   return {
     // Verify again on each operation, not just when the key was first entered.
     check,
+    repo: { check, call },                      // prep-store.js: the prep space lives in the same private repository
     state: () => privateRead('/contents/state.json?ref=state', { raw: true, none: null }),
     search: () => privateRead('/contents/search.json?ref=state', { raw: true, none: null }),
     desk: () => privateRead('/contents/desk.json?ref=state', { raw: true, none: null }),

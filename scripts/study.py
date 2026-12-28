@@ -12,7 +12,7 @@
 - 본문 검색 색인은 같은 키로 암호화해 docs/study/search.enc.json 에 (암호 없는 빌드엔 만들지 않음)
 - manifest.webmanifest · sw.js 로 홈 화면 설치·오프라인 사용
 """
-import base64, hashlib, html, io, json, os, re, shutil, tempfile, zipfile
+import base64, hashlib, hmac, html, io, json, os, re, shutil, tempfile, zipfile
 from pathlib import Path
 
 import wrapfix
@@ -173,11 +173,16 @@ class Locker:
     """같은 빌드의 모든 페이지를 한 키로 암호화(페이지마다 IV만 다름) → 한 번 연 탭에서는 다시 묻지 않음"""
     def __init__(self, env, password):
         self.env, self.password = env, password
-        self.salt = os.urandom(16)
+        # 고정된 값(공개해도 됨): 암호가 그대로면 열쇠도 그대로라, 한 번 연 네오가 다음 판도 암호 없이 옮겨 갈 수 있음
+        self.salt = base64.b64decode((ROOT / "keys" / "study_salt.txt").read_text().strip())
         if password:
             from cryptography.hazmat.primitives import hashes
             from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
             self.key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=self.salt, iterations=ITER).derive(password.encode())
+
+    def mark(self, raw):
+        """내용이 바뀌었는지만 알려 주는 표시. 열쇠 없이는 만들 수도, 내용을 맞혀 볼 수도 없음"""
+        return hmac.new(self.key, raw, "sha256").hexdigest()[:32]
 
     def page(self, title, inner_html, home, pwa=True):
         box = None
@@ -187,7 +192,7 @@ class Locker:
             e = lambda b: base64.b64encode(b).decode()
             import gzip   # 암호문은 압축이 안 되므로 암호화 전에 줄임 (브라우저가 DecompressionStream 으로 풂)
             raw = gzip.compress(inner_html.encode(), 9, mtime=0)
-            box = {"salt": e(self.salt), "iv": e(iv), "iter": ITER, "gz": 1, "ct": e(AESGCM(self.key).encrypt(iv, raw, None))}
+            box = {"salt": e(self.salt), "mark": self.mark(raw), "iv": e(iv), "iter": ITER, "gz": 1, "ct": e(AESGCM(self.key).encrypt(iv, raw, None))}
         root = "../" if home.startswith("../../") else ""
         return self.env.get_template("study_lock.html.j2").render(title=title, box=box, home=home, root=root, pwa=pwa)
 
@@ -196,9 +201,26 @@ class Locker:
         import gzip
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
         iv = os.urandom(12)
-        raw = gzip.compress(json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode(), 9)
+        raw = gzip.compress(json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode(), 9, mtime=0)
         e = lambda b: base64.b64encode(b).decode()
-        return {"iv": e(iv), "gz": 1, "ct": e(AESGCM(self.key).encrypt(iv, raw, None))}
+        return {"mark": self.mark(raw), "iv": e(iv), "gz": 1, "ct": e(AESGCM(self.key).encrypt(iv, raw, None))}
+
+
+def edition(out, release):
+    """네오가 옮겨 갈 잠긴 파일의 목록(이름: 바뀜 표시). 내용은 없음. 암호 없는 빌드에는 두지 않음"""
+    f = out / "edition.json"
+    if not (LOCKER and LOCKER.password):
+        f.unlink(missing_ok=True)
+        return
+    files = {}
+    for p in [out / "index.html", out / "lab" / "index.html", out / "search.enc.json", *sorted((out / "notes").glob("*.html"))]:
+        found = re.search(r'"mark": ?"([0-9a-f]{32})"', p.read_text(encoding="utf-8")) if p.exists() else None
+        if found:
+            files[p.relative_to(out).as_posix()] = found[1]
+    if not files:
+        f.unlink(missing_ok=True)
+        return
+    f.write_text(json.dumps(dict(release, salt=base64.b64encode(LOCKER.salt).decode(), files=files), ensure_ascii=False), encoding="utf-8")
 
 
 def pwa(out, slugs):

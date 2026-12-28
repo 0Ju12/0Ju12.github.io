@@ -5,7 +5,7 @@ import {briefing, today} from './career.js';
 import { drawNotes, sendNotes, forgetNotes, unsentNotes } from './notes.js';
 import { drawHaewon } from './haewon.js';
 import { drawSearch, drawDoc, giveSearch } from './search.js';
-import { drawRoom } from './practice.js';
+import { drawRoom, leavePrep } from './practice.js';
 import { presence } from './look.js';
 
 const LOOK = 20000;
@@ -45,6 +45,7 @@ async function loadKey() {
 async function forgetKey() {
   forgetNotes(); localStorage.removeItem(KEY); localStorage.removeItem(SENT);
   try { await store(keys => keys.clear()); } catch { /* nothing kept */ }
+  await leavePrep();
 }
 const sent = () => { try { return JSON.parse(localStorage.getItem(SENT)) || []; } catch { return []; } };
 
@@ -227,7 +228,7 @@ function show() {
     if (a.hash === '#' + ({ job: 'jobs', notes: 'home' }[name] || name)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   $('#foot').hidden = name !== 'home';
-  if (drawRoom(name === 'prep', true)) $('#view-prep').hidden = true;
+  if (drawRoom(name === 'prep', gate.repo)) $('#view-prep').hidden = true;
   if (name === 'search') $('#find').setAttribute('aria-current', 'page'); else $('#find').removeAttribute('aria-current');
   scrollTo(0, name === 'search' ? searchAt : 0);
   if (name === 'job') drawJob(id);
@@ -274,7 +275,7 @@ function setup(message = '') {
 // Without a key only 준비 works: its records are this browser's own.
 function alone() {
   const prep = view() === 'prep';
-  drawRoom(prep, false); $('#setup').hidden = prep; $('#tabs').hidden = !prep;
+  drawRoom(prep, null); $('#setup').hidden = prep; $('#tabs').hidden = !prep;
   if (prep) for (const a of document.querySelectorAll('#tabs a')) { if (a.hash === '#prep') a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
 }
 function enter(key) {

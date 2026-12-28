@@ -606,7 +606,7 @@ def main():
     import wrapfix
     for f in DOCS.rglob("*.html"):
         rel = f.relative_to(DOCS)
-        if rel.parts[0] in ("study", "private", "interview", "neo") or f.name.startswith(("resume", "cv")):
+        if rel.parts[0] in ("study", "private", "interview", "neo", "prep") or f.name.startswith(("resume", "cv")):
             continue
         before = f.read_text(encoding="utf-8")
         after = wrapfix.polish_html(before, js=True)

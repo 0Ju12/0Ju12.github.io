@@ -189,3 +189,4 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line)}
 .starts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.starts a{display:flex;align-items:center;min-height:56px;padding:8px 14px;border-radius:10px;background:var(--panel);color:var(--text);font-weight:600;text-decoration:none}
 #practice-room{margin:0 -16px}#practice-frame{display:block;width:100%;height:calc(100vh - 176px - env(safe-area-inset-bottom));height:calc(100dvh - 176px - env(safe-area-inset-bottom));border:0}
 body.tool .top{display:none}body.tool{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+#prep-move{margin:0;padding:10px 0;color:var(--muted);font-size:14px}#prep-move[hidden]{display:none}

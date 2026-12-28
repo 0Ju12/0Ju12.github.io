@@ -108,11 +108,12 @@ function notes(track){
 }
 
 /* ---------- 본문 검색 (암호화된 색인을 같은 키로 풀어 이 브라우저 안에서만 검색) ---------- */
-var IDX=null,idxP=null;
+var IDX=null,idxP=null,IN_NEO=/^\/prep\//.test(location.pathname);
 function b64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
 function loadIdx(){
   if(idxP)return idxP;
   idxP=(async function(){
+    if(IN_NEO){IDX=await (await fetch('search.enc.json')).json();return IDX}   // 네오 안: 이미 풀린 색인
     var K='study-key:'+D.salt,raw=null;try{raw=sessionStorage.getItem(K)||localStorage.getItem(K)}catch(_){}
     if(!D.salt||!raw)throw new Error('nokey');
     var box=await (await fetch('search.enc.json',{cache:'no-cache'})).json();
@@ -359,7 +360,7 @@ function trackLinks(tid){var qs=typeof QS!=='undefined'?trackQs(tid,QS):[],ms=MA
 /* ---------- 기록 (준비 공간의 기록 화면에 끼워 넣음) ---------- */
 function logHTML(){
   var h='<h2>공부 기록</h2><div class="card" style="overflow-x:auto"><table><thead><tr><th>트랙</th><th>읽은 노트</th><th>풀어 본 문제</th><th>최근 정답</th><th>익힌 문제</th></tr></thead><tbody>'+TRACKS.map(function(t){var ns=NOTES.filter(function(n){return n.track===t.id}),qs=ALLQ.filter(function(q){return NOTE[q.slug].track===t.id}),s=stat(qs);if(!ns.length)return '';return '<tr><td><b>'+esc(t.name)+'</b></td><td>'+ns.filter(function(n){return S.read[n.slug]}).length+' / '+ns.length+'</td><td>'+s.tried+' / '+s.total+'</td><td>'+s.ok+'</td><td>'+s.master+' ('+s.pct+'%)</td></tr>'}).join('')+'</tbody></table></div>';
-  h+='<h2>휴대폰에서 앱처럼</h2><div class="card"><p class="muted small" style="margin:0 0 12px">브라우저 메뉴의 "홈 화면에 추가"(iPhone은 공유 → 홈 화면에 추가)로 설치하면 앱처럼 열립니다. 아래 버튼을 한 번 누르면 노트 '+NOTES.length+'편과 검색 색인을 이 기기에 받아 두어 인터넷 없이도 열 수 있습니다. 받은 파일도 암호로 잠긴 상태 그대로입니다.</p><div class="row"><button class="btn" id="off">오프라인용으로 모두 받기</button><span class="muted small" id="offmsg"></span></div></div>';
+  if(!IN_NEO)h+='<h2>휴대폰에서 앱처럼</h2><div class="card"><p class="muted small" style="margin:0 0 12px">브라우저 메뉴의 "홈 화면에 추가"(iPhone은 공유 → 홈 화면에 추가)로 설치하면 앱처럼 열립니다. 아래 버튼을 한 번 누르면 노트 '+NOTES.length+'편과 검색 색인을 이 기기에 받아 두어 인터넷 없이도 열 수 있습니다. 받은 파일도 암호로 잠긴 상태 그대로입니다.</p><div class="row"><button class="btn" id="off">오프라인용으로 모두 받기</button><span class="muted small" id="offmsg"></span></div></div>';
   return h}
 function bindLog(){var o=$('#off');if(!o)return;
   o.onclick=function(){var b=this,m=$('#offmsg');if(!('serviceWorker' in navigator)||!navigator.serviceWorker.controller){m.textContent='이 브라우저(또는 지금 연 방식)에서는 오프라인 저장을 쓸 수 없습니다. 배포된 사이트를 새로 고친 뒤 다시 눌러 보세요.';return}
