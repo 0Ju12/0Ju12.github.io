@@ -180,3 +180,12 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line)}
 
 #research-drive-state{margin:12px 0;padding:13px;border:1px solid var(--line,#30464c);border-radius:12px}
 #research-drive-state[hidden]{display:none!important}#research-drive-state p{margin:5px 0}
+/* 준비: NEO's own tabs over the practice tools */
+#room{position:sticky;top:0;z-index:4;margin:0 -16px;padding:0 16px;background:var(--bg)}
+#room-tabs{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line)}
+#room-tabs a{display:grid;place-items:center;min-height:48px;color:var(--muted);font-weight:600;text-decoration:none}#room-tabs [aria-current]{color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+#room-subs{display:flex;gap:8px;margin:0 -16px;padding:10px 16px;overflow-x:auto;scrollbar-width:none;position:relative}#room-subs[hidden]{display:none}
+#room-subs a{flex:none;display:flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:20px;color:var(--text);font-size:14px;font-weight:600;text-decoration:none}#room-subs [aria-current]{border-color:var(--accent);color:var(--accent)}
+.starts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.starts a{display:flex;align-items:center;min-height:56px;padding:8px 14px;border-radius:10px;background:var(--panel);color:var(--text);font-weight:600;text-decoration:none}
+#practice{margin:0 -16px}#practice-frame{display:block;width:100%;height:calc(100vh - 176px - env(safe-area-inset-bottom));height:calc(100dvh - 176px - env(safe-area-inset-bottom));border:0}
+body.tool .top{display:none}body.tool{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
