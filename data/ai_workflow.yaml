@@ -40,7 +40,7 @@ ko:
     - { v: "7주", k: "포트폴리오 저장소 시작(2026.11.02)부터" }
     - { v: "84%", k: "포트폴리오 커밋 279개 중 235개에 AI 공동 작성 표시" }
     - { v: "PR 27개", k: "포트폴리오 저장소에서 검토 후 병합" }
-  prod_note: "같은 기간 혼자 만든 것: 국·영 사이트와 프로젝트 상세 22쪽, 이력서 PDF 6종, 공개 데이터 웨어하우스·예측·관제 프로젝트. 숫자는 git 기록 기준(2026-12-20)입니다."
+  prod_note: "같은 기간 혼자 만든 것: 국·영 사이트와 프로젝트 상세 22쪽, 이력서 PDF 6종, 공개 데이터 웨어하우스·예측·관제 프로젝트. 웨어하우스는 첫 커밋(11월 13일) 이후 11일 만에 분석 질문 8개와 테스트 129개를 갖췄습니다. 숫자는 git 기록 기준(2026-12-20)입니다."
 en:
   title: "How I work with AI"
   sub: "I build fast with generative AI, but nothing ships until code, tests and source data confirm it."
@@ -78,7 +78,7 @@ en:
     - { v: "7 weeks", k: "since the portfolio repo started (2026-11-02)" }
     - { v: "84%", k: "of 279 portfolio commits (235) carry an AI co-author" }
     - { v: "27 PRs", k: "reviewed and merged in the portfolio repo" }
-  prod_note: "Built alone in that time: Korean and English sites with 22 project pages, six resume PDFs, and the public-data warehouse, forecasting and monitoring projects. Counts from git history as of 2026-12-20."
+  prod_note: "Built alone in that time: Korean and English sites with 22 project pages, six resume PDFs, and the public-data warehouse, forecasting and monitoring projects. The warehouse reached 8 analysis questions and 129 tests 11 days after its first commit (13 Nov). Counts from git history as of 2026-12-20."
 pending:
   - "LLM 없이 같은 작업을 했다면 걸렸을 기간 (본인 추정, 예: 웨어하우스 N주 → 실제 N주) — 생산성 칸에 '본인 추정'으로 추가"
   - "퍼블릭 클라우드(AWS·GCP·Azure) 실사용 경험·자격증 여부 — 없으면 클라우드 실습 추가 여부 결정"

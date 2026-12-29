@@ -74,6 +74,7 @@ data-projects:
     regret:
       - "전력 수요 자료가 1년치뿐이라 같은 계절을 두 번 학습하지 못했고, 관측 기온을 '완벽한 예보'로 넣어 실제 운영 성능은 이보다 나쁠 것"
       - "Airflow는 DAG 1회 실행까지만 확인했고 상시 운영은 해 보지 못함"
+      - "웨어하우스는 DuckDB 파일 하나로 돌고, 클라우드 웨어하우스로는 아직 옮기지 못함"
       - "채용 공고 분석은 해외 공고 512건을 본 것이라 국내 공고와는 다를 수 있고, 추세는 판단을 보류함"
     conflict:
       - "점수가 높게 나오는 무작위 분할을 쓸지, 운영 조건과 같은 시계열 분할을 쓸지 → 점수가 낮아져도 시계열 분할을 기준 지표로 택함"
@@ -89,6 +90,7 @@ data-projects:
     regret:
       - "Only one year of demand data, so no season is seen twice; observed temperature stands in for a perfect forecast, so real operation would be worse"
       - "Airflow was verified with one DAG run only, not run continuously"
+      - "The warehouse runs on a single DuckDB file and has not been moved to a cloud warehouse yet"
       - "The job-posting analysis covers 512 overseas postings, so Korean demand may differ and trends are left open"
     conflict:
       - "Report the flattering random split or the time-ordered split that matches operation? I made the time-ordered split the reference metric even though it scores lower"
@@ -153,6 +155,7 @@ posco-pospeak:
       - "팀 프로젝트 장려상"
     regret:
       - "순차 학습이 꼭 필요할 때의 대안(replay·EWC)은 실험하지 못함"
+      - "콩글리시 사전을 문장 2,000개에서 단어 중심 630개로 다시 만들어 수가 적고, GPT-5 등 다른 모델과는 예문 몇 개로만 비교함"
     conflict:
       - "직관적인 '쉬운 단어 → 어려운 문맥' 순차 학습이 오히려 점수를 떨어뜨림(0.47 → 0.32) → 단계마다 점수를 기록해 catastrophic forgetting을 확인하고, 같은 조건에서 3가지 전략을 비교해 통합 학습으로 전환"
     improve:
@@ -163,13 +166,13 @@ posco-pospeak:
       - "Team project Encouragement Award"
     regret:
       - "Alternatives for when sequential training is required (replay, EWC) were not tested"
+      - "The Konglish dictionary was rebuilt from 2,000 sentences into 630 mostly word-level entries, so it is small, and the comparison with GPT-5 and other models used only a few example sentences"
     conflict:
       - "The intuitive easy-to-hard sequential schedule lowered the score (0.47 → 0.32) → per-stage logging revealed catastrophic forgetting; three strategies under the same conditions led to joint training"
     improve:
       - "Log scores after every training stage by default, and compare replay and regularization (EWC) whenever sequential training is needed"
   pending:
     - "POSPEAK 팀 안에서 의견이 갈렸거나 역할을 조율한 사례 (갈등 칸에 추가)"
-    - "아카데미 일정(2025.06–08) 안에서 기간 때문에 아쉬웠던 점 (아쉬운 점 칸에 추가)"
 
 masters:
   team: true
