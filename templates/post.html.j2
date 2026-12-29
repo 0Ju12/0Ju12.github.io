@@ -50,9 +50,13 @@ footer{padding:64px 0 40px;color:var(--muted);font-size:13px}
 .readbar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--text);z-index:60;transition:width .1s linear}
 .series{margin:36px 0 0;padding:20px 22px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
 .series b{font-size:15px}.series ol{margin:10px 0 0;padding-left:20px;font-size:14.5px;line-height:1.6}.series li{padding:3px 0}.series li small{color:var(--muted);margin-left:8px;font-size:12.5px}.series li.me a{font-weight:800;text-decoration:none}
+.skip-to-article{position:fixed;top:.5rem;left:.5rem;z-index:70;transform:translateY(calc(-100% - 1rem));padding:.4rem .85rem;background:var(--bg);color:var(--text);border:2px solid var(--accent);border-radius:.4rem}
+.skip-to-article:focus{transform:none}
+#post-body:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 </style>
 </head>
 <body>
+<a class="skip-to-article" href="#post-body">글 본문으로 바로가기</a>
 <div class="readbar" id="readbar"></div>
 <div class="wrap">
   <nav><a class="home" href="../index.html">{{ profile.name_en }}</a><a href="../index.html#writing">Writing</a><a href="../index.html#work">Work</a><button id="theme" type="button">테마</button></nav>
@@ -62,7 +66,7 @@ footer{padding:64px 0 40px;color:var(--muted);font-size:13px}
     <p>{{ post.summary }}</p>
     <div class="chips">{% for t in post.tags %}<span class="chip">{{ t }}</span>{% endfor %}</div>
   </header>
-  <article>{{ post.html|safe }}</article>
+  <article id="post-body" tabindex="-1">{{ post.html|safe }}</article>
   {% if post.series %}
   {% set ns = trend_posts %}{% set i = ns|map(attribute='slug')|list %}{% set k = i.index(post.slug) %}
   <div class="endcard">
