@@ -1,0 +1,10 @@
+/* 되묻기, for ask.js. The same bytes serve the phone page (ask.css) and the PC app (neo_ask.css): colours come from the page around it. */
+.asks{--a-panel:var(--panel,var(--surface-2));--a-ink:var(--text,var(--ink));display:grid;gap:12px;margin:12px 0;color:var(--a-ink)}
+.asks[hidden]{display:none}.ask{display:grid;gap:12px;padding:16px;border:1px solid var(--accent);border-radius:14px;background:var(--a-panel);min-width:0}
+.ask :is(h3,p){margin:0;padding:0}.ask h3{font-size:19px;font-weight:700;line-height:1.4;overflow-wrap:anywhere;text-wrap:balance}
+.ask :is(small,.ask-task,.ask-silence,.ask-note),.ask-used{color:var(--muted);font-size:14px;font-weight:400;line-height:1.5;overflow-wrap:anywhere}.ask .ask-lead{color:var(--accent);font-weight:600}
+.ask button{min-height:44px;cursor:pointer;font:inherit}.ask .ask-task{justify-self:start;max-width:100%;padding:0;border:0;background:none;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.ask-options{display:grid;gap:8px}.ask .ask-options button{width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--a-ink);font-size:16px;font-weight:550;line-height:1.4;text-align:left;overflow-wrap:anywhere}
+.ask .ask-options button:is(:hover,:focus-visible){border-color:var(--accent)}.ask button:disabled{opacity:.55;cursor:default}
+.ask-write{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}.ask-write textarea{flex:1 1 200px;box-sizing:border-box;min-width:0;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background-color:var(--bg,transparent);color:var(--a-ink);font:inherit;resize:vertical}
+.ask-write button{flex:0 0 auto}.ask .ask-silence{color:var(--a-ink)}.ask-note:empty{display:none}.ask-note[data-bad="1"]{color:var(--bad,var(--err))}.ask .buttons{display:flex;flex-wrap:wrap;gap:8px}.ask-used{margin:0}

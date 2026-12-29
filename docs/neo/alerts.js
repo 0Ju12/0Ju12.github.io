@@ -54,6 +54,7 @@ const turnOff = () => run('off', async () => {
 });
 const tryIt = () => run('test', async () => { const sent = await tellPC('test'); keep({ tried: sent.id, triedAt: sent.at }); });
 // The page is being disconnected from NEO: nothing may ring on this phone any more.
+export const alertsOn = state => alertStep(state, mine(), { can: can(), permission: can() ? Notification.permission : '' }) === 'on';
 export async function forgetAlerts() {
   localStorage.removeItem(KEY); me.drawn = '';
   try { const reg = await navigator.serviceWorker?.getRegistration('./'); await (await reg?.pushManager.getSubscription())?.unsubscribe(); await reg?.unregister(); } catch { /* nothing was on */ }
@@ -70,20 +71,21 @@ async function mend(step) {
 }
 
 const HOW = '마감 7일, 3일, 하루 전과 당일 아침 9시에, 그리고 마감 3시간 전에 알려 드려요. PC가 켜져 있을 때 보내요.';
+const how = () => seen.state?.capabilities?.later === true ? HOW + ' 예약해 둔 시간과 맡긴 일이 끝났을 때도 폰이 울려요.' : HOW;
 function card() {
   const own = mine(), alerts = seen.state?.alerts, pcOn = pcStatus(seen.state).on;
   const step = alertStep(seen.state, own, { can: can(), permission: can() ? Notification.permission : '' });
   const button = (label, press, attrs = {}) => { const b = node('button', me.busy ? '잠시만요…' : label, { type: 'button', ...attrs }); b.disabled = Boolean(me.busy); b.onclick = press; return b; };
-  const rows = [node('h3', step === 'on' ? '마감 알림이 켜져 있어요' : step === 'going' ? '마감 알림을 켜는 중이에요' : '마감 알림')], acts = node('p', null, { class: 'buttons' });
+  const rows = [node('h3', step === 'on' ? '폰 알림이 켜져 있어요' : step === 'going' ? '폰 알림을 켜는 중이에요' : '폰 알림')], acts = node('p', null, { class: 'buttons' });
   const say = (t, attrs = { class: 'muted' }) => rows.push(node('p', t, attrs));
   if (step === 'old') say('PC의 네오를 새 버전으로 바꾸면 여기서 켤 수 있어요.');
   else if (step === 'none') say('이 브라우저에서는 알림을 받을 수 없어요. 안드로이드 폰의 크롬에서 네오를 열어 주세요.');
   else if (step === 'denied') say('폰에서 네오의 알림이 막혀 있어요. 크롬에서 이 화면을 열고 주소 왼쪽 단추, 권한, 알림을 차례로 눌러 허용해 주세요.');
-  else if (step === 'off') { say(HOW); acts.append(button('마감 알림 켜기', turnOn, { 'data-k': 'on' })); }
+  else if (step === 'off') { say(how()); acts.append(button('폰 알림 켜기', turnOn, { 'data-k': 'on' })); }
   else if (step === 'going' || step === 'lost') { say(pcOn ? 'PC가 곧 받아요. 1분쯤 걸려요.' : 'PC를 켜면 이어져요.'); acts.append(button('끄기', turnOff, { class: 'quiet', 'data-k': 'off' })); }
   else {
     const next = (seen.state.applications || []).map(a => a.alert).filter(Boolean).sort()[0], tried = own.tried && (seen.state.requests || []).find(r => r.id === own.tried);
-    say(next ? `다음 알림은 ${when(next)}이에요.` : '알려 드릴 마감이 아직 없어요.'); say(HOW);
+    say(next ? `다음 알림은 ${when(next)}이에요.` : '알려 드릴 마감이 아직 없어요.'); say(how());
     if (!pcOn) say('지금은 PC가 꺼져 있어요. PC를 켜야 알림이 와요.', { class: 'note' });
     if (own.tried) say(tried?.error || (tried ? '시험 알림을 보냈어요. 안 보이면 폰 설정에서 크롬의 알림을 확인해 주세요.' : pcOn ? '시험 알림을 부탁했어요. PC가 곧 보내요.' : '시험 알림은 PC를 켜면 와요.'), { class: tried?.error ? 'note' : 'muted', role: 'status' });
     acts.append(button('시험 알림 받기', tryIt, { class: 'quiet', 'data-k': 'test' }), button('끄기', turnOff, { class: 'quiet', 'data-k': 'off' }));
@@ -128,4 +130,4 @@ export function drawAlerts(state, send) {
   $('#alerts').hidden = !state;
   if (state) mend(draw());
 }
-if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (/^#[a-z]{1,12}(\/[a-z]{1,12})?$/.test(e.data?.go)) location.hash = e.data.go; });
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (/^#(job\/\d{1,9}|[a-z]{1,12}(\/[a-z]{1,12})?)$/.test(e.data?.go)) location.hash = e.data.go; });

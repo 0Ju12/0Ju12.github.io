@@ -15,6 +15,8 @@ import { presence } from './look.js';
 import { drawGuide } from './guide.js';
 import { attached, preparing, clearFiles, allowFiles, extras, drawMade } from './files.js';
 import { drawCard } from './insight.js';
+import { drawQuestions, forgetAsks } from './questions.js';
+import { drawPlans, forgetPlans, openPlans, readTask, againPlans } from './plans.js';
 
 const LOOK = 20000;
 let gate = null, state = null, looked = false, waiting = [], timer = 0, round = 0, session = 0, draft = null, burst = 0;
@@ -51,7 +53,7 @@ async function loadKey() {
   } catch { return ''; }
 }
 async function forgetKey() {
-  await forgetAlerts(); forgetNotes(); forgetPeriods(); localStorage.removeItem(KEY); localStorage.removeItem(SENT);
+  await forgetAlerts(); forgetNotes(); forgetPeriods(); forgetPlans(); forgetAsks(); localStorage.removeItem(KEY); localStorage.removeItem(SENT);
   try { await store(keys => keys.clear()); } catch { /* nothing kept */ }
   await leavePrep();
 }
@@ -164,7 +166,7 @@ function draw() {
   fill('#recent', jobs.slice(0, 3).map(jobItem), 'PC의 네오를 켜면 기록이 여기에 보여요.');
   fill('#job-list', jobDays(jobs), state || looked ? '아직 업무 기록이 없어요. 가운데 요청 버튼으로 첫 일을 맡겨 보세요.' : '불러오는 중…');
   fill('#asked', requestList(state, waiting, sent()).slice(0, 20).map(r => item(r.title, r.text, r.job ? '#job/' + r.job : '')), '아직 보낸 요청이 없어요.');
-  drawNotes(state, waiting); drawAlerts(state, sendSmall); showHaewon(); drawHomeCareer(); drawDesk(false);
+  drawQuestions(state, sendSmall, openJobId()); drawNotes(state, waiting); drawAlerts(state, sendSmall); drawPlans(state, sendSmall, planHow, () => { $('#task').value = ''; }); showHaewon(); drawHomeCareer(); drawDesk(false);
   if (drawPeriods(desk, state)) deskAt = 0;                                  // the PC took a new period: its records changed with it
   if (view() === 'job') {                                                    // an open job follows its own progress
     const id = location.hash.split('/')[1], listed = jobs.find(j => String(j.id) === id), mark = id + jobStatus(listed);
@@ -222,6 +224,8 @@ async function runHanded(x) {
   }
 }
 const view = () => { const name = (location.hash.slice(1) || 'home').split('/')[0]; return { apply: 'prep', news: 'lab' }[name] || name; };
+const planHow = () => ({ mode: $('#mode').value, web: $('#web').checked, files: attached().length, bad: $('#mode').value === 'analyze' ? '데이터 분석은 파일이 필요해서 예약할 수 없어요. 처리 방식을 바꿔 주세요.' : '' });
+for (const id of ['#mode', '#web']) $(id).addEventListener('change', againPlans);
 function drawDesk(always = true) {
   const mark = JSON.stringify([view(), location.hash, deskSeen, pcStatus(state).on, desk, briefing(careerRaw), state?.applications, state?.home?.today, state?.home?.goals, view() === 'lab' && (state?.jobs || []).map(j => [j.id, jobKind(j)])]);
   if (!always && mark === deskMark) return;                                 // a look that found nothing new leaves the screen alone
@@ -317,7 +321,9 @@ function resultCard(id, result) {
   cardOfJob = mark;
 }
 
+const openJobId = () => Number(/^#job\/(\d+)$/.exec(location.hash)?.[1] || 0);
 async function drawJob(id) {
+  drawQuestions(state, sendSmall, Number(id));
   const listed = (state?.jobs || []).find(j => String(j.id) === id);
   $('#job-title').textContent = listed?.task || '업무'; $('#job-meta').textContent = listed ? [jobStatus(listed), dbTime(listed.created), listed.route_reason].filter(Boolean).join(', ') : '';
   $('#job-task').textContent = ''; $('#job-copy').hidden = $('#job-again').hidden = $('#job-files').hidden = $('#job-change').hidden = true; $('#job-copy').textContent = '결과 복사';
@@ -341,7 +347,7 @@ async function drawJob(id) {
   drawChange(job);
   const kind = jobKind(job);
   if (!job.result) $('#job-result').replaceChildren(kind === 'failed' ? node('p', job.reason ? '결과를 내지 못하고 멈췄어요. ' + job.reason : '결과를 내지 못하고 멈췄어요. 이유는 PC의 업무 기록에 남아 있어요.', { class: 'alert' })
-    : node('p', kind === 'cancelled' ? '끝나기 전에 취소한 업무예요.' : kind === 'queued' ? '차례를 기다리고 있어요. 끝나면 여기에 결과가 나와요.' : '아직 하는 중이에요. 끝나면 여기에 결과가 나와요.', { class: 'muted' }));
+    : node('p', kind === 'cancelled' ? '끝나기 전에 취소한 업무예요.' : kind === 'queued' ? listed?.asking ? '답을 주시면 시작해요. 끝나면 여기에 결과가 나와요.' : '차례를 기다리고 있어요. 끝나면 여기에 결과가 나와요.' : '아직 하는 중이에요. 끝나면 여기에 결과가 나와요.', { class: 'muted' }));
   $('#job-again').hidden = !['failed', 'cancelled'].includes(kind) || !job.task;
   $('#job-again').onclick = () => { $('#task').value = job.task; const mode = $('#mode'); if ([...mode.options].some(o => o.value === job.mode && !o.disabled)) mode.value = job.mode; $('#ask-note').textContent = ''; location.hash = '#ask'; };
   if (job.cut) $('#job-result').append(node('p', '결과가 길어 앞부분만 보여요. 전체는 PC에서 볼 수 있어요.', { class: 'muted' }));
@@ -394,6 +400,7 @@ function show() {
   if (name === 'job') drawJob(id);
   if (name === 'search' || name === 'doc') { giveSearch(index, state); if (name === 'search') { drawSearch(); scrollTo(0, searchAt); if (!$('#q').value) $('#q').focus(); } else drawDoc(id); lookIndex(); }
   drawHomeCareer();drawDesk(); lookDesk(); lookCareer(); lookHaewon();
+  if (name === 'ask' && id === 'later') openPlans();
   if (name === 'ask' && id === 'saved') $('#skill-box').scrollIntoView({ block: 'center' });
   if (name === 'prep' && ['deadlines','career'].includes(id)) {
     const target = $('#prep-' + id);
@@ -485,7 +492,7 @@ $('#quick').onsubmit = e => {
   e.preventDefault();
   const text = $('#quick-task').value.trim();
   if (text) { $('#task').value = [$('#task').value.trim(), text].filter(Boolean).join('\n'); $('#quick-task').value = ''; }
-  location.hash = '#ask'; setTimeout(() => $('#task').focus());
+  location.hash = '#ask'; setTimeout(() => { $('#task').focus(); readTask(); });
 };
 $('#forget').onclick = async () => {
   const left = unsentNotes();

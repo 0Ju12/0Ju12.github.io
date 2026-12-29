@@ -159,6 +159,7 @@ export const when = value => { const d = new Date(value); return Number.isNaN(d.
 // The PC's database keeps UTC without saying so: "2026-12-24 01:02:03".
 export const dbTime = value => when(String(value || '').replace(' ', 'T') + 'Z');
 export function jobStatus(job){
+  if(job?.asking&&job.status==='대기')return '답을 기다려요';
   if(job?.status==='대기'&&Number.isFinite(job.quota_retry_at))return '한도 갱신 대기 · 재확인 '+new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(job.quota_retry_at*1000))+' KST';
   return job?.status||'';
 }
@@ -181,7 +182,7 @@ export function homeFocus(state, now=Date.now()) {
 }
 
 // ---- notes: each change is one small file that the PC writes into its inbox ----
-export const isNote = id => /^(note|period|push|apply)-/.test(id);            // small changes, a period (period.js) and alerts (alerts.js) included: no job comes of them
+export const isNote = id => /^(note|period|push|apply|later|ask)-/.test(id);      // small changes, a period (period.js), alerts (alerts.js), plans (plans.js) and answers (questions.js) included: no job comes of them
 export const MAX_NOTE = 1000;
 const two = n => String(n).padStart(2, '0');
 export const oneLine = text => String(text).replace(/\s+/g, ' ').trim().slice(0, MAX_NOTE);
@@ -258,7 +259,9 @@ export function doing(state, waiting = [], now = Date.now()) {
   if (!pcStatus(state, now).on) return { phase: 'offline', lit: [], line: left ? `요청 ${left}개가 PC를 기다려요` : pcStatus(state, now).lost ? 'PC가 켜져 있다면 네오를 다시 열어 주세요' : state ? '요청을 남기면 PC를 켤 때 시작해요' : 'PC의 네오를 켜면 시작돼요' };
   const run = (state.jobs || []).filter(j => j.status && j.status !== '대기' && !ENDED.includes(j.status));
   if (run.length) return { phase: 'working', lit: MODELS.map((_, i) => i).filter(i => run.some(j => j.status.includes(MODELS[i]))), line: `${run[0].status}${run.length > 1 ? ` 외 ${run.length - 1}건` : ''}` };
-  if (left || (state.jobs || []).some(j => j.status === '대기' && !Number.isFinite(j.quota_retry_at))) return { phase: 'thinking', lit: [], line: '요청을 받는 중이에요' };
+  if (left || (state.jobs || []).some(j => j.status === '대기' && !j.asking && !Number.isFinite(j.quota_retry_at))) return { phase: 'thinking', lit: [], line: '요청을 받는 중이에요' };
+  const asking = (state.jobs || []).filter(j => j.asking && j.status === '대기').length;
+  if (asking) return { phase: 'idle', lit: [], line: asking > 1 ? `답을 기다리는 일이 ${asking}개 있어요` : '여쭤볼 것이 하나 있어요' };
   const held=(state.jobs||[]).filter(j=>j.status==='대기'&&Number.isFinite(j.quota_retry_at));
   if(held.length)return {phase:'idle',lit:[],line:'공식 사용량 갱신을 기다리는 업무 '+held.length+'건'};
   return { phase: 'idle', lit: [], line: '새 요청을 기다리고 있어요' };

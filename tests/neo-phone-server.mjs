@@ -8,7 +8,7 @@ import { records } from './neo-phone-fixture.mjs';
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.json': 'application/json' };
 export const CASES = {
-  normal: {}, files: { files: true }, slowfiles: { files: true, blobFail: true }, period: {}, alerts: {}, alertsoff: { on: false, seen: 7200 }, noalerts: { alerts: false }, busy: { lab: 'busy' }, oldpc: { lab: 'old' }, off: { on: false, seen: 7200 }, lost: { seen: 3000 }, empty: { missing: true }, nodesk: { nodesk: true }, slow: { wait: 2500 },
+  normal: {}, files: { files: true }, slowfiles: { files: true, blobFail: true }, period: {}, plans: { plans: true }, asks: { asks: 'guess' }, askswait: { asks: 'wait' }, asksoff: { asks: 'wait', on: false, seen: 7200 }, plansoff: { plans: true, on: false, seen: 7200 }, alerts: {}, alertsoff: { on: false, seen: 7200 }, noalerts: { alerts: false }, busy: { lab: 'busy' }, oldpc: { lab: 'old' }, off: { on: false, seen: 7200 }, lost: { seen: 3000 }, empty: { missing: true }, nodesk: { nodesk: true }, slow: { wait: 2500 },
   expired: { fail: 401, after: 14 }, dropped: { fail: 502, after: 14 }, badkey: { fail: 401 }, blocked: { fail: 403 }, down: { fail: 502 }, public: { public: true },
 };
 export function serve(root, port = 0) {
@@ -41,7 +41,13 @@ export function serve(root, port = 0) {
             const phones = new Set(data.state.alerts.phones), app = data.state.applications.find(a => a.name === s.name);
             if (s.act === 'on') phones.add(s.device); if (s.act === 'off') phones.delete(s.device); if (app) Object.assign(app, { sent: s.act === 'sent', stage: s.act === 'sent' ? '지원' : '준비 중' });
             data.state.alerts.phones = [...phones]; data.state.requests.unshift({ id: s.id, job: null, error: '', stamp: '' });
-          } return send(200, data.state); }
+          }
+          for (const s of data.state.later && data.state.pc.on ? (box.sent || []).filter(r => String(r.id).startsWith('later-')) : []) {      // as later.py takes them
+            const view = data.state.later, no = s.act === 'add' && s.text.includes('거절');
+            if (s.act === 'add' && !no) view.items.push({ ...s, next: '', job: null }); if (s.act === 'off') view.items = view.items.filter(x => x.id !== s.item); if (s.ring) view.rings = view.rings.filter(r => r.id !== s.ring);
+            data.state.requests.unshift({ id: s.id, job: null, error: no ? '예약한 시간이 한참 지나서 PC가 받지 않았어요. 다시 예약해 주세요.' : '', stamp: '' });
+          }
+          return send(200, data.state); }
         for (const p of box.periods || []) if (p.looks > 1 && data.desk.collect && p.source === 'youtube') data.desk.collect.youtube.choice = p.days ? { days: p.days } : { start: p.start, end: p.end };
         if (file === 'desk.json') return how.nodesk ? send(404, {}) : send(200, data.desk);
         if (file === 'search.json') return send(200, data.search);
