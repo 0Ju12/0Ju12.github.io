@@ -1,18 +1,27 @@
 // Serves docs/ with a pretend GitHub beside it, so the phone page can be opened in any browser with made-up records.
-// /<case>/neo/ is the page, /<case>/api/ its GitHub. Only the address of the API and the page's own policy are changed on the way.
+// /<case>/neo/ is the page, /<case>/api/ its GitHub. Only the address of the API, the page's own policy and the folder of the prep space are changed on the way.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { extname, join, normalize } from 'node:path';
 import { records } from './neo-phone-fixture.mjs';
+import { github } from './fake-github.mjs';
+import { pack, digest, to64 } from '../docs/neo/prep-store.js';
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.json': 'application/json' };
 export const CASES = {
-  normal: {}, files: { files: true }, slowfiles: { files: true, blobFail: true }, period: {}, plans: { plans: true }, asks: { asks: 'guess' }, askswait: { asks: 'wait' }, asksoff: { asks: 'wait', on: false, seen: 7200 }, plansoff: { plans: true, on: false, seen: 7200 }, alerts: {}, alertsoff: { on: false, seen: 7200 }, noalerts: { alerts: false }, busy: { lab: 'busy' }, oldpc: { lab: 'old' }, off: { on: false, seen: 7200 }, lost: { seen: 3000 }, empty: { missing: true }, nodesk: { nodesk: true }, slow: { wait: 2500 },
+  normal: {}, practice: { practice: true }, files: { files: true }, slowfiles: { files: true, blobFail: true }, period: {}, plans: { plans: true }, asks: { asks: 'guess' }, askswait: { asks: 'wait' }, asksoff: { asks: 'wait', on: false, seen: 7200 }, plansoff: { plans: true, on: false, seen: 7200 }, alerts: {}, alertsoff: { on: false, seen: 7200 }, noalerts: { alerts: false }, busy: { lab: 'busy' }, oldpc: { lab: 'old' }, off: { on: false, seen: 7200 }, lost: { seen: 3000 }, empty: { missing: true }, nodesk: { nodesk: true }, slow: { wait: 2500 },
   expired: { fail: 401, after: 14 }, dropped: { fail: 502, after: 14 }, badkey: { fail: 401 }, blocked: { fail: 403 }, down: { fail: 502 }, public: { public: true },
 };
+// The prep space as a private store holds it once it has moved in (the move itself: neo-prep-browser.mjs). One made-up tool page.
+const TOOL = '<!doctype html><html lang="ko"><meta charset="utf-8"><title>지어낸 도구</title><header class="top">지어낸 머리글</header><main id="app"><h1>지어낸 문제</h1><input id="answer" aria-label="답"></main></html>';
+async function prepSpace() {
+  const gh = github(), page = new TextEncoder().encode(TOOL), { sha } = await gh.repo.call('/git/blobs', { method: 'POST', body: { content: to64(await pack(page)) } });
+  await gh.put('prep', 'edition.json', { v: 1, version: 'made-up', built_at: '2026-12-28T00:00:00+00:00', files: { 'index.html': { sha: await digest(page), blob: sha, size: page.length, mark: 'made-up' } } });
+  return gh;
+}
 export function serve(root, port = 0) {
-  const seen = new Map();
+  const seen = new Map(), prep = prepSpace();
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x'), [, name, ...rest] = url.pathname.split('/'), path = rest.join('/'), how = CASES[name];
     const send = (status, body, type = 'application/json') => { res.writeHead(status, { 'content-type': type + '; charset=utf-8', 'cache-control': 'no-store' }); res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
@@ -25,6 +34,9 @@ export function serve(root, port = 0) {
       if (how.wait) await new Promise(r => setTimeout(r, how.wait));
       if (how.fail && box.calls.length > (how.after || 0)) return send(how.fail, { message: 'no' });
       if (!tail) return send(200, { private: !how.public, permissions: { push: true } });
+      if (how.practice && (tail.startsWith('git/') || ref.startsWith('prep'))) {
+        try { return send(200, await (await prep).repo.call('/' + tail + (ref ? '?ref=' + ref : ''), { method: req.method, body: body ? JSON.parse(body) : undefined })); } catch (e) { return send(e.status || 500, {}); }
+      }
       if (tail.startsWith('git/')) {                                        // files from the phone: blobs, a tree, a commit, a branch
         const sent = body ? JSON.parse(body) : {};
         if (tail === 'git/blobs') { const raw = Buffer.from(sent.content, 'base64'); (box.blobs ||= []).push(raw); if (how.blobFail && box.blobs.length === 1) return send(502, {}); return send(201, { sha: createHash('sha1').update(`blob ${raw.length}\0`).update(raw).digest('hex') }); }
@@ -62,7 +74,7 @@ export function serve(root, port = 0) {
       const file = normalize(path || 'index.html') + (path.endsWith('/') ? 'index.html' : '');
       if (file.startsWith('..')) throw 0;
       let body = await readFile(join(root, file));
-      if (file.startsWith('neo/') && /\.(js|html)$/.test(file)) body = body.toString().replaceAll('https://api.github.com/repos', `/${name}/api/repos`).replace('connect-src https://api.github.com', "connect-src 'self'");
+      if (file.startsWith('neo/') && /\.(js|html)$/.test(file)) body = body.toString().replaceAll('https://api.github.com/repos', `/${name}/api/repos`).replace('connect-src https://api.github.com', "connect-src 'self'").replace("HOME = '/prep/'", `HOME = '/${name}/prep/'`);
       send(200, body, TYPES[extname(file)] || 'application/octet-stream');
     } catch { send(404, 'none', 'text/plain'); }
   });

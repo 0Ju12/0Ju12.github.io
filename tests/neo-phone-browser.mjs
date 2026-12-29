@@ -196,9 +196,17 @@ const checks = {
     const page = await open('normal'); await page.waitForSelector('#phone-focus:visible'); await page.go('jobs');
     await page.evaluate(() => { document.querySelector('#job-list').firstChild.mine = 1; document.dispatchEvent(new Event('visibilitychange')); }); await page.waitForTimeout(700);
     assert.equal(await page.evaluate(() => document.querySelector('#job-list').firstChild.mine), 1);
-    await page.go('prep/t/cs'); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await page.waitForTimeout(700);
-    assert.equal(await page.locator('#practice-frame').count(), 1);
     await page.end();
+    // The tool opens only once this phone holds the prep content, so it is waited for, and half an answer is left in it.
+    const prep = await open('practice'), looks = () => site.seen.get('practice').calls.filter(c => c === 'GET contents/state.json?state').length;
+    await prep.waitForSelector('#phone-focus:visible'); await prep.go('prep/t/cs');
+    const answer = prep.frameLocator('#practice-frame').locator('#answer'); await answer.waitFor({ timeout: 15000 }); await answer.fill('쓰던 답');
+    await prep.evaluate(() => { document.querySelector('#practice-frame').mine = 1; });
+    for (let i = 0; i < 2; i++) {
+      const before = looks(); await prep.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await prep.waitForTimeout(700); assert.ok(looks() > before, 'it looked again');
+      assert.equal(await prep.locator('#practice-frame').count(), 1); assert.equal(await prep.evaluate(() => document.querySelector('#practice-frame').mine), 1, 'the same frame'); assert.equal(await answer.inputValue(), '쓰던 답', 'what was being written stays');
+    }
+    await prep.end();
   },
   async 'a spoken time becomes a plan, and what came due is pressed away'() {
     const page = await open('plans'), look = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
