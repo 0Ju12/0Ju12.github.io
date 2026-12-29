@@ -20,20 +20,20 @@ export function hub(key, fetcher = (...a) => fetch(...a), isCurrent = () => true
   // An old connection may still have an in-flight response after disconnect.
   // Do not return its data or begin another request with a retired key.
   const current = () => { if (!isCurrent()) throw new HubError(2, '이전 연결이 끝났어요.'); };
-  async function call(path, { method = 'GET', body, raw = false, none } = {}) {
+  async function call(path, { method = 'GET', body, raw = false, blob = false, none } = {}) {
     current();
     let res;
     try {
       res = await fetcher(API + path, {
         method, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
-        headers: { Authorization: 'Bearer ' + key, Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' },
+        headers: { Authorization: 'Bearer ' + key, Accept: raw || blob ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' },
         ...(body ? { body: JSON.stringify(body) } : {}),
       });
     } catch { current(); throw new HubError(0, explain(0)); }
     current();
     if (res.status === 404 && none !== undefined) return none;
     if (!res.ok) throw new HubError(res.status, explain(res.status));
-    const value = await res.json();
+    const value = blob ? await res.blob() : await res.json();
     current();
     return value;
   }
@@ -45,6 +45,21 @@ export function hub(key, fetcher = (...a) => fetch(...a), isCurrent = () => true
   async function privateRead(path, options) {
     await check();
     return call(path, options);
+  }
+  // Files go on a branch of their own without a history, and the request names their fingerprints. The PC takes them and
+  // deletes the branch, so nothing of them stays in the history of `main`. Every step can be repeated after a lost connection.
+  async function bring(id, files, step) {
+    const tree = [];
+    for (const [n, f] of files.entries()) {
+      step(n + 1, files.length);
+      const made = await call('/git/blobs', { method: 'POST', body: { content: bytes64(f.bytes), encoding: 'base64' } });
+      if (made.sha !== f.sha) throw new HubError(3, `${f.name}: 파일이 온전히 가지 않았어요. 다시 보내 주세요.`);
+      tree.push({ path: String(n + 1), mode: '100644', type: 'blob', sha: made.sha });
+    }
+    const made = await call('/git/trees', { method: 'POST', body: { tree } });
+    const commit = await call('/git/commits', { method: 'POST', body: { message: '폰에서 보낸 파일', tree: made.sha, parents: [] } });
+    try { await call('/git/refs', { method: 'POST', body: { ref: 'refs/heads/phone-files/' + id, sha: commit.sha } }); }
+    catch (e) { if (e.status !== 422) throw e; }                             // it is there from the try before
   }
   const isId = id => /^\d{1,15}$/.test(String(id));
   return {
@@ -59,6 +74,8 @@ export function hub(key, fetcher = (...a) => fetch(...a), isCurrent = () => true
       if (repo.private !== true) throw new HubError(1, 'neo-data가 비공개일 때만 브리핑을 읽을 수 있어요.');
       return call('/contents/latest.json?ref=career-briefing', { raw: true, none: null });
     },
+    // A finished file of a job (phone_files.py puts the newest ones beside the results).
+    file: f => isId(f.id) && /^(pptx|docx|xlsx)$/.test(f.kind) ? privateRead(`/contents/files/${f.id}.${f.kind}?ref=state`, { blob: true, none: null }) : Promise.resolve(null),
     job: id => isId(id) ? privateRead(`/contents/jobs/${id}.json?ref=state`, { raw: true, none: null }) : Promise.resolve(null),
     async waiting() {
       const files = await privateRead('/contents/requests', { none: [] });
@@ -76,8 +93,9 @@ export function hub(key, fetcher = (...a) => fetch(...a), isCurrent = () => true
     },
     // Sending the same request again (a timeout, a double tap) writes the same file name, which GitHub refuses:
     // that answer means it already arrived.
-    async send(request) {
+    async send(request, files = [], step = () => {}) {
       await check();
+      if (files.length) await bring(request.id, files, step);
       try {
         await call(`/contents/requests/${request.id}.json`, { method: 'PUT', body: { message: '폰 요청', content: base64(JSON.stringify(request)) } });
       } catch (e) { if (e.status !== 422) throw e; }
@@ -124,8 +142,15 @@ export function base64(text) {
   return btoa(out);
 }
 
-export function newRequest(task, mode, web, id = crypto.randomUUID()) {
-  return { v: 1, id, task: task.trim().slice(0, MAX_TASK), mode, web: Boolean(web) };
+export function bytes64(bytes) {
+  let out = '';
+  for (let at = 0; at < bytes.length; at += 32768) out += String.fromCharCode(...bytes.subarray(at, at + 32768));
+  return btoa(out);
+}
+
+// `more`: files, make (what to get back) and parent (the job to change), only when the PC knows them.
+export function newRequest(task, mode, web, id = crypto.randomUUID(), more = {}) {
+  return { v: 1, id, task: task.trim().slice(0, MAX_TASK), mode, web: Boolean(web), ...more };
 }
 
 const korean = text => text.replace('AM', '오전').replace('PM', '오후');          // some browsers write AM and PM even in Korean
@@ -156,7 +181,7 @@ export function homeFocus(state, now=Date.now()) {
 }
 
 // ---- notes: each change is one small file that the PC writes into its inbox ----
-export const isNote = id => /^(note|period)-/.test(id);                       // small changes, a period (period.js) included: no job comes of them
+export const isNote = id => /^(note|period|push|apply)-/.test(id);            // small changes, a period (period.js) and alerts (alerts.js) included: no job comes of them
 export const MAX_NOTE = 1000;
 const two = n => String(n).padStart(2, '0');
 export const oneLine = text => String(text).replace(/\s+/g, ' ').trim().slice(0, MAX_NOTE);
@@ -627,7 +652,37 @@ export const clockText = ms => korean(new Intl.DateTimeFormat('ko-KR', { timeZon
 // Deadlines and events in one list, the nearest first.
 export function comingDays(home) {
   const today = home?.today || '';
-  return [...(home?.upcoming || []).map(a => ({ day: a.due, title: `${a.name} ${a.role || ''}`.trim(), text: a.stage || '', due: true })),
+  return [...(home?.upcoming || []).map(a => ({ day: a.due, title: `${a.name} ${a.role || ''}`.trim(), text: [a.stage, a.time && a.time + '까지'].filter(Boolean).join(', '), due: true })),
     ...(home?.events || []).map(e => ({ day: e.day, title: e.title, text: e.time || '', due: false }))]
     .filter(x => /^\d{4}-\d\d-\d\d/.test(x.day || '')).sort((a, b) => a.day.localeCompare(b.day)).map(x => ({ ...x, left: dday(x.day, today) }));
+}
+
+// ---- 마감 알림 (alerts.js draws it, due_alerts.py on the PC sends them) ----
+// Where this phone stands: an older PC, a browser without alerts, blocked, off, on its way to the PC, forgotten by it, or on.
+export function alertStep(state, own, { can, permission }) {
+  const alerts = state?.alerts;
+  if (state?.capabilities?.due_alerts !== true || !alerts?.key) return 'old';
+  if (!can) return 'none';
+  if (permission === 'denied') return 'denied';
+  if (!own?.want || permission !== 'granted') return 'off';
+  if ((alerts.phones || []).includes(own.device)) return 'on';
+  const answer = (state.requests || []).find(r => r.id === own.id);
+  if (answer?.error) return 'off';
+  return answer || Date.parse(state.pc?.seen) - own.at > 600e3 ? 'lost' : 'going';
+}
+const WEEK = '일월화수목금토';
+export function closing(a) {
+  const day = `${dayText(a.due)}(${WEEK[new Date(a.due + 'T00:00:00Z').getUTCDay()]})`;
+  return a.time ? `${day} ${a.time}까지` : `${day}, 시각은 공고에 없어요`;
+}
+// The applications that still have a deadline ahead, nearest first, and the presses of 지원했어요 that the PC has not taken yet.
+export function deadlineRows(state, marks, today) {
+  const taken = new Set((state?.requests || []).map(r => r.id)), left = {}, list = [];
+  for (const a of state?.applications || []) {
+    if (!a.id || !/^\d{4}-\d\d-\d\d$/.test(a.due || '') || a.due < today) continue;
+    const mark = marks?.[a.id], going = Boolean(mark) && mark.sent !== a.sent && !taken.has(mark.id), days = dday(a.due, today);
+    if (going) left[a.id] = mark;
+    list.push({ ...a, sent: going ? mark.sent : a.sent, going, left: days, soon: !a.sent && /^D-(day|[0-3])$/.test(days), closes: closing(a) });
+  }
+  return { list, marks: left };
 }

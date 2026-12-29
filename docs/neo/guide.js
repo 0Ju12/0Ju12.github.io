@@ -1,7 +1,7 @@
 // 할 수 있는 일: every job NEO takes, drawn as what goes in, who works on it and what comes out.
 // One file for two places: docs/neo/guide.js in the site and neo_guide.js in the PC app are the same bytes. Change both together.
 // It is public, so every example is made up. It knows no address and no record: the page around it hands over `live` and `act`.
-//   live = { here: 'phone' | 'pc', pc: 'on' | 'off' | '', needs: ['github', 'sandbox', …] | null, done: { mode: count } | null }
+//   live = { here: 'phone' | 'pc', files: true when the PC takes files from the phone, pc: 'on' | 'off' | '', needs: ['github', 'sandbox', …] | null, done: { mode: count } | null }
 //   act  = { start(job), open(job), go(id) where the page has no address of its own for a job }
 // at:   both  asked from the phone or the PC, the PC does it     pc    only on the PC's own screen
 //       here  works on this screen, PC on or off                 auto  runs by itself while the PC is on
@@ -33,12 +33,18 @@ export const JOBS = [
     steps: [['me', '고민과 상황을 적어요.'], ['gpt', '서로의 답을 보지 않고 따로 생각해요.', 'claude'], ['claude', '좋은 답의 기준을 정하고 초안에 점수를 매겨요.'], ['gpt', '지적을 받아들이거나 근거를 대고 반박하며 고쳐요.'], ['neo', '점수가 더 오르지 않으면 멈추고, 풀리지 않은 점은 따로 적어요.']],
     sample: { versus: { heads: ['자격증 먼저', '프로젝트 먼저'], rows: [['걸리는 기간', '3주', '5주'], ['면접에서 할 말', '적음', '많음'], ['마감과 맞나', '맞음', '빠듯함']], pick: 1, note: '남은 걱정: 두 번째 회사의 마감일이 아직 확실하지 않아요.' } },
     know: 'AI를 여러 번 불러서 남은 사용량을 많이 써요.' },
-  { id: 'files', field: 'ask', name: '문서와 사진 읽고 정리하기', line: 'PDF, 엑셀, 한글(HWPX), PPT, 화면 사진을 읽고 필요한 것만 뽑아요.', at: 'pc', use: 2, mode: 'pair', attach: true, path: 'PC의 네오에서 새 업무 요청을 열고 파일을 붙이면 돼요.',
-    scene: ['files', 'pass', 'marks'], caps: ['파일 끌어 놓기', '읽고 서로 확인', '요점과 할 일'],
+  { id: 'files', field: 'ask', name: '문서와 사진 읽고 정리하기', line: 'PDF, 엑셀, 한글(HWPX), PPT, 사진을 읽고 필요한 것만 뽑아요.', at: 'both', use: 2, mode: 'pair', attach: true, path: 'PC의 네오에서 새 업무 요청을 열고 파일을 붙이면 돼요.',
+    scene: ['files', 'pass', 'marks'], caps: ['파일 붙이기', '읽고 서로 확인', '요점과 할 일'],
     task: '첨부한 파일을 읽고 정리해 주세요.\n- 핵심 다섯 줄\n- 내가 해야 할 일과 날짜\n- 파일에서 확인되지 않는 것',
-    steps: [['me', '파일을 끌어 놓아요. 한 번에 5개까지예요.'], ['neo', '문서를 AI가 읽을 수 있는 글로 바꿔요.'], ['gpt', '요점을 뽑아 초안을 써요.'], ['claude', '빠진 것이 없는지 검토해요.']],
+    steps: [['me', '파일을 붙여요. 한 번에 5개까지예요.'], ['neo', '문서를 AI가 읽을 수 있는 글로 바꿔요.'], ['gpt', '요점을 뽑아 초안을 써요.'], ['claude', '빠진 것이 없는지 검토해요.']],
     sample: { marks: [['ok', '제출 서류는 세 가지', '3쪽'], ['ok', '접수는 1월 15일 18시까지', '5쪽'], ['part', '사진 크기는 적혀 있지 않음', '담당자에게 확인']] },
-    know: '문서는 5MB, 사진은 1MB까지예요. 폰에서는 아직 파일을 붙일 수 없어요.' },
+    know: '문서는 하나에 5MB까지예요. 폰에서 붙인 파일은 내 비공개 저장소를 거쳐 PC로 가고, 받은 뒤에 지워요. 내용은 PC의 AI가 읽어요.' },
+  { id: 'make', field: 'ask', name: '발표 자료, Word, Excel 만들기', line: '적은 내용이나 붙인 파일로 바로 열어 쓸 수 있는 파일을 만들어요.', at: 'both', use: 2, mode: 'pair', attach: true, fresh: true, make: 'pptx',
+    scene: ['say:발표 자료,만들어 줘', 'pass', 'deck'], caps: ['내용과 자료', '구성하고 검토', '열어 쓰는 파일'],
+    task: '[무엇에 대한 발표인지, 누가 듣는지, 몇 분인지]로 발표 자료를 만들어 주세요.\n\n[넣을 내용이나 붙인 파일에 대한 설명]\n\n숫자는 그래프로 보여 주고, 장마다 말할 내용을 발표자 메모에 적어 주세요.',
+    steps: [['me', '내용을 적고 필요하면 사진이나 문서를 붙여요.'], ['gpt', '무엇을 어떤 순서로 보여 줄지 정해요.'], ['claude', '빠진 것과 지어낸 것이 없는지 검토해요.'], ['neo', '파일을 만들고, 다시 열어 글이 다 들어갔는지 봐요.'], ['me', '폰이나 PC에서 받아요. 고칠 곳을 말하면 새 버전이 나와요.']],
+    sample: { list: [['1장', '매일 채점하니 오차가 보였습니다', '표지 다음'], ['2장', '겨울로 갈수록 오차가 커졌습니다', '막대그래프'], ['3장', '자료가 점수가 되기까지', '네 단계 그림']] },
+    know: 'Excel은 계산식이 살아 있어요. 자료에 없는 숫자는 "확인 필요"로 적어요. 디자인은 네오가 정한 한 가지예요.' },
 
   { id: 'research', field: 'dig', name: '웹에서 조사해 보고서 받기', line: '여러 AI가 질문을 나눠 찾고, 네오가 출처를 직접 열어 확인해요.', at: 'both', use: 3, mode: 'research', web: true,
     scene: ['say:이 회사,알아봐 줘', 'fan', 'report'], caps: ['궁금한 것 적기', '나눠서 찾기', '출처 붙은 보고서'],
@@ -46,7 +52,7 @@ export const JOBS = [
     steps: [['me', '궁금한 것을 적어요.'], ['claude', '조사할 질문을 2~5개로 나눠요.'], ['all', '질문을 나눠 맡아 동시에 찾아요.'], ['neo', '인용한 페이지를 직접 열어 그 말이 정말 있는지 봐요.'], ['claude', '출처 번호를 붙여 보고서를 써요.'], ['gpt', '숫자와 주장을 다시 맞춰 봐요.']],
     sample: { report: { lines: [['예시전력은 올해 데이터 조직을 새로 만들었어요.', 1], ['신입 채용은 봄과 가을에 있었어요.', 2]], sources: [['ok', '회사 소식 페이지', '원문에 같은 말이 있어요'], ['part', '채용 기사', '숫자만 확인했어요']] } },
     know: '출처를 열지 못한 내용에는 "원문 미확인"이라고 적어요.' },
-  { id: 'data', field: 'dig', name: '데이터 파일 분석하기', line: '엑셀이나 CSV를 주면 실제로 계산해서 표와 그래프로 보여 줘요.', at: 'pc', use: 2, mode: 'analyze', attach: true, path: 'PC의 네오에서 새 업무 요청을 열고 파일을 붙인 뒤, 처리 방식에서 분석을 고르면 돼요.',
+  { id: 'data', field: 'dig', name: '데이터 파일 분석하기', line: '엑셀이나 CSV를 주면 실제로 계산해서 표와 그래프로 보여 줘요.', at: 'both', use: 2, mode: 'analyze', attach: true, path: 'PC의 네오에서 새 업무 요청을 열고 파일을 붙인 뒤, 처리 방식에서 분석을 고르면 돼요.',
     scene: ['grid', 'sql', 'chart'], caps: ['파일과 궁금한 점', 'SQL로 진짜 계산', '그래프와 설명'],
     task: '첨부한 데이터에서 알고 싶은 것: [예: 달마다 얼마나 늘었는지, 이상한 값은 없는지]\n\n결과를 그래프와 쉬운 설명으로 보여 주세요.',
     steps: [['me', '파일을 붙이고 알고 싶은 것을 적어요.'], ['gpt', '분석 계획과 SQL을 써요.'], ['neo', '그 SQL을 PC에서 실제로 돌려 숫자를 얻어요.'], ['gpt', '나온 숫자로만 설명을 써요.'], ['claude', '설명과 숫자가 맞는지 대조해요.']],
@@ -151,6 +157,7 @@ export const LATER = [
 
 // ---- can it be done right now? ---------------------------------------------------------------------------------
 export function ready(job, live) {
+  if (job.attach && live.here !== 'pc' && live.files !== true) return job.fresh ? { tone: 'off', text: 'PC의 네오를 새 버전으로 바꾸면 돼요', missing: [] } : { tone: 'pc', text: 'PC의 네오에서 해요', missing: [] };
   const missing = (job.needs || []).filter(n => !live.needs || live.needs.includes(n));
   if (job.at !== 'here' && job.use && live.needs?.includes('programs') && !missing.includes('programs')) missing.unshift('programs');   // no AI on the PC, no AI work
   if (missing.length) return { tone: 'off', text: '준비가 더 필요해요', missing };
@@ -203,6 +210,7 @@ const DRAW = {
   cards: () => [s('g', { transform: 'rotate(-7 46 44)' }, box(12, 8, 62, 66)), s('g', { transform: 'rotate(5 46 44)' }, box(16, 10, 62, 66)), box(13, 14, 64, 66, 'p a'), word(45, 46, '?', 't q'), rows(24, 60, [42, 28], 9)],
   posts: () => [0, 1, 2].map(i => [box(3, 5 + i * 27, 86, 23, i ? 'p' : 'p g', 5), box(8, 10.500 + i * 27, 25, 12, i ? 'fm' : 'fg', 4), word(20.500, 19.800 + i * 27, ['D-3', 'D-9', 'D-20'][i], i ? 't s' : 'k s'), rows(40, 16.500 + i * 27, [[42], [34], [38]][i], 1)]),
   form: () => [page(''), rows(20, 26, [22], 1, 'a b'), rows(20, 38, [50, 44], 10), box(20, 56, 50, 9, 'dash', 2), box(20, 70, 34, 9, 'dash', 2)],
+  deck: () => [s('g', { transform: 'rotate(-6 46 44)' }, box(10, 8, 66, 44)), box(8, 20, 76, 52, 'p a'), rows(17, 32, [34], 1, 'a b'), box(17, 52, 8, 12, 'fa', 2), box(29, 46, 8, 18, 'fa', 2), box(41, 40, 8, 24, 'fy', 2), rows(57, 46, [19, 14, 17], 8)],
   score: () => [line('M14 62a35 35 0 1 1 64 0', 'mm'), line('M14 62a35 35 0 0 1 48-46', 'aa'), word(46, 52, '7/10', 't b'), word(46, 76, '다시 볼 것 3', 't')],
   twins: () => [box(2, 10, 42, 68), box(48, 10, 42, 68, 'p g'), rows(9, 24, [22, 28, 18, 26], 13, 'c1'), rows(55, 24, [28, 20, 26, 14], 13, 'c2')],
   tube: () => [line('M36 6h20M40 6v28L20 72a7 7 0 0 0 6 10h40a7 7 0 0 0 6-10L52 34V6', 'p a'), line('M31 56h30l8 15a6 6 0 0 1-5 7H28a6 6 0 0 1-5-7z', 'fa'), dot(68, 24, 13, 'fg'), line('M61.500 24l5 5 8-9.500', 'kk')],
@@ -324,7 +332,7 @@ function detail(host, job, live, act) {
   host.replaceChildren(h('div', 'can-main', h('p', 'can-back', back), h('h2', 'can-title', job.name), h('p', 'can-line', job.line), status(r),
     r.missing.length > 0 && h('ul', 'can-need', r.missing.map(n => h('li', '', NEED[n]))),
     h('div', 'can-stage', scene(job), h('ol', 'can-caps', job.caps.map(c => h('li', '', c)))),
-    job.task && h('section', 'can-ask', h('h3', '', '이렇게 부탁하면 돼요'), h('p', 'can-bubble', job.task.split(/(\[[^\]]+\])/).map(t => /^\[/.test(t) ? h('mark', '', t) : t)), job.attach && h('p', 'can-dim', '파일을 함께 붙여 주세요.')),
+    job.task && h('section', 'can-ask', h('h3', '', '이렇게 부탁하면 돼요'), h('p', 'can-bubble', job.task.split(/(\[[^\]]+\])/).map(t => /^\[/.test(t) ? h('mark', '', t) : t)), job.attach && h('p', 'can-dim', job.fresh ? '사진이나 문서는 있을 때만 붙이면 돼요.' : '파일을 함께 붙여 주세요.')),
     go, r.tone === 'pc' && job.path && h('p', 'can-dim', job.path)),
   h('div', 'can-side', h('section', '', h('h3', '', '이런 순서로 해요'), h('ol', 'can-steps', job.steps.map(([who, text, also]) => h('li', '', lampRow(who), also && lampRow(also + ' also'), h('span', '', h('b', '', also ? `${WHO[who]}와 ${WHO[also]}` : WHO[who]), text))))),
     h('section', '', h('h3', '', '이런 결과가 나와요'), sample(job)), facts));
