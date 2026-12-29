@@ -10,5 +10,5 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "20" }
       - run: node --test tests/neo-*.test.mjs
-      - run: npm install --no-save playwright@1.47.2 && npx playwright install --with-deps chromium
+      - run: npm install --no-save playwright@1.56.1 && npx playwright install --with-deps chromium
       - run: node tests/neo-phone-browser.mjs
