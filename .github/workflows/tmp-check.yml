@@ -1,0 +1,14 @@
+name: NEO phone check (temporary)
+on: { push: { branches: [claude/neo-phone-check] } }
+permissions: { contents: read }
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: node --test tests/neo-*.test.mjs
+      - run: npm install --no-save playwright@1.47.2 && npx playwright install --with-deps chromium
+      - run: node tests/neo-phone-browser.mjs
