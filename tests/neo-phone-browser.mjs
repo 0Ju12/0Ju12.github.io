@@ -200,6 +200,36 @@ const checks = {
     assert.equal(await page.locator('#practice-frame').count(), 1);
     await page.end();
   },
+  async 'a spoken time becomes a plan, and what came due is pressed away'() {
+    const page = await open('plans'), look = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    const has = (id, re) => page.waitForFunction(([i, r]) => new RegExp(r).test(document.querySelector(i).textContent), [id, re.source]);
+    await page.waitForSelector('#later-home:visible'); assert.match(await page.text('#later-home'), /예시전력 서류 내기/);
+    await page.tap('#later-home .btn'); await page.waitForTimeout(300); await look(); await page.waitForSelector('#later-home', { state: 'hidden' });
+    await page.go('ask'); assert.match(await page.text('#later-list'), /평일 오전 8시[^]*지난번 결과 보기/);
+    await page.fill('#task', '내일 9시에 서류 내라고 알려 줘'); await page.waitForSelector('#later-card:visible');
+    assert.match(await page.text('#later-card .later-when'), /내일 .*오전 9시/); assert.equal(await page.inputValue('#later-card [data-k=text]'), '서류 내기');
+    await page.tap('#later-card [data-k=open]'); await page.waitForSelector('#later-card [data-k=time]');
+    for (const width of [320, 390]) { await page.setViewportSize({ width, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the plan card fits ' + width); }
+    await page.tap('#later-card [data-k=save]'); await has('#later-card', /알려 드릴게요/); assert.equal(await page.inputValue('#task'), ''); await has('#later-list', /서류 내기[^]*PC에 전하는 중/);
+    const sent = site.seen.get('plans').sent.find(r => r.act === 'add'); assert.deepEqual([sent.kind, sent.text, sent.hhmm, sent.repeat], ['tell', '서류 내기', '09:00', '']);
+    await page.waitForTimeout(300); await look(); await page.waitForFunction(() => { const t = document.querySelector('#later-list').textContent; return /서류 내기/.test(t) && !/PC에 전하는 중/.test(t); });
+    await page.fill('#task', '내일 9시에 거절될 일 알려 줘'); await page.tap('#later-card [data-k=save]'); await page.waitForTimeout(300); await look(); await page.waitForSelector('#later-refused:visible'); assert.match(await page.text('#later-refused'), /다시 예약해 주세요/);
+    await page.fill('#task', '어제 모은 공고를 정리해 줘'); assert.ok(!await page.locator('#later-card .later-when').count());
+    await page.end();
+    const old = await open('normal'); await old.waitForSelector('#phone-focus:visible'); await old.go('ask'); await old.fill('#task', '내일 9시에 서류 내라고 알려 줘'); assert.ok(!await old.isVisible('#later-card') && !await old.isVisible('#later-open')); await old.end();
+  },
+  async 'one question is answered at home or on its own job, by a choice or in words'() {
+    const page = await open('asks'); await page.waitForSelector('#ask-home:visible');
+    assert.match(await page.text('#ask-home'), /어느 자리의 면접인가요[^]*답이 없으면/); assert.match(await page.text('#doing-line'), /여쭤볼 것이 하나/);
+    for (const width of [320, 390]) { await page.setViewportSize({ width, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the question fits ' + width); }
+    await page.tap('#ask-home .ask-task'); await page.waitForSelector('#ask-job:visible'); await page.go('home');
+    await page.tap('#ask-home [data-k=o1]'); await page.waitForFunction(() => /PC에 전하는 중/.test(document.querySelector('#ask-home').textContent));
+    const picked = site.seen.get('asks').sent[0]; assert.deepEqual([picked.act, picked.job, picked.pick], ['answer', 42, 1]); await page.end();
+    const wait = await open('askswait', { hash: '#job/42' }); await wait.waitForSelector('#ask-job:visible'); assert.match(await wait.text('#ask-job'), /답을 주실 때까지/);
+    assert.ok(await wait.isDisabled('#ask-job [data-k=go]')); await wait.fill('#ask-job [data-k=text]', '이번 주 메모요'); await wait.tap('#ask-job [data-k=go]');
+    await wait.waitForFunction(() => /PC에 전하는 중/.test(document.querySelector('#ask-job').textContent)); assert.equal(site.seen.get('askswait').sent[0].text, '이번 주 메모요'); await wait.end();
+    const off = await open('asksoff'); await off.waitForSelector('#ask-home:visible'); await off.tap('#ask-home [data-k=stop]'); await off.waitForFunction(() => /PC를 켜면 전해져요/.test(document.querySelector('#ask-home').textContent)); await off.end();
+  },
 };
 let bad = 0;
 await Promise.all(Object.entries(checks).map(async ([name, run]) => { try { await run(); console.log('ok  ', name); } catch (e) { bad++; console.log('FAIL', name, '\n', e.message.slice(0, 900)); } }));
