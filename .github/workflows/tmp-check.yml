@@ -1,0 +1,31 @@
+name: NEO phone check (temporary)
+on: { push: { branches: [claude/neo-phone-practice-test-run] } }
+permissions: { contents: read }
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: node --test tests/neo-*.test.mjs
+      - run: npm install --no-save playwright@1.56.1 && npx playwright install --with-deps chromium
+      - name: all 13, three times
+        run: for n in 1 2 3; do echo "ROUND $n"; node tests/neo-phone-browser.mjs || bad=1; done; exit ${bad:-0}
+      - name: the test before this change
+        if: always()
+        run: |
+          git fetch --depth=1 origin main && git worktree add ../base FETCH_HEAD && ln -s "$PWD/node_modules" ../base/node_modules
+          cd ../base && node tests/neo-phone-browser.mjs | sed 's/^/MAIN /' || true
+      - name: a screen broken on purpose must fail
+        if: always()
+        run: |
+          cp docs/neo/practice.js /tmp/p.js; cp docs/neo/app.js /tmp/a.js
+          sed -i 's/^  draw(); lookDesk(); lookCareer/  show(); draw(); lookDesk(); lookCareer/' docs/neo/app.js
+          sed -i 's/^  if (!frame) {$/  if (frame) { frame.remove(); frame = null; } if (!frame) {/' docs/neo/practice.js
+          git diff --stat; node tests/neo-phone-browser.mjs | sed 's/^/REBUILT /' || true
+          cp /tmp/p.js docs/neo/practice.js
+          sed -i "s/^  const w = frame.contentWindow, doc = inside();$/  frame.src = target.replace('#', '?again#'); const w = frame.contentWindow, doc = inside();/" docs/neo/practice.js
+          git diff --stat; node tests/neo-phone-browser.mjs | sed 's/^/RELOADED /' || true
+          cp /tmp/a.js docs/neo/app.js; cp /tmp/p.js docs/neo/practice.js
