@@ -228,6 +228,22 @@ body.tool .top{display:none}body.tool{padding-bottom:var(--foot)}
 .notes .words{flex:1;min-width:0;min-height:56px;padding:13px 0;background:none;color:inherit;font-weight:400;text-align:left}.words :is(span,small){display:block}.words small{font-size:13.5px;color:var(--muted)}#notes-done .words span{color:var(--muted);text-decoration:line-through}.pending .tick::before{border-style:dashed}
 .reword{flex:1;grid-template-columns:auto auto 1fr;padding:10px 0}.reword textarea{grid-column:1/-1}.notes .refused{align-items:center;gap:12px}.refused small{color:var(--bad)}
 
+/* Full notes list only. The text and its edit cue are one touch target. */
+#view-notes #notes-line{margin:22px 0 4px}
+#view-notes:has(#notes-open li) #notes-line,#view-notes #notes-over h2{color:var(--text);font-size:17px;font-weight:700;letter-spacing:-.015em}
+#view-notes #notes-over h2{margin:24px 0 4px;color:var(--muted)}
+#view-notes .tick{min-height:70px;padding-top:34px;font-size:12px;line-height:1.4}
+#view-notes .tick::before{left:9px;top:12px}
+#view-notes #notes-done .tick{width:62px;margin-left:-5px}
+#view-notes #notes-done .tick::before{left:18px}
+#view-notes #notes-done .tick::after{left:25.5px;top:16.5px}
+#view-notes .words small{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:3px}
+#view-notes .words b{font-weight:600;color:var(--accent)}
+#view-notes .words b.waiting{color:var(--off)}
+#view-notes .refused{padding-inline:12px;background:var(--panel);border-left:3px solid var(--bad)}
+#view-notes .refused button{flex:none}
+#view-notes textarea:focus{box-shadow:0 0 0 2px rgb(102 220 245/.22);border-radius:12px}
+
 /* search */
 #view-search #search-form{position:relative;margin-top:12px}
 #view-search #q{min-height:54px;padding-inline:18px 52px;border-radius:27px;font-size:17px}
