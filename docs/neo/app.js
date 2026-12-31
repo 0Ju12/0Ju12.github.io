@@ -95,10 +95,56 @@ function jobDays(jobs) {
   for (const j of jobs) {
     const at = new Date(String(j.created || '').replace(' ', 'T') + 'Z'), day = Number.isNaN(at.getTime()) ? '' : name.format(at);
     if (day && day !== last) rows.push(node('li', day, { class: 'day' }));
-    last = day || last; rows.push(jobItem(j));
+    last = day || last;
+    const row = jobItem(j);
+    if (!j.status) row.querySelector('small').textContent = ['상태 미확인', dbTime(j.created)].filter(Boolean).join(', ');
+    if (!j.detail) row.append(node('small', '상세 내용은 PC에서 확인해 주세요.'));
+    rows.push(row);
   }
   return rows;
 }
+
+// Local to the full history. The counts follow the title query, before the status filter.
+const jobFilters = $('#view-jobs .filters'), jobQuery = jobFilters.querySelector('input');
+const jobButtons = jobFilters.querySelectorAll('[role=group] button'), jobReset = jobFilters.querySelector('.quiet');
+let jobFilter = 'all';
+function drawHistory() {
+  const jobs = state?.jobs, snapshot = $('#view-jobs .snapshot'), summary = $('#view-jobs [role=status]');
+  const pc = pcStatus(state), problem = !$('#problem').hidden;
+  const available = Array.isArray(jobs);
+  snapshot.hidden = !available || (pc.on && !problem);
+  snapshot.textContent = snapshot.hidden ? '' : '마지막으로 받은 업무 기록이에요. 현재 상태와 다를 수 있어요.';
+  jobFilters.hidden = !available || !jobs.length;
+  if (jobFilters.hidden) {
+    jobFilter = 'all'; jobQuery.value = ''; summary.textContent = '';
+    const missing = problem ? '업무 기록을 불러오지 못했어요.' : !looked ? '불러오는 중…' : 'PC에서 네오를 연결하면 업무 기록이 여기에 보여요.';
+    fill('#view-jobs #job-list', [], available ? '아직 업무 기록이 없어요. 가운데 요청 버튼으로 첫 일을 맡겨 보세요.' : missing);
+    return;
+  }
+  const query = jobQuery.value.trim().toLowerCase();
+  const counts = { all: 0, running: 0, waiting: 0, done: 0 };
+  const matches = jobs.filter(job => {
+    if (!job.task.toLowerCase().includes(query)) return false;
+    const kind = jobKind(job), group = kind === 'queued' || kind === 'failed' ? 'waiting' : kind;
+    counts.all++;
+    if (Object.hasOwn(counts, group)) counts[group]++;
+    return jobFilter === 'all' || jobFilter === group;
+  });
+  for (const button of jobButtons) {
+    button.setAttribute('aria-pressed', String(button.value === jobFilter));
+    button.querySelector('b').textContent = counts[button.value];
+  }
+  jobReset.disabled = jobFilter === 'all' && !jobQuery.value;
+  const result = query || jobFilter !== 'all' ? `전체 ${jobs.length}건 중 ${matches.length}건` : '';
+  if (summary.textContent !== result) summary.textContent = result;
+  fill('#view-jobs #job-list', jobDays(matches), '조건에 맞는 업무가 없어요. 초기화를 눌러 전체 기록을 보세요.');
+}
+for (const button of jobButtons) button.onclick = () => { jobFilter = button.value; drawHistory(); };
+jobQuery.oninput = drawHistory;
+jobReset.onclick = () => {
+  jobQuery.value = ''; jobFilter = 'all'; drawHistory(); jobButtons[0].focus();
+};
+
 function drawStuck() {
   const s = stuck(state), words = s && `최근 요청 ${s.n}개가 연달아 멈췄어요`;
   $('#stuck').hidden = $('#ask-stuck').hidden = !s;
@@ -164,7 +210,7 @@ function draw() {
     li.append(node('b', x.left), box); return li;
   }), '30일 안에 마감이나 일정이 없어요.');
   fill('#recent', jobs.slice(0, 3).map(jobItem), 'PC의 네오를 켜면 기록이 여기에 보여요.');
-  fill('#job-list', jobDays(jobs), state || looked ? '아직 업무 기록이 없어요. 가운데 요청 버튼으로 첫 일을 맡겨 보세요.' : '불러오는 중…');
+  drawHistory();
   fill('#asked', requestList(state, waiting, sent()).slice(0, 20).map(r => item(r.title, r.text, r.job ? '#job/' + r.job : '')), '아직 보낸 요청이 없어요.');
   drawQuestions(state, sendSmall, openJobId()); drawNotes(state, waiting); drawAlerts(state, sendSmall); drawPlans(state, sendSmall, planHow, () => { $('#task').value = ''; }); showHaewon(); drawHomeCareer(); drawDesk(false);
   if (drawPeriods(desk, state)) deskAt = 0;                                  // the PC took a new period: its records changed with it
