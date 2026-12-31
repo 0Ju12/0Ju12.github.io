@@ -85,6 +85,20 @@
       <section class="career-home" aria-labelledby="career-home-title"><div class="row-head"><h2 id="career-home-title">맞춤 채용 브리핑</h2><a href="#prep/career">모두 보기</a></div><p id="career-home-status" class="muted" role="status">브리핑을 불러오는 중…</p><ul id="career-home-list" class="list"></ul></section>
     </section>
     <section id="view-jobs" hidden>
+      <p class="snapshot" hidden></p>
+      <div class="filters" hidden>
+        <div role="group" aria-label="업무 상태">
+          <button type="button" value="all">전체 <b></b></button>
+          <button type="button" value="running">진행 중 <b></b></button>
+          <button type="button" value="waiting">대기·중단 <b></b></button>
+          <button type="button" value="done">완료 <b></b></button>
+        </div>
+        <div class="query">
+          <input type="text" aria-label="업무 제목 검색" placeholder="업무 제목 검색" autocomplete="off" enterkeyhint="done">
+          <button type="button" class="quiet">초기화</button>
+        </div>
+      </div>
+      <p class="muted" role="status"></p>
       <ul id="job-list" class="list jobs"></ul>
     </section>
     <section id="view-job" hidden>
