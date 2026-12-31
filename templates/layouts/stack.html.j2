@@ -42,6 +42,9 @@
   'role_aria': 'View by role' if en else '직무별 보기',
   'role_note': 'Order, highlights and skills are tailored to this role.' if en else '해당 직무 기준으로 프로젝트 순서·핵심 성과·기술 스택을 재구성한 보기입니다.',
   'ev_title': 'Where I used' if en else '근거',
+  'ev_loading': 'Loading projects and posts…' if en else '관련 프로젝트와 글을 불러오는 중…',
+  'ev_error': 'Could not load projects and posts.' if en else '프로젝트와 글을 불러오지 못했습니다.',
+  'ev_retry': 'Try again' if en else '다시 불러오기',
   'ev_none': 'No project or post on this site mentions it yet.' if en else '이 기술을 적용한 프로젝트·글이 아직 없습니다.',
   'ev_p': 'Project' if en else '프로젝트',
   'ev_w': 'Post' if en else '글',
@@ -316,7 +319,9 @@ button.ev{font:inherit;cursor:pointer;border:0;transition:background .15s,color 
 #evl li a{display:flex;gap:10px;align-items:baseline;padding:10px 12px;border-radius:12px;font-size:14.5px;line-height:1.45}
 #evl li a:hover{background:var(--bg)}
 #evl li a i{flex:none;font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--chip,#f1f1f4);color:var(--muted)}
-#evl li.none{padding:12px 14px;color:var(--muted);font-size:14px}
+#ev-status{padding:14px 20px;color:var(--muted);font-size:14px}
+#ev-status:empty{padding:0}
+#ev-retry{margin:0 20px 16px;padding:8px 16px;min-height:44px;border:0;border-radius:12px;background:var(--ink);color:var(--on-ink);font:inherit;font-weight:600;cursor:pointer}
 /* 영문 페이지: 라틴 글자에 맞춘 자간·줄바꿈 */
 html[lang="en"] .hero h1{letter-spacing:-.035em;font-size:clamp(36px,5.4vw,68px);line-height:1.06}
 html[lang="en"] .sec-t h2{letter-spacing:-.03em}
@@ -578,7 +583,11 @@ body.role-data .th,body.role-data .th-tabs button{order:var(--o-data,9)}body.rol
   <div class="end" id="contact"><h2>{{ T.end|safe }}</h2><p>{{ profile.email }}</p><div class="cta">{% if profile.email %}<a class="btn" href="mailto:{{ profile.email }}">{{ T.mail }}</a>{% endif %}<a class="btn ghost" href="resume.pdf" download>{{ T.full }}</a>{% for l in profile.links if 'linkedin' in l.label|lower %}<a class="btn ghost" href="{{ l.url }}" target="_blank" rel="noopener">LinkedIn</a>{% endfor %}</div><p class="sub">{% if en %}Also: <a href="resume-1page-en.pdf" download>one-page résumé</a> · <a href="brief-en.html">30-second brief</a>{% else %}직무별 1쪽 이력서: <a href="resume-data.pdf" download>{{ T.r_data }}</a> · <a href="resume-ai.pdf" download>{{ T.r_ai }}</a> · <a href="brief.html">30초 소개</a>{% endif %}</p></div>
   <footer>© {{ profile.name_en if en else profile.name }} · {{ T.gen }} · <button id="theme" type="button" style="font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">{{ T.theme }}</button><nav class="own" aria-label="{{ 'Owner spaces' if en else '본인용 공간' }}"><b>{{ 'Owner only · locked' if en else '본인용 · 암호 잠금' }}</b><a href="study/index.html" rel="nofollow">{{ 'Prep space (study · interview)' if en else '준비 공간 (학습·면접)' }}</a><a href="desk/index.html" rel="nofollow">{{ 'Personal assistant desk' if en else '개인 비서 업무실' }}</a><a href="private/index.html" rel="nofollow">{{ 'Private files' if en else '비공개 자료' }}</a></nav></footer>
 </div>
-<div class="evp" id="evp" role="dialog" aria-modal="false" aria-labelledby="evt" hidden><div class="evh"><span id="evt"></span><button type="button" id="evx" aria-label="{{ T.close }}">✕</button></div><ul id="evl"></ul></div>
+<div class="evp" id="evp" role="dialog" aria-modal="false" aria-labelledby="evt" hidden><div class="evh"><span id="evt"></span><button type="button" id="evx" aria-label="{{ T.close }}">✕</button></div>
+  <div id="ev-status" role="status"></div>
+  <button type="button" id="ev-retry" hidden>{{ T.ev_retry }}</button>
+  <ul id="evl" hidden></ul>
+</div>
 {% set ro = {} %}{% for k, rv in (RV or {}).items() %}{% set _ = ro.update({k: rv.order}) %}{% endfor %}<script type="application/json" id="rv-data">{{ ro|tojson }}</script>
 {% include "_ask.j2" %}
 {% if not en %}{% include "_room_popup.j2" %}{% endif %}
@@ -612,25 +621,81 @@ function setRole(r,keep){
 document.querySelectorAll('.roleswitch button').forEach(function(b){b.addEventListener('click',function(){setRole(b.dataset.role)})});
 var q=new URLSearchParams(location.search).get('role');if(q)setRole(q,true);
 /* 기술 → 근거 */
-var EV=null,EVSRC='{{ "evidence-en.json" if en else "evidence.json" }}',evp=document.getElementById('evp'),evl=document.getElementById('evl'),evt=document.getElementById('evt'),evOn=null;
+var EV=null,EVSRC='{{ "evidence-en.json" if en else "evidence.json" }}',evp=document.getElementById('evp'),evl=document.getElementById('evl'),evt=document.getElementById('evt'),evOn=null,evRevision=0;
+var evStatus=document.getElementById('ev-status'),evRetry=document.getElementById('ev-retry'),evClose=document.getElementById('evx');
 var LBL={p:'{{ T.ev_p }}',w:'{{ T.ev_w }}'};
 function keys(t){var out=[];t.toLowerCase().split(/[\/·,()]+/).forEach(function(x){x=x.trim();if(x.length<2)return;out.push(x);var w=x.split(/\s+/);if(w.length>2)out.push(w.slice(0,2).join(' '));});return out;}
 function rx(k){var e=k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return /^[a-z0-9 .+#\-]+$/.test(k)?new RegExp('(^|[^a-z0-9])'+e+'([^a-z0-9]|$)'):new RegExp(e);}
 function evidence(t,list){var rs=keys(t).map(rx);return list.filter(function(it){return rs.some(function(r){return r.test(it.s)})});}
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function loadEv(){if(!EV)EV=fetch(EVSRC).then(function(r){if(!r.ok)throw r;return r.json()}).catch(function(){EV=null;return []});return EV;}
-function showEv(btn){loadEv().then(function(list){drawEv(btn,list)})}
-function drawEv(btn,list){
-  var t=btn.textContent.trim(),hits=evidence(t,list);
-  if(evOn)evOn.classList.remove('on');evOn=btn;btn.classList.add('on');
-  evt.innerHTML='‘'+esc(t)+'’ {{ T.ev_title }}<small>'+hits.length+'</small>';
-  evl.innerHTML=hits.length?hits.map(function(h){return '<li><a href="'+h.u+'"><i>'+LBL[h.k]+'</i><span>'+esc(h.t)+'</span></a></li>'}).join(''):'<li class="none">{{ T.ev_none }}</li>';
-  evp.hidden=false;
+async function fetchEvidence(){
+  var controller=new AbortController(),timer=setTimeout(function(){controller.abort()},12000);
+  try{
+    var r=await fetch(EVSRC,{signal:controller.signal});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    var list=await r.json();
+    if(!Array.isArray(list)||!list.every(function(h){
+      return h&&(h.k==='p'||h.k==='w')&&typeof h.s==='string'&&typeof h.t==='string'&&typeof h.u==='string';
+    }))throw new Error('Invalid evidence index');
+    return list;
+  }finally{clearTimeout(timer)}
 }
-function hideEv(){evp.hidden=true;if(evOn){evOn.classList.remove('on');evOn=null;}}
-document.querySelectorAll('button.ev').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();if(evOn===b){hideEv();return;}showEv(b)})});
-document.getElementById('evx').addEventListener('click',hideEv);
-document.addEventListener('keydown',function(e){if(e.key==='Escape')hideEv()});
+function loadEv(){
+  // 같은 색인을 함께 기다리되, 실패한 요청은 다음 조회에 재사용하지 않는다.
+  if(!EV)EV=fetchEvidence().catch(function(err){EV=null;throw err});
+  return EV;
+}
+async function showEv(btn){
+  if(evOn)hideEv();
+  var revision=++evRevision;
+  evOn=btn;
+  btn.classList.add('on');
+  btn.setAttribute('aria-expanded','true');
+  var t=btn.textContent.trim();
+  evt.textContent={% if en %}'{{ T.ev_title }} '+t{% else %}t+' {{ T.ev_title }}'{% endif %};
+  evl.hidden=true;
+  evl.replaceChildren();
+  evRetry.hidden=true;
+  evp.hidden=false;
+  evp.scrollTop=0;
+  evStatus.textContent='{{ T.ev_loading }}';
+  evClose.focus({preventScroll:true});
+  var list;
+  try{list=await loadEv()}
+  catch(err){
+    if(revision!==evRevision)return;
+    evStatus.textContent='{{ T.ev_error }}';
+    evRetry.hidden=false;
+    return;
+  }
+  if(revision!==evRevision)return;
+  var hits=evidence(t,list);
+  var count=document.createElement('small');
+  count.textContent=hits.length;
+  evt.append(count);
+  evStatus.textContent=hits.length?'':'{{ T.ev_none }}';
+  evl.innerHTML=hits.map(function(h){return '<li><a href="'+esc(h.u)+'"><i>'+LBL[h.k]+'</i><span>'+esc(h.t)+'</span></a></li>'}).join('');
+  evl.hidden=!hits.length;
+}
+function hideEv(restore){
+  var btn=evOn;
+  if(!btn)return;
+  ++evRevision;
+  evOn=null;
+  evp.hidden=true;
+  btn.classList.remove('on');
+  btn.setAttribute('aria-expanded','false');
+  if(restore)btn.focus();
+}
+document.querySelectorAll('button.ev').forEach(function(b){
+  b.setAttribute('aria-controls','evp');
+  b.setAttribute('aria-haspopup','dialog');
+  b.setAttribute('aria-expanded','false');
+  b.addEventListener('click',function(e){e.stopPropagation();if(evOn===b)hideEv();else showEv(b)});
+});
+evRetry.addEventListener('click',function(){if(evOn)showEv(evOn)});
+evClose.addEventListener('click',function(){hideEv(true)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')hideEv(evp.contains(document.activeElement))});
 document.addEventListener('click',function(e){if(!evp.hidden&&!evp.contains(e.target))hideEv()});
 /* 글 넘기기 */
 var car=document.getElementById('carousel'),cbs=document.querySelectorAll('.carr button'),cn=document.getElementById('carr-n');
