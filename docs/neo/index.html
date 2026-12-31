@@ -161,9 +161,16 @@
       <div id="notes-over" hidden><h2>끝낸 메모</h2><ul id="notes-done" class="notes"></ul></div>
     </section>
     <section id="view-search" hidden>
-      <form id="search-form" role="search"><input type="search" id="q" aria-label="찾을 말" placeholder="업무, 메모, 위키에서 찾기" autocomplete="off" enterkeyhint="search" maxlength="100"></form>
-      <p id="search-line" class="muted" role="status"></p>
-      <section class="when" id="when" hidden><div id="when-bars" role="group" aria-label="달로 좁히기"></div><p id="when-rest"></p></section>
+      <form id="search-form" role="search">
+        <input type="search" id="q" aria-label="찾을 말" aria-controls="hits" placeholder="업무, 메모, 위키에서 찾기" autocomplete="off" enterkeyhint="search" maxlength="100">
+        <button id="search-clear" type="button" aria-label="검색어 지우기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </form>
+      <div class="search-summary">
+        <p id="search-line" class="muted" role="status"></p>
+        <select id="when" aria-label="기록 월" hidden></select>
+        <button id="filters-reset" type="button" hidden>필터 해제</button>
+      </div>
+      <p id="when-rest" class="muted" hidden></p>
       <div id="kinds" class="chips" role="group" aria-label="종류로 보기"></div>
       <h2 id="hits-head" hidden>최근 기록</h2>
       <ul id="hits" class="list hits"></ul>
