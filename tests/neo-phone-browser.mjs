@@ -68,7 +68,36 @@ async function checkPrepPosts({ state, desk, career }) {
   check(/오늘 확인된 공고가 없어요/.test(posts.textContent), 'empty briefing');
   check(home === q('#career-home-list').outerHTML, 'prep leaves home alone');
 }
+// Also runs in the headless pipe test with the synthetic phone records.
+function checkAskControls() {
+  const ask = document.querySelector('#view-ask'), tabs = document.querySelector('#tabs');
+  const inside = e => e.getBoundingClientRect().bottom <= tabs.getBoundingClientRect().top;
+  if (!inside(ask.querySelector('#send')) || !inside(ask.querySelector('#skill-label'))) throw Error('request actions below tabs');
+  if (document.documentElement.scrollWidth > innerWidth) throw Error('request overflows');
+  for (const el of ask.querySelectorAll('#ask-form :is(a,button,textarea,select,.picker,.check),#skill-label,#skills button')) {
+    if (el.checkVisibility() && (el.offsetHeight < 44 || el.offsetWidth < 44)) throw Error('small request target ' + (el.id || el.textContent));
+  }
+}
 const checks = {
+  async 'saved skills are reachable by keyboard and leave sending to the user'() {
+    for (const width of [320, 390, 430]) {
+      const page = await open('files', { width, hash: '#ask' });
+      const writes = [];
+      page.on('request', r => { if (r.method() === 'PUT') writes.push(r.url()); });
+      await page.waitForSelector('#skill-label:visible');
+      await page.evaluate(checkAskControls);
+      await page.focus('#skill-label'); await page.keyboard.press('Enter');
+      await page.waitForSelector('#skills button:visible'); await page.evaluate(checkAskControls);
+      await page.keyboard.press('Tab'); assert.ok(await page.isVisible('#skills button:focus-visible'));
+      await page.keyboard.press('Enter');
+      assert.ok(await page.isVisible('#task:focus')); assert.equal(await page.inputValue('#mode'), 'codex');
+      assert.ok(!await page.isVisible('#skills button'));
+      await page.go('ask/saved'); await page.waitForSelector('#skill-label:focus');
+      assert.ok(await page.isVisible('#skills button'));
+      assert.deepEqual(writes, []);
+      await page.end();
+    }
+  },
   async 'prep postings keep their evidence, focus and counts on phones'() {
     const { records } = await import('./neo-phone-fixture.mjs');
     for (const width of [320, 390, 430]) {
@@ -122,7 +151,9 @@ const checks = {
     await page.waitForSelector('#view-ask:visible'); assert.equal(await page.inputValue('#task'), '표 하나');
     await page.selectOption('#mode', 'auto'); await page.tap('#send'); await page.waitForFunction(() => /보냈어요/.test(document.querySelector('#ask-note').textContent));
     await page.waitForFunction(() => /표 하나/.test(document.querySelector('#asked').textContent));
+    await page.tap('#skill-label');
     await page.locator('#skills button').first().tap(); assert.ok((await page.inputValue('#task')).length > 5);
+    assert.ok(await page.evaluate(() => document.activeElement === document.querySelector('#task') && !document.querySelector('#skill-box').open));
     await page.tap('#tabs a[href="#jobs"]'); await page.tap('#job-list a[href="#job/40"]'); await page.tap('#job-again');
     assert.match(await page.inputValue('#task'), /tiny-etl/);
     await page.go('home'); await page.fill('#view-home .jot textarea', '새 생각'); await page.tap('#view-home .jot button'); await page.waitForFunction(() => /새 생각/.test(document.querySelector('#notes-top').textContent));
