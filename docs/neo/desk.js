@@ -230,7 +230,7 @@ export function drawPrep(desk, state, career=null) {
   const apps = state?.applications || [], ahead = new Set(deadlineRows(state, {}, today).list.map(a => a.id)), lanes = pipeline(apps.filter(a => !ahead.has(a.id)));
   $('#deadlines').hidden = !ahead.size;                                       // alerts.js draws these: they have a deadline ahead
   $('#apply').replaceChildren(...(lanes.length ? [lane(lanes, today)] : ahead.size ? [] : [node('p', '적어 둔 지원 현황이 없어요.', { class: 'muted' })]));
-  drawCareer('#posts','#posts-status',career,p.posts,today,60);
+  refilterCareer();
   $('#prep-note').hidden = Boolean(desk); $('#prep-note').textContent = '연습, 익힘은 ' + EMPTY; $('#prep-desk').hidden = !desk;
   if (!desk) return;
   fill('#picks', (p.picks || []).map(x => item(x.q, [x.why, x.c].filter(Boolean).join(', '))), '오늘 복습할 질문이 없어요.');
@@ -239,11 +239,85 @@ export function drawPrep(desk, state, career=null) {
 }
 $('#month-back').onclick = () => { back++; tapped = false; drawPrep(prep.desk, prep.state, prep.career); };
 $('#month-next').onclick = () => { back--; tapped = false; drawPrep(prep.desk, prep.state, prep.career); };
-function refilterCareer(){
-  drawCareer('#posts','#posts-status',prep.career,prep.desk?.prep?.posts||[],prep.state?.home?.today||koreaDay(),60);
+// The prep list has its own controls and disclosure state. Leave the brief home rows alone.
+function refilterCareer() {
+  const list = $('#posts'), query = $('#posts-query'), filter = $('#posts-filter');
+  const current = prep.career, now = Date.now();
+  const filtering = Boolean(query.value.trim()) || filter.value !== 'all';
+  const rows = current ? filterCareer(current.rows, '', 'all', now).filter(x => sourceURL(x.url))
+    : pcCandidates(prep.desk?.prep?.posts, now);
+  const selected = filtering ? filterCareer(rows, query.value, filter.value, now) : rows;
+  const count = filtering ? `검색 결과 ${selected.length}개 / 전체 ${rows.length}개` : `공고 ${rows.length}개`;
+  const unknown = rows.filter(x => x.verification === 'salary_unknown').length;
+  const source = current ? kstTime(current.at) + ' 브리핑' : rows.length ? 'PC 마지막 기록' : '새 브리핑을 아직 읽지 못했어요.';
+  const summary = !filtering && unknown ? count + ' · 연봉 확인 필요 ' + unknown + '개' : count;
+  $('#posts-status').replaceChildren(node('b', summary), node('span', (navigator.onLine ? '' : '오프라인 · ') + source));
+  $('#posts-reset').hidden = !filtering;
+
+  const active = document.activeElement, focused = list.contains(active) && active.closest('li');
+  const key = li => li.querySelector('.post')?.href;
+  const expanded = new Set([...list.querySelectorAll('details[open]')].map(el => key(el.closest('li'))));
+  const today = koreaDay(now);
+  const items = selected.map(x => prepPost(x, today, expanded.has(x.url)));
+  const empty = rows.length ? '조건에 맞는 공고가 없어요. 검색어나 필터를 바꿔 보세요.'
+    : current ? '오늘 확인된 공고가 없어요.' : '다음 브리핑 때 다시 확인해요.';
+  fill('#posts', items, empty);
+  if (focused && !active.isConnected) {
+    const row = [...list.children].find(li => key(li) === key(focused));
+    const target = row && [...row.querySelectorAll('summary,a')].find(el => el.className === active.className);
+    (target || row?.querySelector('summary') || query).focus();
+  }
 }
-$('#posts-query').addEventListener('input',refilterCareer);
-$('#posts-filter').addEventListener('change',refilterCareer);
+$('#posts-query').addEventListener('input', refilterCareer);
+$('#posts-filter').addEventListener('change', refilterCareer);
+$('#posts-reset').onclick = () => {
+  $('#posts-query').value = ''; $('#posts-filter').value = 'all';
+  refilterCareer(); $('#posts-query').focus();
+};
+for (const event of ['online', 'offline']) addEventListener(event, () => {
+  if (!$('#view-prep').hidden) refilterCareer();
+});
+
+function prepPost(x, today, expanded) {
+  const li = node('li'), checked = x.verification === 'confirmed', open = x.verification === 'salary_unknown';
+  const company = node('div', x.co, { class: 'company' });
+  if (x.new && (checked || open)) company.append(node('span', '새 공고'));
+  if (checked) company.append(node('b', '연봉 확인'));
+  const pay = checked ? (x.salary_label || '연봉 조건 확인') + (x.preferred_salary ? ' · 희망 연봉 충족' : '')
+    : open ? '접수 확인 · 연봉 확인 필요' : '접수·연봉 재확인 필요';
+  const exact = kstTime(x.deadline_at);
+  const date = exact || x.deadline_label || x.end || '마감일 미기재';
+  const end = exact ? koreaDay(Date.parse(x.deadline_at)) : x.end;
+  const due = node('div', null, { class: 'deadline' });
+  if (end) {
+    const left = dday(end, today);
+    due.append(node('b', left, { class: /^D-(day|[1-3])$/.test(left) ? 'soon' : '' }));
+  }
+  due.append(/^마감/.test(date) ? date : '마감 ' + date);
+  li.append(company, node('h3', x.title), node('small', [x.location || '지역 미기재', x.employment || '고용 형태 미기재'].join(' · ')),
+    node('div', pay, { class: checked ? 'pay verified' : 'pay' }), due);
+
+  const name = x.co + ' ' + x.title;
+  const link = node('a', '공고 열기', { class: 'post', href: x.url, 'aria-label': '공고 열기 (새 탭) · ' + name, ...out });
+  link.append(node('span', '↗', { 'aria-hidden': 'true' }));
+  const details = node('details'), body = node('div', null, { class: 'post-info' });
+  details.open = expanded;
+  details.append(node('summary', '상세와 근거', { 'aria-label': '상세와 근거 · ' + name }), body);
+  const time = kstTime(x.checked_at);
+  body.append(node('div', time ? '마지막 확인 ' + time : '확인 시각 미기재'));
+  if (!checked && !open) body.append(node('div', '최신 접수 여부와 연봉은 공고에서 확인하세요.'));
+  if (x.stacks?.length) body.append(node('div', '기술 · ' + x.stacks.join(', ')));
+  if (Number.isFinite(x.score)) body.append(node('div', '기술 매칭 ' + x.score + '점 (합격 확률은 아니에요)'));
+  if (x.missing?.length) body.append(node('div', '더 확인할 기술: ' + x.missing.join(', ')));
+  const refs = node('div', null, { class: 'career-refs' });
+  for (const [value, label, kind] of [[x.evidence_url, '접수 근거', 'receipt'], [checked && x.salary_evidence_url, '연봉 근거', 'salary']]) {
+    const href = sourceURL(value);
+    if (href) refs.append(node('a', label + ' ↗', { href, class: kind, 'aria-label': label + ' (새 탭) · ' + name, ...out }));
+  }
+  if (refs.childElementCount) body.append(refs);
+  li.append(link, details);
+  return li;
+}
 
 function lane(lanes, today) {
   const ol = node('ol', null, { class: 'lane' });
