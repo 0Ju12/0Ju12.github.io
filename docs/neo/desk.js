@@ -365,11 +365,20 @@ function post(x, today, brief=false) {      // brief: the home screen, where the
 // ---- saved skills ----------------------------------------------------------------------------------------------
 export function drawSkills(desk, use) {
   const list = desk?.skills || [], routines = list.filter(s => s.routine);
-  $('#skill-box').hidden = !list.length; $('#routine-box').hidden = !routines.length;
-  if ($('#skills').childElementCount !== list.length) $('#skills').replaceChildren(...list.map(s => {
-    const b = node('button', null, { type: 'button' });
-    b.append(node('b', s.name), node('span', s.task)); b.onclick = () => use(s);
-    return b;
-  }));
+  const box = $('#skill-box'), skills = $('#skills');
+  box.hidden = !list.length; $('#routine-box').hidden = !routines.length;
+  if (!list.length) box.open = false;
+  $('#skill-count').textContent = list.length + '개';
+  // Keep keyboard focus on refresh, even when a skill changes without a count change.
+  list.forEach((s, i) => {
+    let b = skills.children[i];
+    if (!b) {
+      b = node('button', null, { type: 'button' });
+      b.append(node('b'), node('span')); skills.append(b);
+    }
+    b.firstChild.textContent = s.name; b.lastChild.textContent = s.task;
+    b.onclick = () => { box.open = false; use(s); };
+  });
+  while (skills.childElementCount > list.length) skills.lastElementChild.remove();
   fill('#routines', routines.map(s => item(s.name, s.routine.enabled ? s.routine.label + (s.routine.next_run ? `, 다음 실행 ${when(s.routine.next_run)}` : '') : '꺼 둔 루틴이에요')), '');
 }
