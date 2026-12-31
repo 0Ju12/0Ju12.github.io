@@ -189,6 +189,34 @@ body.tool .top{display:none}body.tool{padding-bottom:var(--foot)}
 .career-flag{flex:none;min-width:44px;margin-top:2px;padding:4px 6px;border-radius:8px;background:var(--panel);color:var(--muted);font-size:12.5px;font-weight:650;text-align:center}.career-flag.verified{background:rgb(127 220 174/.15);color:var(--on)}.career-text{display:block;flex:1;min-width:0}.list .career-pay{color:var(--text);font-weight:600}.list .career-pay.verified{color:var(--on)}
 .career-filters{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.career-filters label{flex:1;min-width:min(100%,140px);font-size:14px}.career-filters :is(input,select){margin-top:5px}.career-refs{display:flex;flex-wrap:wrap;gap:16px;padding-left:58px;font-size:14px}.career-refs a{display:inline-flex;align-items:center;min-height:40px;color:var(--accent)}
 
+/* 새 요청 */
+#view-ask #ask-form{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+#view-ask .ask-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#view-ask .ask-heading label{font-size:20px;font-weight:700;letter-spacing:-.02em}
+#view-ask .ask-heading a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;text-decoration:none}
+#view-ask .ask-heading svg{width:18px;height:18px}
+#view-ask .ask-tools{display:flex;flex-wrap:wrap;gap:8px}
+#view-ask .ask-tools:has(>#later-open[hidden] + #files-box[hidden]),#view-ask #files:empty{display:none}
+#view-ask #files-box{display:contents}
+#view-ask #files-box>:is(ul,p){flex:1 0 100%;min-width:0}
+#view-ask :is(#later-open,.picker){display:flex;flex:1 1 78px;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:550}
+#view-ask .ask-tools svg{width:20px;height:20px;color:var(--accent)}
+#view-ask .ask-choice{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+#view-ask .ask-choice label{color:var(--muted);font-size:14px;font-weight:500}
+#view-ask .ask-choice select{min-width:0;min-height:44px;border:0;background-color:transparent;background-position:right 4px center;padding:8px 26px 8px 2px;text-overflow:ellipsis}
+#view-ask #send{min-height:52px}
+#view-ask #ask-note:empty{min-height:0;margin:0}
+#view-ask #skill-box{margin:20px 0;border-block:1px solid var(--line)}
+#view-ask #skill-label{justify-content:flex-start;gap:10px;min-height:56px;font-weight:650}
+#view-ask #skill-count{color:var(--accent);font-size:14px}
+#view-ask #skill-label::after{margin-left:auto}
+#view-ask #skill-hint{margin:0 0 12px}
+#view-ask #skills{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-bottom:16px}
+#view-ask #skills button{display:grid;gap:4px;text-align:left;padding:12px 14px;background:var(--panel);color:var(--text);overflow-wrap:anywhere}
+#view-ask #skills span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);font-size:14px;font-weight:400}
+#view-ask :is(#ask-form,#skill-box) :is(input,textarea,select,button,a,summary){scroll-margin-block:calc(var(--head) + 10px) calc(var(--foot) + 10px)}
+#view-ask :is(#task,.ask-choice select,#web):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
 /* saved skills */
 .cards{display:flex;gap:10px;margin:0 -20px;padding:2px 20px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:20px;scrollbar-width:none}.cards::-webkit-scrollbar{display:none}
 .cards button{flex:none;width:min(66vw,250px);padding:14px 16px;display:grid;align-content:start;gap:4px;border-radius:14px;background:var(--panel);color:var(--text);font-size:15.5px;text-align:left;scroll-snap-align:start}.cards span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);font-size:14px;font-weight:400;line-height:1.5}
