@@ -141,6 +141,36 @@ g.mark.dim{opacity:.22}.mark.on .dot{fill:#ffc777;stroke:rgb(255 199 119/.35);st
 #practice-room{margin:0 -20px}#practice-frame{display:block;width:100%;height:calc(100vh - 110px - var(--foot));height:calc(100dvh - 110px - var(--foot) - env(safe-area-inset-top));border:0}
 body.tool .top{display:none}body.tool{padding-bottom:var(--foot)}
 #view-prep>h2:first-child{margin-top:24px}
+/* Prep only. Fit all seven 44px dates even when the calendar shares the narrowest screen with #posts. */
+@media(max-width:371px){
+  #view-prep #month{column-gap:0;margin-inline:min(0px,calc((100% - 308px)/2))}
+}
+#prep-career + .career-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(148px,42%);gap:8px}
+#prep-career + .career-filters label{min-width:0;color:var(--muted)}
+#posts-query,#posts-filter{min-height:46px;padding:9px 10px;font-size:16px;font-weight:500;color:var(--text)}
+#posts-filter{padding-right:28px;background-position:right 8px center}
+#posts-results{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:3px 0 10px}
+#posts-results #posts-status{margin:0}#posts-status b,#posts-status span{display:block}
+#posts-status b{color:var(--text);font-weight:600}
+#posts-reset{flex:none;min-height:44px;padding:6px 12px;color:var(--accent);font-size:14px}
+#posts-query,#posts-filter,#posts-reset,#posts :is(a,summary){scroll-margin-block:calc(var(--head) + 60px) calc(var(--foot) + 10px)}
+#posts li{display:flow-root;padding:16px 0}
+#posts .company{display:flex;align-items:baseline;gap:8px;font-size:14px;color:var(--muted);font-weight:600}
+#posts .company span{flex:none;font-size:13px;color:var(--accent)}
+#posts .company b{flex:none;margin-left:auto;font-size:13px;font-weight:600;color:var(--on)}
+#posts h3{margin:2px 0 3px;font-size:18px}
+#posts small{font-size:14px}
+#posts .pay{margin-top:5px;font-size:15px;font-weight:600;color:var(--off)}
+#posts .pay.verified{color:var(--on)}
+#posts .deadline{display:flex;align-items:baseline;gap:8px;margin:4px 0 10px;font-size:14px}
+#posts .deadline b{flex:none;padding:1px 7px;background:var(--panel);border-radius:6px}
+#posts .deadline .soon{color:var(--off);background:rgb(255 179 122/.12)}
+#posts .post{float:right;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:12px;background:rgb(102 220 245/.12);color:var(--accent);font-size:15px;font-weight:650}
+#posts summary{justify-content:flex-start;min-height:44px;font-size:14px}
+#posts .post-info{clear:both;margin-top:8px;padding:12px 14px 4px;border-radius:12px;background:var(--panel);font-size:14px;color:var(--muted)}
+#posts .post-info>div{margin-bottom:4px}
+#posts .career-refs{gap:4px 16px;padding:0}
+#posts .career-refs a{display:inline-flex;min-height:44px;color:var(--accent);font-weight:600}
 .starts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.starts a{display:flex;align-items:center;min-height:60px;padding:10px 16px;border-radius:14px;background:var(--panel);color:var(--text);font-weight:600;text-decoration:none}.starts a:first-child{grid-column:1/-1;min-height:72px;background:var(--accent);color:var(--ink);font-size:18px;font-weight:700}
 .month-head{display:flex;align-items:center;justify-content:space-between;margin-top:28px}.month-head h2{margin:0}.month-head span{display:flex;gap:4px;margin-right:-10px}.step{width:44px;min-height:44px;padding:0;background:none;color:var(--text);font-size:26px;line-height:1}.step:disabled{opacity:.3}
 .month{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.month span{padding-bottom:4px;text-align:center;color:var(--muted);font-size:13px}
