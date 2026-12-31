@@ -18,7 +18,67 @@ async function open(name, { width = 390, height = 844, hash = '', key = true } =
   page.end = async () => { assert.deepEqual(page.wrong, []); await context.close(); };
   return page;
 }
+// Runs in the page, using only synthetic records. Never follow a posting or evidence link.
+async function checkPrepPosts({ state, desk, career }) {
+  const { drawPrep } = await import('./desk.js'), { briefing } = await import('./career.js');
+  const q = s => document.querySelector(s), check = (ok, label) => { if (!ok) throw Error(label); };
+  const home = q('#career-home-list').outerHTML, posts = q('#posts');
+  const first = career.postings[0];
+  first.salary_min_krw = career.policy.preferred_annual_krw = 42000000;
+  first.salary_evidence_url = first.url + '/salary';
+  first.deadline_at = first.end + 'T18:00:00+09:00';
+  first.end = first.deadline_label = '';
+  const draw = () => drawPrep(desk, state, briefing(career));
+  const query = q('#posts-query'), filter = q('#posts-filter'), reset = q('#posts-reset');
+  draw();
+  check(q('#career-home-list .post') && !q('#career-home-list details'), 'brief home links');
+  check(posts.querySelectorAll('.post').length === 5 && !q('#posts details').open, 'collapsed by default');
+  check(q('#posts .post').href === first.url && q('#posts .deadline').textContent.includes('D-3'), 'original and deadline');
+  q('#posts summary').click();
+  const evidence = q('#posts .salary');
+  check(evidence.href === first.salary_evidence_url && q('#posts .receipt').href === first.evidence_url, 'separate evidence');
+  check([...posts.querySelectorAll('a')].every(a => a.target === '_blank' && a.relList.contains('noopener') && a.relList.contains('noreferrer')), 'safe links');
+  for (const el of [query, filter, ...posts.firstElementChild.querySelectorAll('a,summary'), ...document.querySelectorAll('#month button')]) {
+    check(el.offsetHeight >= 44 && el.offsetWidth >= 44, 'touch size ' + el.textContent);
+  }
+  evidence.focus(); first.title += ' ' + 'LongTitle'.repeat(10); draw();
+  check(q('#posts details').open && document.activeElement === q('#posts .salary'), 'retain focused evidence after update');
+  check(document.documentElement.scrollWidth <= window.screen.width, 'long title fits');
+  query.focus(); query.value = 'LongTitle'; query.dispatchEvent(new Event('input'));
+  check(document.activeElement === query && posts.children.length === 1 && q('#posts details').open, 'search keeps focus and disclosure');
+  filter.focus(); filter.value = 'salary_unknown'; filter.dispatchEvent(new Event('change'));
+  check(document.activeElement === filter && /0개.*5개/.test(q('#posts-status').textContent) && /조건에 맞는/.test(posts.textContent), 'filtered empty state');
+  check(reset.offsetHeight >= 44 && reset.offsetWidth >= 44, 'reset touch size');
+  reset.click();
+  check(document.activeElement === query && !query.value && filter.value === 'all' && reset.hidden, 'reset returns to search');
+  check(!posts.lastElementChild.querySelector('.salary'), 'no salary evidence for unknown salary');
+  const expired = briefing(career);
+  expired.rows[0].deadline_at = new Date(Date.now() - 1000).toISOString();
+  drawPrep(desk, state, expired);
+  check(posts.children.length === 4 && q('#posts .post').href !== first.url, 'elapsed deadline disappears');
+  const old = desk.prep.posts[0];
+  old.checked_at = new Date(Date.now() - 36 * 3600000).toISOString();
+  old.evidence_url = 'javascript:void(0)';
+  drawPrep(desk, state, null);
+  check(/PC 마지막 기록/.test(q('#posts-status').textContent) && /재확인/.test(posts.firstElementChild.textContent), 'stale PC record');
+  check(!posts.firstElementChild.querySelector('.career-refs,.verified') && !posts.firstElementChild.textContent.includes('새 공고'), 'no stale or unsafe claims');
+  drawPrep(null, state, null);
+  check(/아직 읽지/.test(q('#posts-status').textContent), 'unavailable');
+  drawPrep(null, state, briefing({ ...career, postings: [] }));
+  check(/오늘 확인된 공고가 없어요/.test(posts.textContent), 'empty briefing');
+  check(home === q('#career-home-list').outerHTML, 'prep leaves home alone');
+}
 const checks = {
+  async 'prep postings keep their evidence, focus and counts on phones'() {
+    const { records } = await import('./neo-phone-fixture.mjs');
+    for (const width of [320, 390, 430]) {
+      const page = await open('normal', { width });
+      await page.waitForSelector('#career-home-list .post');
+      await page.go('prep/career');
+      await page.evaluate(checkPrepPosts, records());
+      await page.end();
+    }
+  },
   async 'every screen fits, starts at the top and has touchable controls'() {
     await Promise.all([320, 360, 390, 600].map(async width => {
       const page = await open('busy', { width }); await page.waitForSelector('#phone-focus:visible');
