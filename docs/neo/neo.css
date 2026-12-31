@@ -229,9 +229,27 @@ body.tool .top{display:none}body.tool{padding-bottom:var(--foot)}
 .reword{flex:1;grid-template-columns:auto auto 1fr;padding:10px 0}.reword textarea{grid-column:1/-1}.notes .refused{align-items:center;gap:12px}.refused small{color:var(--bad)}
 
 /* search */
-#search-form{margin-top:12px}#q{min-height:54px;padding-left:20px;border-radius:27px;font-size:17px}
-.when{--live:102 220 245;margin:14px 0}#when-rest{color:var(--muted);font-size:13px}#when-bars{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}#when-bars button{display:grid;grid-template-rows:16px 44px 16px;gap:3px;min-height:0;padding:0;border-radius:4px;background:none;color:var(--muted);font-size:11.5px;font-weight:600;opacity:1;text-align:center;line-height:16px;white-space:nowrap}
-#when-bars b{font-weight:600;color:var(--text)}#when-bars i{align-self:end;height:max(2px,var(--h));border-radius:3px 3px 0 0;background:rgb(var(--live)/.62)}#when-bars :disabled{color:#5f7a87}#when-bars :disabled i{background:rgb(var(--live)/.2)}#when-bars [aria-pressed=true] i{background:#ffc777}#when-bars [aria-pressed=true] span{color:#ffc777}
+#view-search #search-form{position:relative;margin-top:12px}
+#view-search #q{min-height:54px;padding-inline:18px 52px;border-radius:27px;font-size:17px}
+#view-search #q::-webkit-search-cancel-button{appearance:none}
+#view-search #search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:44px;min-height:44px;padding:0;border-radius:50%;background:none;color:var(--muted)}
+#view-search #search-clear svg{width:21px;height:21px}
+#view-search .search-summary{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+#view-search #search-line{margin:0 auto 0 0}
+#view-search #search-line strong{font-size:16px;color:var(--text)}
+#view-search #when{width:auto;max-width:100%;min-height:44px;padding:6px 30px 6px 12px;background-position:right 10px center;font-size:14px}
+#view-search #when[data-active]{color:var(--accent);border-color:var(--accent)}
+#view-search #filters-reset{min-width:44px;min-height:44px;padding:0 5px;background:none;color:var(--accent);font-size:14px}
+#view-search #kinds{flex-wrap:wrap;overflow:visible;gap:6px;margin:8px 0 6px;padding:0}
+#view-search #kinds button{min-width:44px;min-height:44px;max-width:100%;padding:0 12px;font-size:14px}
+#view-search #kinds [aria-pressed=true]{color:var(--ink);background:var(--accent)}
+#view-search #hits-head{margin-top:24px}
+#view-search #hits li{padding:0}
+#view-search #hits a{min-height:44px;padding:12px 0}
+#view-search #hits a[href^="#doc/"]>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#view-search :is(input,button,select,a){scroll-margin-block:calc(var(--head) + 10px) calc(var(--foot) + 10px)}
+#view-search #q:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#view-search #when:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .hits p{margin:4px 0 0;color:var(--muted);font-size:15px}mark{padding:0 1px;border-radius:3px;background:rgb(102 220 245/.26);color:var(--text)}
 
 /* what 해원 left */
