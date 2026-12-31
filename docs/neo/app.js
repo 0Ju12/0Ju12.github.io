@@ -233,7 +233,16 @@ function drawDesk(always = true) {
   if (view() === 'lab') drawNews(desk, state, location.hash.split('/')[1], deskSeen);
   if (view() === 'report') drawReport(desk, location.hash.split('/')[1], deskSeen);
   if (view() === 'prep') drawPrep(desk, state, briefing(careerRaw));
-  if (view() === 'ask') drawSkills(desk, useSkill);
+  if (view() === 'ask') {
+    const box = $('#skill-box'), wasHidden = box.hidden;
+    drawSkills(desk, useSkill);
+    // The saved link can arrive before the first desk response.
+    if (location.hash === '#ask/saved' && !box.hidden && (always || wasHidden)) {
+      box.open = true;
+      $('#skill-label').focus({ preventScroll: true });
+      $('#skill-label').scrollIntoView({ block: 'start' });
+    }
+  }
   if (view() === 'guide') showGuide();
 }
 // 할 수 있는 일: redrawn only when something it says has changed, so an open part and the place on the page stay.
@@ -267,19 +276,22 @@ async function lookDesk() {
   }
   drawNeo(); drawToday(); drawUsage(); drawHomeCareer();drawDesk(false);drawPeriods(desk, state);
 }
-function useSkill(skill) {
-  const mode = $('#mode');
-  $('#task').value = skill.task; $('#web').checked = skill.web;
+function useSkill(skill, selectGap = false) {
+  const mode = $('#mode'), task = $('#task');
+  task.value = skill.task; $('#web').checked = skill.web;
   mode.value = [...mode.options].some(o => o.value === skill.mode && !o.disabled) ? skill.mode : 'debate';
   mode.dataset.wish = skill.mode;                                            // 데이터 분석 opens once a table is attached
   if (skill.make !== undefined) $('#make').value = skill.make;
-  $('#ask-note').textContent = ''; scrollTo(0, 0); $('#task').focus();
+  // Focus the first part to fill in, not the end of a long example.
+  const gap = selectGap && /\[[^\]]+\]/.exec(task.value);
+  if (gap) task.setSelectionRange(gap.index, gap.index + gap[0].length);
+  else task.setSelectionRange(0, 0);
+  $('#ask-note').textContent = ''; scrollTo(0, 0); task.focus();
 }
 
 // 분석 맡기기 on a video or a repository: the words are put in the form, sending stays a press of its own.
 document.addEventListener('neo:ask', e => { location.hash = '#ask'; setTimeout(() => {
-  useSkill({ mode: 'debate', ...e.detail });
-  const gap = /\[[^\]]+\]/.exec($('#task').value); if (gap) $('#task').setSelectionRange(gap.index, gap.index + gap[0].length);   // the first [part to fill in]
+  useSkill({ mode: 'debate', ...e.detail }, true);
 }); });
 
 // A new collecting period from 실험실 (period.js). It changes a setting on the PC and starts nothing here.
@@ -401,7 +413,6 @@ function show() {
   if (name === 'search' || name === 'doc') { giveSearch(index, state); if (name === 'search') { drawSearch(); scrollTo(0, searchAt); if (!$('#q').value) $('#q').focus(); } else drawDoc(id); lookIndex(); }
   drawHomeCareer();drawDesk(); lookDesk(); lookCareer(); lookHaewon();
   if (name === 'ask' && id === 'later') openPlans();
-  if (name === 'ask' && id === 'saved') $('#skill-box').scrollIntoView({ block: 'center' });
   if (name === 'prep' && ['deadlines','career'].includes(id)) {
     const target = $('#prep-' + id);
     target?.focus({preventScroll:true});
