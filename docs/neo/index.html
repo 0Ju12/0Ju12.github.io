@@ -229,7 +229,16 @@
       <p id="month-day" class="day-line" role="status"></p>
       <p class="muted key">진한 날일수록 기록이 많고, 점은 마감이 있는 날이에요.</p>
       <h2 id="prep-deadlines" tabindex="-1">지원 현황</h2><ul id="deadlines" class="deadlines" hidden></ul><section id="alerts" class="period" aria-label="폰 알림" hidden></section><div id="apply"></div>
-      <h2 id="prep-career" tabindex="-1">맞춤 채용 브리핑</h2><div class="career-filters"><label>공고 검색<input id="posts-query" type="search" placeholder="회사, 직무, 기술" autocomplete="off"></label><label>보기<select id="posts-filter"><option value="all">전체</option><option value="preferred">희망 연봉 충족</option><option value="confirmed">연봉 확인</option><option value="salary_unknown">연봉 확인 필요</option><option value="unverified">접수 미확인</option><option value="soon">3일 이내 마감</option></select></label></div><p id="posts-status" class="muted" role="status"></p><ul id="posts" class="list"></ul>
+      <h2 id="prep-career" tabindex="-1">맞춤 채용 브리핑</h2>
+      <div class="career-filters">
+        <label>공고 검색<input id="posts-query" type="search" placeholder="회사·직무" aria-description="회사, 직무, 지역, 고용 형태, 기술로 검색" autocomplete="off" aria-controls="posts"></label>
+        <label>보기<select id="posts-filter" aria-controls="posts"><option value="all">전체</option><option value="preferred">희망 연봉 충족</option><option value="confirmed">연봉 확인</option><option value="salary_unknown">연봉 확인 필요</option><option value="unverified">접수 미확인</option><option value="soon">3일 이내 마감</option></select></label>
+      </div>
+      <div id="posts-results">
+        <p id="posts-status" class="muted" role="status" aria-atomic="true"></p>
+        <button type="button" class="quiet" id="posts-reset" aria-label="검색과 필터 초기화" hidden>초기화</button>
+      </div>
+      <ul id="posts" class="list" aria-labelledby="prep-career"></ul>
       <p id="prep-note" class="muted" hidden></p>
       <div id="prep-desk">
       <h2>오늘의 연습</h2><ul id="picks" class="list"></ul>
