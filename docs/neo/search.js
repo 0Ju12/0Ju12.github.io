@@ -21,27 +21,38 @@ export function drawSearch() {
   const list = query ? inMonth.filter(h => !kind || h.item.k === kind)
     : items.filter(i => i.d).sort((a, b) => b.d.localeCompare(a.d)).slice(0, RECENT).map(item => ({ item }));       // before a word: the newest records
 
-  $('#search-line').textContent = !index ? problem === null ? '기록을 불러오는 중…' : problem || 'PC에서 새 버전의 네오를 켜면 여기서 찾을 수 있어요.'
-    : !query ? `기록 ${number(items.length)}개에서 찾아요. PC가 꺼져 있어도 돼요.${index.all === false ? ' 아주 오래된 기록은 빠져 있어요.' : ''}`
-      : list.length ? `${number(list.length)}개 찾았어요` : '찾은 기록이 없어요. 더 짧은 말로 찾아 보세요.';
+  const line = $('#search-line'), picker = $('#when'), chips = $('#kinds');
+  $('#search-clear').hidden = !$('#q').value;
+  if (!index) {
+    line.textContent = problem === null ? '기록을 불러오는 중…'
+      : problem && !navigator.onLine ? '기록을 불러오지 못했어요. 인터넷에 연결한 뒤 검색을 다시 열어 주세요.'
+      : problem || 'PC에서 새 버전의 네오를 켜면 여기서 찾을 수 있어요.';
+  } else if (!items.length) line.textContent = '동기화된 기록이 아직 없어요. PC에서 네오를 켜고 다시 확인해 주세요.';
+  else if (!query) line.textContent = `기록 ${number(items.length)}개에서 찾아요. PC가 꺼져 있어도 돼요.${index.all === false ? ' 아주 오래된 기록은 빠져 있어요.' : ''}`;
+  else line.replaceChildren(node('strong', `결과 ${number(list.length)}개`), list.length ? '' : ' · 검색어를 줄이거나 바꿔 보세요.');
 
-  $('#when').hidden = !some;
+  picker.hidden = !some;
+  if (!some) picker.replaceChildren();
+  else {
+    picker.replaceChildren(new Option('전체 기간', ''), ...months.filter(m => m.n).reverse().map(m =>
+      new Option(`${m.key.replace('-', '.')} (${number(m.n)}개)`, m.key)));
+    picker.value = month;
+  }
+  picker.toggleAttribute('data-active', Boolean(month));
   const rest = hits.length - months.reduce((n, m) => n + m.n, 0);
-  $('#when-rest').hidden = !rest; $('#when-rest').textContent = `날짜가 없거나 1년이 넘은 ${number(rest)}개는 막대에 없어요.`;
-  const top = Math.max(1, ...months.map(m => m.n));
-  $('#when-bars').replaceChildren(...months.map(m => {
-    const b = node('button', null, { type: 'button', 'aria-pressed': m.key === month, 'aria-label': `${m.label} ${m.n}개` }), bar = node('i');
-    bar.style.setProperty('--h', (m.n / top * 100).toFixed(0) + '%'); b.disabled = !m.n;
-    b.append(node('b', m.n || ''), bar, node('span', m.label)); b.onclick = () => { month = month === m.key ? '' : m.key; shown = PAGE; drawSearch(); };
-    return b;
-  }));
+  $('#when-rest').hidden = !some || !rest;
+  $('#when-rest').textContent = `날짜가 없거나 1년이 넘은 ${number(rest)}개는 전체 기간에서만 보여요.`;
+  $('#filters-reset').hidden = !month && !kind;
+
   const kinds = [...count.keys()].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
-  $('#kinds').hidden = !query || kinds.length < 2;
-  $('#kinds').replaceChildren(...[['', '전체'], ...kinds.map(k => [k, `${k} ${count.get(k)}`])].map(([key, label]) => {
-    const b = node('button', label, { type: 'button', 'aria-pressed': key === kind });
+  const focused = chips.contains(document.activeElement) ? document.activeElement.value : null;
+  chips.hidden = !query || kinds.length < 2;
+  chips.replaceChildren(...[['', '전체'], ...kinds.map(k => [k, `${k} ${count.get(k)}`])].map(([key, label]) => {
+    const b = node('button', label, { type: 'button', value: key, 'aria-pressed': key === kind });
     b.onclick = () => { kind = key; shown = PAGE; drawSearch(); };
     return b;
   }));
+  if (focused !== null) [...chips.children].find(b => b.value === focused)?.focus({ preventScroll: true });
 
   $('#hits-head').hidden = Boolean(query) || !list.length;
   const readable = new Set((state?.jobs || []).filter(j => j.detail).map(j => j.id));
@@ -63,6 +74,22 @@ export function drawDoc(id) {
 }
 
 let wait = 0;
-$('#q').oninput = () => { clearTimeout(wait); wait = setTimeout(() => { shown = PAGE; month = ''; drawSearch(); }, 120); };
-$('#search-form').onsubmit = e => { e.preventDefault(); $('#q').blur(); };
-$('#hits-more').onclick = () => { shown += PAGE; drawSearch(); };
+function runQuery() {
+  clearTimeout(wait); wait = 0; shown = PAGE; month = ''; drawSearch();
+}
+$('#q').oninput = () => {
+  $('#search-clear').hidden = !$('#q').value;
+  clearTimeout(wait); wait = setTimeout(runQuery, 120);
+};
+$('#search-form').onsubmit = e => { e.preventDefault(); if (wait) runQuery(); $('#q').blur(); };
+$('#search-clear').onclick = () => { $('#q').value = ''; runQuery(); $('#q').focus(); };
+$('#when').onchange = e => { month = e.target.value; shown = PAGE; drawSearch(); };
+$('#filters-reset').onclick = () => {
+  kind = month = ''; shown = PAGE; drawSearch();
+  ($('#when').hidden ? $('#kinds button') : $('#when')).focus();
+};
+$('#hits-more').onclick = () => {
+  const first = shown;
+  shown += PAGE; drawSearch();
+  $('#hits').children[first]?.firstChild.focus();
+};
